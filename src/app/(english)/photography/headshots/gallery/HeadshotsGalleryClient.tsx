@@ -27,7 +27,7 @@ export default function HeadshotsGalleryClient() {
   const h = (key: string) => t(`photographyContent.headshots.${key}`);
   const images = headshotGalleryImages.map((image, index) => ({
     ...image,
-    alt: `${h('portraitAlt')} ${index + 1} — Camilalonart`,
+    alt: `${h('portraitAlt')} ${index + 1} | Camilalonart`,
   }));
   
   return (

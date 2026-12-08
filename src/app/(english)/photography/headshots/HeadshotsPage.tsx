@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { theme } from "@/styles/theme";
 import SecureImage from "@/components/SecureImage";
-import Footer from "@/components/Footer";
+import Link from '@/i18n/LocalizedLink';
+import PhotographyContactFooter from '@/components/photography/PhotographyContactFooter';
 import PhotographyNav from "@/components/PhotographyNav";
 import { useTranslation } from '@/i18n/TranslationContext';
 import { useDialog } from '@/hooks/useDialog';
@@ -14,103 +15,125 @@ import FormValidationSummary from '@/components/FormValidationSummary';
 import ServiceGuide from '@/components/ServiceGuide';
 
 const PageContainer = styled.div`
+  position: relative;
   width: 100%;
-  overflow-x: hidden;
-  background-color: rgb(26, 20, 15);
-  color: #2C3E50;
+  background: #f6f6f3;
+  color: #202020;
+  font: 400 1rem/1.7 var(--font-montserrat), sans-serif;
+  letter-spacing: normal;
+
+  h1, h2, h3 { font-family: var(--font-montserrat), sans-serif; text-transform: none; letter-spacing: -0.04em; }
+  p { font-weight: 400; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  [id] { scroll-margin-top: 2rem; }
+  nav[data-home-navigation] { color: #202020; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+`;
+
+const Inner = styled.div`
+  width: min(1280px, calc(100% - 2.5rem));
+  margin-inline: auto;
+`;
+
+const Eyebrow = styled.p`
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 1.5rem;
 `;
 
 const Hero = styled.section`
-  position: relative;
-  height: 85vh;
-  width: 100%;
-  display: flex;
-  justify-content: flex-start;
+  width: min(1280px, calc(100% - 2.5rem));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  overflow: hidden;
-  padding: 0 ${theme.spacing.xl};
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.1) 0%,
-      rgba(0, 0, 0, 0.4) 100%
-    );
-    z-index: 1;
-  }
+  padding-block: 2rem clamp(3rem, 6vw, 5rem);
 
-  @media (max-width: ${theme.breakpoints.md}) {
-    justify-content: center;
-    padding: 0 ${theme.spacing.md};
+  @media (max-width: 800px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
   }
 `;
 
 const HeroContent = styled.div`
-  position: relative;
-  z-index: 2;
-  text-align: left;
-  color: white;
-  max-width: 900px;
-  margin-left: ${theme.spacing.xl};
-  background-color: rgba(26, 20, 15, 0.85);
-  padding: ${theme.spacing.lg};
+  min-width: 0;
 
   h1 {
-    margin-bottom: ${theme.spacing.sm};
-    font-size: clamp(2rem, 2.8vw, 2.8rem);
+    margin: 0;
+    font-size: clamp(2.8rem, 5.8vw, 5.6rem);
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: 0.1em;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-    font-family: ${theme.typography.fontFamily.poppins};
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+    span { display: block; color: #71716c; }
   }
 
-  p {
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    line-height: 1.6;
-    font-weight: 400;
-    max-width: 500px;
-    margin: ${theme.spacing.sm} 0;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
-  }
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    text-align: center;
-    margin-left: 0;
-    
-    p {
-      margin: ${theme.spacing.sm} auto;
-    }
+  > p:not(:first-child) {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    max-width: 42ch;
+    margin: 1.75rem 0;
+    color: #5d5d58;
   }
 `;
 
-const HeroButton = styled.button`
-  background: rgba(0, 0, 0, 1);
-  color: white;
-  padding: ${theme.spacing.md} ${theme.spacing.xl};
-  font-size: 1.1rem;
-  font-weight: 600;
+const control = css`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0.85rem 1.4rem;
+  border: 1px solid #202020;
+  border-radius: 0;
+  background: #202020;
+  color: #fff;
+  font: 500 0.8rem/1.5 var(--font-montserrat), sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: ${theme.spacing.md};
-  border-radius: 10px;
-  border: none;
-  
-  &:hover {
-    background: rgba(59, 50, 30, 1);
-  }
+  transition: background-color 0.2s ease;
+  &:hover:not(:disabled) { background: #41413d; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+`;
 
-  &:active {
-    transform: translateY(-1px);
-  }
+const HeroButton = styled.button`
+  ${control}
+`;
+
+const TextLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 48px;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  &:hover { color: #62625c; }
+`;
+
+const HeroActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+`;
+
+const SessionFacts = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 1.25rem 0 0;
+  margin: 2.5rem 0 0;
+  gap: 0.75rem 1.5rem;
+  border-top: 1px solid #cececa;
+  font-size: 0.7rem;
+  color: #5d5d58;
 `;
 
 const ModalOverlay = styled.div<{ $isOpen: boolean }>`
@@ -156,7 +179,7 @@ const CloseButton = styled.button`
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: rgb(44, 62, 80);
+  color: #202020;
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
@@ -173,205 +196,205 @@ const CloseButton = styled.button`
 `;
 
 const HeroImageContainer = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
+  position: relative;
+  min-width: 0;
+  padding: 0 0 2.5rem 2.5rem;
+  .main-portrait { position: relative; aspect-ratio: 4 / 5; background: #d4d4cf; }
+  .inset-portrait {
+    position: absolute;
+    width: 35%;
+    aspect-ratio: 4 / 5;
+    bottom: 0;
+    left: 0;
+    border: 8px solid #f6f6f3;
+    background: #deded8;
+  }
+  @media (max-width: 800px) {
+    max-width: 600px;
+    width: 100%;
+    justify-self: center;
+    padding-left: 1.25rem;
+  }
 `;
 
 const Section = styled.section<{ $bgColor?: string }>`
-  padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 3vw, 2rem);
+  padding-block: clamp(3rem, 7vw, 6rem);
   background: ${props => props.$bgColor || 'transparent'};
   position: relative;
 `;
 
 const SectionTitle = styled.h2`
-  font-size: clamp(2rem, 3vw, 2.8rem);
-  color: rgb(255, 255, 255);
-  text-align: center;
-  margin-bottom: ${theme.spacing.sm};
-  font-weight: 700;
-  position: relative;
-  font-family: ${theme.typography.fontFamily.poppins};
-  letter-spacing: 0.2em;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.12;
+  margin: 0;
+  font-weight: 500;
+  max-width: 20ch;
+`;
 
-  &::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 3px;
-    background: rgb(169, 125, 30);
-    margin: ${theme.spacing.sm} auto 0;
+const SectionHeader = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: 3rem;
+  > p { max-width: 42ch; color: #62625c; font-size: 0.9rem; }
+  @media (max-width: 800px) {
+    flex-direction: column;
+    align-items: flex-start;
   }
 `;
 
 const PortfolioGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: ${theme.spacing.md};
-  padding: ${theme.spacing.xl};
-  max-width: 1400px;
-  margin: 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  @media (max-width: 650px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 `;
 
-const PortfolioItem = styled.div`
+const PortfolioItem = styled(Link)`
   position: relative;
-  aspect-ratio: 1;
+  display: block;
+  aspect-ratio: 4 / 5;
+  min-width: 0;
   overflow: hidden;
-  cursor: pointer;
-  
-  &:hover {
-    .overlay {
-      opacity: 1;
-    }
+  background: #e1e1dc;
+  img { transition: transform 0.45s ease; }
+  &:hover .overlay, &:focus-visible .overlay { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover img { transform: scale(1.025); }
   }
 `;
 
 const PortfolioOverlay = styled.div.attrs({ className: 'overlay' })`
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4));
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 55%);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-start;
   opacity: 0;
   transition: opacity 0.4s ease;
-  padding: ${theme.spacing.xl};
-  text-align: center;
-  color: ${theme.colors.text.light};
+  padding: 1rem;
+  color: #fff;
+  font-size: 0.75rem;
+  @media (hover: none) { opacity: 1; }
 `;
 
 const ServicesSection = styled.div`
-  padding: ${theme.spacing.md} 0;
-  position: relative;
-  max-width: 1400px;
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: ${theme.spacing.xl};
-  padding: ${theme.spacing.xl} ${theme.spacing.xl};
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
 
-  @media (max-width: ${theme.breakpoints.md}) {
-    grid-template-columns: 1fr;
-    padding: ${theme.spacing.lg};
-  }
+  @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
-const ServiceCard = styled.div`
-  background: white;
-  padding: clamp(1rem, 3vw, 2rem);
+const ServiceCard = styled.article`
+  background: #f6f6f3;
   min-width: 0;
-  box-shadow: ${theme.shadows.md};
-  height: auto;
-  min-height: 600px;
-  width: 100%;
-  transition: all 0.3s ease;
-  text-align: center;
-  border-radius: 10px;
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-  }
+  border: 1px solid #d5d5cf;
+  display: flex;
+  flex-direction: column;
+`;
+
+const ServiceImage = styled.div`
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #deded8;
+`;
+
+const ServiceBody = styled.div`
+  padding: clamp(1.5rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  > p { margin: 1rem 0; color: #62625c; font-size: 0.9rem; }
+`;
+
+const ServiceTop = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
 `;
 
 const ServiceCardTitle = styled.h3`
-  font-size: 1.8rem;
-  color: rgb(169, 125, 30);
-  margin-bottom: ${theme.spacing.lg};
-  font-weight: 600;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  margin: 0;
+  font-weight: 500;
 `;
 
 const ServiceCardPrice = styled.div`
-  font-size: 2.5rem;
-  color: rgb(169, 125, 30);
-  margin: ${theme.spacing.xl} 0;
-  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: -0.06em;
+  font-weight: 500;
 `;
 
 const ServiceCardFeatures = styled.ul`
   list-style: none;
   padding: 0;
-  margin: ${theme.spacing.xl} 0;
-  text-align: left;
-  
+  margin: 0 0 2rem;
+  flex: 1;
   li {
-    padding: ${theme.spacing.sm} 0;
-    display: flex;
-    align-items: center;
-    gap: ${theme.spacing.md};
-    font-size: 1.1rem;
-    
-    &::before {
-      content: '✓';
-      color: rgb(169, 125, 30);
-      font-weight: bold;
-    }
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #d5d5cf;
+    font-size: 0.85rem;
   }
 `;
 
 const BookNowButton = styled.button`
-  background: #87600E;
-  color: white;
-  padding: ${theme.spacing.lg} clamp(0.75rem, 2vw, 2rem);
-  font-size: 1.2rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: ${theme.spacing.lg};
-  border-radius: 10px;
+  ${control}
   width: 100%;
-  
-  &:hover {
-    transform: translateY(-3px);
-    background: #71500B;
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
 `;
 
 const FAQSection = styled.div`
-  max-width: 800px;
-  margin: 0 auto;
-  padding: ${theme.spacing.xl};
+  min-width: 0;
+  border-top: 1px solid #cececa;
 `;
 
-const FAQItem = styled.div`
-  margin-bottom: ${theme.spacing.xl};
-  
-  h3 {
-    color: white;
-    font-size: 1.3rem;
-    margin-bottom: ${theme.spacing.sm};
+const FAQItem = styled.details`
+  border-bottom: 1px solid #cececa;
+  summary {
+    cursor: pointer;
+    padding: 1.5rem 0;
+    font-size: 0.9rem;
+    font-weight: 500;
   }
-  
-  p {
-    color: #ccc;
-    line-height: 1.6;
+  p { color: #62625c; font-size: 0.85rem; margin: 0 0 1.5rem; }
+`;
+
+const ContactGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+`;
+
+const ContactIntro = styled.div`
+  > p { color: #62625c; font-size: 0.9rem; margin-block: 1.5rem; }
+  .contact-portrait { position: relative; aspect-ratio: 4 / 5; max-width: 380px; margin-top: 2.5rem; }
+  @media (max-width: 900px) {
+    .contact-portrait { display: none; }
   }
 `;
 
 // Headshots Inquiry Form Styles
 const FormContainer = styled.div`
-  max-width: 700px;
-  margin: 0 auto;
-  padding: ${theme.spacing.xl};
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 248, 245, 0.98) 100%);
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(10px);
+  min-width: 0;
+  width: 100%;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: #fff;
+  border: 1px solid #cececa;
+  color: #202020;
+  > p { font-size: 0.8rem; overflow-wrap: anywhere; margin-bottom: 1.5rem; }
+  > p a { text-decoration: underline; }
 
   :is(input, select, textarea) {
     width: 100%;
     min-width: 0;
-    border-color: #80766B;
-    color: #2C3E50;
+    border-color: #8b8b85;
+    color: #202020;
   }
 
   input[type="radio"] { width: 18px; flex-shrink: 0; }
@@ -382,7 +405,7 @@ const FormContainer = styled.div`
   }
 
   :is(input, select, textarea):focus-visible {
-    outline: 2px solid #71500B;
+    outline: 2px solid #202020;
     outline-offset: 3px;
   }
 
@@ -392,19 +415,21 @@ const FormContainer = styled.div`
 `;
 
 const FormHeader = styled.div`
-  text-align: center;
+  text-align: left;
   margin-bottom: ${theme.spacing.xl};
   
   h3 {
-    font-size: 1.8rem;
-    color: rgb(44, 62, 80);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.3;
+    color: #202020;
     margin-bottom: ${theme.spacing.sm};
-    font-family: ${theme.typography.fontFamily.poppins};
+    font-family: var(--font-montserrat), sans-serif;
   }
   
   p {
     color: #666;
-    font-size: 1rem;
+    font-size: 0.85rem;
     line-height: 1.6;
   }
 `;
@@ -440,106 +465,56 @@ const FormGroup = styled.div`
 
 const Label = styled.label`
   font-weight: 500;
-  color: rgb(44, 62, 80);
-  font-size: 0.95rem;
+  color: #202020;
+  font-size: 0.8rem;
   
   span {
-    color: rgb(169, 125, 30);
+    color: #202020;
   }
+`;
+
+const field = css`
+  padding: 0.85rem;
+  min-height: 48px;
+  border: 1px solid #8b8b85;
+  border-radius: 0;
+  font-size: 1rem;
+  font-family: inherit;
+  background: white;
 `;
 
 const Input = styled.input`
-  padding: ${theme.spacing.md};
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  background: white;
-  
-  &:focus {
-    outline: none;
-    border-color: rgb(169, 125, 30);
-    box-shadow: 0 0 0 3px rgba(169, 125, 30, 0.15);
-  }
-  
-  &::placeholder {
-    color: #aaa;
-  }
+  ${field}
 `;
 
 const Select = styled.select`
-  padding: ${theme.spacing.md};
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  background: white;
+  ${field}
+  padding-right: 2rem;
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 15px center;
-  
-  &:focus {
-    outline: none;
-    border-color: rgb(169, 125, 30);
-    box-shadow: 0 0 0 3px rgba(169, 125, 30, 0.15);
-  }
 `;
 
 const TextArea = styled.textarea`
-  padding: ${theme.spacing.md};
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 1rem;
+  ${field}
   min-height: 120px;
   resize: vertical;
-  transition: all 0.3s ease;
-  background: white;
-  font-family: inherit;
-  
-  &:focus {
-    outline: none;
-    border-color: rgb(169, 125, 30);
-    box-shadow: 0 0 0 3px rgba(169, 125, 30, 0.15);
-  }
-  
-  &::placeholder {
-    color: #aaa;
-  }
 `;
 
 const SubmitButton = styled.button<{ $isSubmitting?: boolean }>`
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
-  background: ${props => props.$isSubmitting ? '#666' : 'linear-gradient(135deg, #87600E 0%, #71500B 100%)'};
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: ${props => props.$isSubmitting ? 'not-allowed' : 'pointer'};
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${theme.spacing.sm};
-  
-  &:hover {
-    transform: ${props => props.$isSubmitting ? 'none' : 'translateY(-2px)'};
-    box-shadow: ${props => props.$isSubmitting ? 'none' : '0 10px 30px rgba(169, 125, 30, 0.4)'};
-  }
+  ${control}
 `;
 
 const StatusMessage = styled.div<{ $type: 'success' | 'error' }>`
   padding: ${theme.spacing.md};
-  border-radius: 10px;
-  text-align: center;
+  margin-bottom: 1rem;
+  text-align: left;
   font-weight: 500;
   background: ${({ $type }) => $type === 'success' 
-    ? 'linear-gradient(135deg, rgba(46, 204, 113, 0.15) 0%, rgba(39, 174, 96, 0.15) 100%)' 
-    : 'linear-gradient(135deg, rgba(231, 76, 60, 0.15) 0%, rgba(192, 57, 43, 0.15) 100%)'};
+    ? '#edf6ee'
+    : '#fff0ee'};
   color: ${({ $type }) => $type === 'success' ? '#196B3A' : '#A52B20'};
   border: 1px solid ${({ $type }) => $type === 'success' ? 'rgba(46, 204, 113, 0.3)' : 'rgba(231, 76, 60, 0.3)'};
 `;
@@ -547,31 +522,32 @@ const StatusMessage = styled.div<{ $type: 'success' | 'error' }>`
 const PackageOption = styled.label<{ $selected: boolean }>`
   display: flex;
   align-items: center;
-  gap: ${theme.spacing.md};
-  padding: ${theme.spacing.md} ${theme.spacing.lg};
-  border: 2px solid ${props => props.$selected ? 'rgb(169, 125, 30)' : '#e0e0e0'};
-  border-radius: 10px;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid ${props => props.$selected ? '#202020' : '#b8b8b2'};
   cursor: pointer;
   transition: all 0.3s ease;
-  background: ${props => props.$selected ? 'rgba(169, 125, 30, 0.08)' : 'white'};
+  background: ${props => props.$selected ? '#eeeeea' : 'white'};
   
   &:hover {
-    border-color: rgb(169, 125, 30);
+    border-color: #202020;
   }
   
   input {
-    accent-color: rgb(169, 125, 30);
+    accent-color: #202020;
     width: 18px;
     height: 18px;
   }
   
   span {
     font-weight: 500;
-    color: rgb(44, 62, 80);
+    font-size: 0.8rem;
+    min-width: 0;
+    color: #202020;
   }
   
   small {
-    color: #71500B;
+    color: #202020;
     font-weight: 600;
     margin-left: auto;
   }
@@ -581,6 +557,20 @@ const PackageSelector = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.sm};
+`;
+
+const ContactFooter = styled(PhotographyContactFooter)`
+  border-color: #cececa;
+  ul { margin: 0; padding: 0; }
+  a { color: #62625c; }
+  a:hover { color: #202020; }
+`;
+
+const FooterLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: 2rem;
 `;
 
 export default function HeadshotsPage() {
@@ -606,10 +596,15 @@ export default function HeadshotsPage() {
   const [status, setStatus] = useState<{ type: 'success' | 'error'; messageKey: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const scrollToContact = () => {
+  const scrollToContact = (selectedPackage: 'plain' | 'creative') => {
+    setFormData(previous => ({ ...previous, package: selectedPackage }));
     const contactSection = document.getElementById('contact-section');
     if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      contactSection.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      document.getElementById('headshot-name')?.focus({ preventScroll: true });
     }
   };
 
@@ -689,52 +684,75 @@ export default function HeadshotsPage() {
   return (
     <PageContainer>
       <PhotographyNav />
-      <Hero>
-        <HeroImageContainer>
-          <SecureImage
-            src="/images/headshots/collagecopy.webp"
-            alt={h('heroAlt')}
-            priority
-            quality={90}
-          />
-        </HeroImageContainer>
+      <Hero aria-labelledby="headshots-heading" data-headshots-hero>
         <HeroContent>
-          <h1>{h('title')}</h1>
-          <p>
-            {h('hero')}
-          </p>
-          <HeroButton onClick={() => setIsModalOpen(true)}>
-            {h('book')}
-          </HeroButton>
+          <Eyebrow>{h('title')} / Vancouver</Eyebrow>
+          <h1 id="headshots-heading">{h('heroLineOne')}<span>{h('heroLineTwo')}</span></h1>
+          <p>{h('hero')}</p>
+          <HeroActions>
+            <HeroButton type="button" aria-haspopup="dialog" onClick={() => setIsModalOpen(true)}>
+              {h('book')} <span aria-hidden="true">&rarr;</span>
+            </HeroButton>
+            <TextLink href="/photography/headshots/gallery/">{h('viewGallery')}</TextLink>
+          </HeroActions>
+          <SessionFacts><li>{h('duration')}</li><li>{h('images')}</li><li>{h('retouch')}</li></SessionFacts>
         </HeroContent>
+        <HeroImageContainer>
+          <div className="main-portrait">
+            <SecureImage src="/images/headshots/A7T07477.webp" alt={h('heroAlt')} fill priority
+              showWatermark={false} objectFit="cover" style={{ objectPosition: 'center 30%' }}
+              sizes="(max-width: 800px) calc(100vw - 60px), (max-width: 1400px) 45vw, 564px" />
+          </div>
+          <div className="inset-portrait">
+            <SecureImage src="/images/headshots/A7T05969.webp" alt={`${h('portraitAlt')} 1`} fill
+              showWatermark={false} objectFit="cover" style={{ objectPosition: 'center 30%' }}
+              sizes="(max-width: 800px) 32vw, 200px" />
+          </div>
+        </HeroImageContainer>
       </Hero>
 
-      <ServiceGuide service="headshots" />
-
-      <Section>
-        <SectionTitle>{c('portfolio')}</SectionTitle>
+      <Section $bgColor="#fff" id="headshots-portfolio" aria-labelledby="headshots-portfolio-heading">
+        <Inner>
+        <SectionHeader>
+          <div><Eyebrow>{h('portfolioEyebrow')}</Eyebrow><SectionTitle id="headshots-portfolio-heading">{h('portfolioTitle')}</SectionTitle></div>
+          <TextLink href="/photography/headshots/gallery/">{h('viewGallery')} <span aria-hidden="true">&rarr;</span></TextLink>
+        </SectionHeader>
         <PortfolioGrid>
-          {['A7T01707', 'A7T01710', 'A7T02159', 'A7T03166', 'A7T03675', 'A7T05969', 'A7T06722', 'A7T07393'].map((filename, index) => (
-            <PortfolioItem key={filename}>
+          {['A7T01707', 'A7T02159', 'A7T03166', 'A7T03675', 'A7T05969', 'A7T06722'].map((filename, index) => (
+            <PortfolioItem key={filename} href="/photography/headshots/gallery/" aria-label={`${h('viewGallery')}: ${h('portraitAlt')} ${index + 1}`}>
               <SecureImage
                 src={`/images/headshots/${filename}.webp`}
                 alt={`${h('portraitAlt')} ${index + 1}`}
-                quality={90}
+                fill
+                objectFit="cover"
+                style={{ objectPosition: 'center 30%' }}
+                showWatermark={false}
+                sizes="(max-width: 650px) 46vw, (max-width: 1400px) 31vw, 411px"
               />
-              <PortfolioOverlay>
-                <p>{h('portrait')}</p>
+              <PortfolioOverlay aria-hidden="true">
+                <span>{h('viewGallery')} &rarr;</span>
               </PortfolioOverlay>
             </PortfolioItem>
           ))}
         </PortfolioGrid>
+        </Inner>
       </Section>
 
-      <Section $bgColor="rgb(26, 20, 15)">
-        <SectionTitle>{c('packages')}</SectionTitle>
+      <Section id="headshots-sessions" aria-labelledby="headshots-sessions-heading">
+        <Inner>
+        <SectionHeader>
+          <div><Eyebrow>{h('sessionsEyebrow')}</Eyebrow><SectionTitle id="headshots-sessions-heading">{h('sessionsTitle')}</SectionTitle></div>
+          <p>{h('sessionsIntro')}</p>
+        </SectionHeader>
         <ServicesSection>
           <ServiceCard>
-            <ServiceCardTitle>{h('plain')}</ServiceCardTitle>
-            <ServiceCardPrice>$300</ServiceCardPrice>
+            <ServiceImage>
+              <SecureImage src="/images/headshots/A7T05969.webp" alt={h('plain')} fill objectFit="cover"
+                style={{ objectPosition: 'center 25%' }} showWatermark={false} sizes="(max-width: 700px) 90vw, 45vw" />
+            </ServiceImage>
+            <ServiceBody>
+            <ServiceTop><ServiceCardTitle>{h('plain')}</ServiceCardTitle><ServiceCardPrice>$300</ServiceCardPrice></ServiceTop>
+            <p>{h('plainDescription')}</p>
             <ServiceCardFeatures>
               <li>{h('duration')}</li>
               <li>{h('images')}</li>
@@ -743,14 +761,20 @@ export default function HeadshotsPage() {
               <li>{h('delivery')}</li>
               <li>{h('release')}</li>
             </ServiceCardFeatures>
-            <BookNowButton onClick={scrollToContact}>
-              {c('bookNow')}
+            <BookNowButton type="button" data-headshots-package="plain" onClick={() => scrollToContact('plain')}>
+              {h('selectPlain')} <span aria-hidden="true">&rarr;</span>
             </BookNowButton>
+            </ServiceBody>
           </ServiceCard>
 
           <ServiceCard>
-            <ServiceCardTitle>{h('creative')}</ServiceCardTitle>
-            <ServiceCardPrice>$200</ServiceCardPrice>
+            <ServiceImage>
+              <SecureImage src="/images/headshots/A7T03675.webp" alt={h('creative')} fill objectFit="cover"
+                style={{ objectPosition: 'center 40%' }} showWatermark={false} sizes="(max-width: 700px) 90vw, 45vw" />
+            </ServiceImage>
+            <ServiceBody>
+            <ServiceTop><ServiceCardTitle>{h('creative')}</ServiceCardTitle><ServiceCardPrice>$200</ServiceCardPrice></ServiceTop>
+            <p>{h('creativeDescription')}</p>
             <ServiceCardFeatures>
               <li>{h('duration')}</li>
               <li>{h('images')}</li>
@@ -759,36 +783,55 @@ export default function HeadshotsPage() {
               <li>{h('delivery')}</li>
               <li>{h('release')}</li>
             </ServiceCardFeatures>
-            <BookNowButton onClick={scrollToContact}>
-              {c('bookNow')}
+            <BookNowButton type="button" data-headshots-package="creative" onClick={() => scrollToContact('creative')}>
+              {h('selectCreative')} <span aria-hidden="true">&rarr;</span>
             </BookNowButton>
+            </ServiceBody>
           </ServiceCard>
         </ServicesSection>
+        </Inner>
       </Section>
 
-      <Section>
-        <SectionTitle>{c('faq')}</SectionTitle>
+      <ServiceGuide service="headshots" />
+
+      <Section $bgColor="#fff" aria-labelledby="headshots-faq-heading">
+        <Inner>
+        <ContactGrid>
+        <div><Eyebrow>{h('faqEyebrow')}</Eyebrow><SectionTitle id="headshots-faq-heading">{c('faq')}</SectionTitle></div>
         <FAQSection>
           <FAQItem>
-            <h3>{h('faqDuration')}</h3>
+            <summary>{h('faqDuration')}</summary>
             <p>{h('faqDurationAnswer')}</p>
           </FAQItem>
           <FAQItem>
-            <h3>{h('faqWear')}</h3>
+            <summary>{h('faqWear')}</summary>
             <p>{h('faqWearAnswer')}</p>
           </FAQItem>
           <FAQItem>
-            <h3>{h('faqDelivery')}</h3>
+            <summary>{h('faqDelivery')}</summary>
             <p>{h('faqDeliveryAnswer')}</p>
           </FAQItem>
           <FAQItem>
-            <h3>{h('faqUse')}</h3>
+            <summary>{h('faqUse')}</summary>
             <p>{h('faqUseAnswer')}</p>
           </FAQItem>
         </FAQSection>
+        </ContactGrid>
+        </Inner>
       </Section>
 
-      <Section $bgColor="rgb(26, 20, 15)" id="contact-section">
+      <Section id="contact-section" aria-labelledby="headshots-contact-heading">
+        <Inner>
+        <ContactGrid>
+        <ContactIntro>
+          <Eyebrow>{h('contactEyebrow')}</Eyebrow>
+          <SectionTitle id="headshots-contact-heading">{h('contactTitle')}</SectionTitle>
+          <p>{h('contactIntro')}</p>
+          <div className="contact-portrait">
+            <SecureImage src="/images/headshots/A7T02159.webp" alt={h('portraitAlt')} fill objectFit="cover"
+              style={{ objectPosition: 'center 30%' }} showWatermark={false} sizes="380px" />
+          </div>
+        </ContactIntro>
         <FormContainer>
           <FormHeader>
             <h3>{h('formTitle')}</h3>
@@ -957,9 +1000,17 @@ export default function HeadshotsPage() {
             </SubmitButton>
           </Form>
         </FormContainer>
+        </ContactGrid>
+        </Inner>
       </Section>
 
-      <Footer aboutTextKey="photographyContent.headshots.about" />
+      <Inner>
+        <FooterLinks>
+          <TextLink href="/photography/">{h('allSessions')} <span aria-hidden="true">&rarr;</span></TextLink>
+          <TextLink href="/photography/headshots/gallery/">{h('viewGallery')} <span aria-hidden="true">&rarr;</span></TextLink>
+        </FooterLinks>
+        <ContactFooter />
+      </Inner>
 
       {/* Modal with Form */}
       {isModalOpen && <ModalOverlay $isOpen={isModalOpen} onClick={() => setIsModalOpen(false)}>

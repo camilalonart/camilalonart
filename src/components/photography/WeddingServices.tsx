@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from '@/i18n/TranslationContext';
+import { weddingEditorial, weddingPalette as palette } from '@/data/weddingEditorial';
 
 export interface WeddingService {
   title: string;
@@ -14,10 +15,18 @@ export interface WeddingService {
 }
 
 const Section = styled.section`
-  background: #faf7f4;
+  background: ${palette.champagne};
   font-weight: 400;
-  padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+  padding: clamp(3rem, 6vw, 6rem) clamp(1rem, 3vw, 2rem);
   scroll-margin-top: 5rem;
+  .eyebrow {
+    color: ${palette.burgundy};
+    font: 500 0.75rem/1.6 var(--font-montserrat), sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 `;
 
 const Inner = styled.div`
@@ -30,15 +39,16 @@ const Header = styled.div`
   align-items: end;
   justify-content: space-between;
   gap: 0.75rem 2rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2.5rem;
 
   h2 {
     margin: 0;
-    color: #623b46;
+    color: ${palette.burgundy};
     font-family: var(--font-cormorant), serif;
-    font-size: clamp(2.2rem, 4vw, 3rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.6rem, 4vw, 3.8rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
     text-transform: none;
   }
 
@@ -101,30 +111,23 @@ const Card = styled.article`
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.1rem, 2vw, 1.5rem);
-  border: 1px solid #e3d6cf;
-  border-radius: 12px;
-  background: #fffdfb;
-  box-shadow: 0 3px 12px #49302b05;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border: 1px solid ${palette.line};
+  border-top: 2px solid ${palette.burgundy};
+  border-radius: 0;
+  background: ${palette.paper};
   color: #514641;
   letter-spacing: 0;
-
-  .service-number {
-    color: #85634e;
-    font: 500 0.75rem var(--font-montserrat), sans-serif;
-    letter-spacing: 0.14em;
-    margin-bottom: 0.7rem;
-  }
 
   h3 {
     margin: 0 0 0.7rem;
     font-family: var(--font-cormorant), serif;
-    font-size: clamp(1.6rem, 2vw, 1.85rem);
-    font-weight: 600;
+    font-size: clamp(1.8rem, 2vw, 2.1rem);
+    font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.01em;
     text-transform: none;
-    color: #623b46;
+    color: ${palette.burgundy};
   }
 
   .service-price {
@@ -136,7 +139,7 @@ const Card = styled.article`
     line-height: 1.4;
 
     span { font-size: 0.78rem; color: #74635a; }
-    strong { font-size: 1.35rem; font-weight: 500; color: #623b46; }
+    strong { font: 500 2rem var(--font-cormorant), serif; color: ${palette.burgundy}; }
   }
 
   .service-description {
@@ -183,17 +186,17 @@ const InquiryButton = styled.button`
   min-height: 46px;
   margin-top: auto;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #623b46;
-  border-radius: 6px;
-  color: #fffdfb;
-  background: #623b46;
+  border: 1px solid ${palette.burgundy};
+  border-radius: 0;
+  color: ${palette.paper};
+  background: ${palette.burgundy};
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   text-align: left;
   transition: background 0.2s;
 
-  &:hover { background: #4d2d36; }
+  &:hover { background: ${palette.deep}; }
   &:focus-visible { outline: 3px solid #94735e; outline-offset: 3px; }
 `;
 
@@ -225,6 +228,7 @@ const Arrow = styled.button`
   line-height: 1;
 
   &:hover:not(:disabled) { background: #eee4de; }
+  &:focus-visible { outline: 2px solid ${palette.burgundy}; outline-offset: 3px; }
   &:disabled { opacity: 0.35; cursor: default; }
 `;
 
@@ -232,7 +236,7 @@ export default function WeddingServices({ services, onInquire }: {
   services: WeddingService[];
   onInquire: (packageName: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const listRef = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState({ start: 0, end: 1, atStart: true, atEnd: false, scrollable: false });
 
@@ -284,6 +288,7 @@ export default function WeddingServices({ services, onInquire }: {
   return (
     <Section id="services" aria-labelledby="wedding-services-heading">
       <Inner>
+        <p className="eyebrow">{weddingEditorial[locale].servicesEyebrow}</p>
         <Header>
           <h2 id="wedding-services-heading">{t('photography.wedding.services.heading')}</h2>
           <p>{t('weddingServices.intro')}</p>
@@ -305,10 +310,9 @@ export default function WeddingServices({ services, onInquire }: {
             }
           }}
         >
-          {services.map((service, index) => (
+          {services.map(service => (
             <Item key={service.package}>
               <Card>
-                <span className="service-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <h3>{service.title}</h3>
                 <p className="service-price"><span>{t('photography.wedding.services.startingAt')}</span><strong>{service.price}</strong></p>
                 <p className="service-description">{service.description}</p>

@@ -46,18 +46,15 @@ export function TranslationProvider({ children, initialLocale = 'en', metadataCa
     setIsHydrated(true);
     const sync = () => setLocaleState(localeFromPath(window.location.pathname));
     sync();
-    if (window.location.pathname === '/') {
-      let savedLocale: string | null = null;
-      try {
-        savedLocale = localStorage.getItem('locale');
-      } catch (error) {
-        if (!(error instanceof DOMException)) throw error;
-        console.warn('Language preference storage is unavailable.', error.name);
-      }
-      const preferred = savedLocale === 'en' || savedLocale === 'es'
-        ? savedLocale
-        : navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
-      if (preferred === 'es') setSuggestedLocale('es');
+    let savedLocale: string | null = null;
+    try {
+      savedLocale = localStorage.getItem('locale');
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+      console.warn('Language preference storage is unavailable.', error.name);
+    }
+    if (savedLocale !== 'en' && savedLocale !== 'es') {
+      setSuggestedLocale(navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en');
     }
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);

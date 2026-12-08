@@ -1,0 +1,18 @@
+{
+  "published": true,
+  "title": { "en": "Small details", "es": "Pequeños detalles" },
+  "description": {
+    "en": "A closer look at the small details of everyday nature.",
+    "es": "Una mirada cercana a los pequeños detalles de la naturaleza cotidiana."
+  },
+  "order": 10,
+  "cover": "A7T04551.webp",
+  "photos": {
+    "A7T04551.webp": {
+      "alt": {
+        "en": "A purple wildflower among green leaves and blades of grass.",
+        "es": "Una flor silvestre morada entre hojas verdes y briznas de hierba."
+      }
+    }
+  }
+}

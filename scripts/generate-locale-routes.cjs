@@ -69,6 +69,7 @@ for (const file of files) {
       params = `params${index}`;
       wrapper += `export { generateStaticParams } from '${source}';\n`;
     }
+    if (exported.has('dynamicParams')) wrapper += `export { dynamicParams } from '${source}';\n`;
     entries.push(`  { pattern: ${JSON.stringify(route)}, metadata: ${metadata}, params: ${params} },`);
     wrapper += `import { metadataForRoute } from '@/i18n/route-metadata';\n\nexport async function generateMetadata({ params }: { params: Record<string, string> }) {\n  return metadataForRoute(${JSON.stringify(route)}, params, 'es');\n}\n`;
   }

@@ -270,7 +270,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
                 <PaintingImgWrap>
                   <ResponsiveImage
                     src={painting.images[0]}
-                    alt={`${painting.title} — ${localizedMaterials(painting.materials, locale)}`}
+                    alt={`${painting.title}: ${localizedMaterials(painting.materials, locale)}`}
                     loading="lazy"
                     sizes="auto, (max-width: 768px) 100vw, 50vw"
                     draggable={false}

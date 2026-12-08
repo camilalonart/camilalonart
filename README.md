@@ -31,6 +31,379 @@ EN/ES, no los adaptadores generados de `src/app/(spanish)/es/`.
 claves y referencias. Consulta [I18N_README.md](I18N_README.md) para agregar
 contenido, enlaces y metadatos sin perder el idioma ni los datos de formularios.
 
+## Paletas de la portada
+
+El botón **Paleta / Palette**, abajo a la derecha, permite probar cinco opciones:
+Súper tropical, Blanco/negro/frambuesa, Multicolor moderno, Terracota/lino y
+Medianoche/champaña. Solo cambia la portada; las fotos de las tarjetas siguen en
+blanco y negro y cada sección conserva su identidad.
+
+En `src/data/homePalettes.ts`, cambia `homeAppearance.defaultPalette` para elegir
+la paleta inicial. `homeAppearance.showPaletteSelector` está en `true` para las
+pruebas; ponlo en `false` y publica de nuevo para ocultar el botón. No es un
+control de acceso: las paletas son preferencias visuales. El navegador conserva
+la elección con la clave `camilalonart.home-palette`; bórrala para volver a probar
+el valor por defecto.
+
+La primera visita también muestra una pequeña tarjeta de idioma. La selección
+se recuerda en `locale`; después puedes cambiarla desde el menú. Una URL inglesa
+o española explícita conserva su idioma y no se redirige automáticamente.
+
+## Fotografia de eventos: editar en un solo archivo
+
+La seccion `/photography/events/` y sus galerias se mantienen en
+**`src/data/eventPhotography.ts`**. No hace falta editar componentes ni crear rutas
+para agregar otro evento.
+
+1. Guarda las fotos WebP en `public/images/events/<nombre-del-evento>/`.
+2. Copia o reemplaza un objeto de `events`. Usa un `slug` unico y estable
+   (sin espacios; `gallery` esta reservado).
+3. Edita `title`, `summary` y `description` en `en` y `es`; `date` y `location`
+   son opcionales. La fecha usa `YYYY-MM-DD`.
+4. Cambia `cover` y `photos`: cada foto lleva `src` y un `alt` descriptivo en ambos
+   idiomas. `position` permite ajustar el encuadre de una portada.
+5. Usa una categoria de `categories`, o agrega otra en ese mismo archivo.
+   El filtro y los tipos de cobertura se actualizan automaticamente.
+6. Cambia `isSample` a `false` cuando sea un evento real listo para mostrar.
+   Ejecuta `npm run build` y `npm run check:site`.
+
+La portada (`hero`), los textos, FAQ, pasos, asunto de correo y numero de historias
+destacadas (`featuredCount`) tambien viven en ese archivo. El orden de `events`
+define el orden de las historias; la galeria muestra todas.
+
+Cada registro genera `/photography/events/<slug>/` y su version `/es/`.
+Los ejemplos usan fotos existentes del sitio, estan identificados como ejemplos
+y no se incluyen en el sitemap. La seccion y su galeria se indexan cuando hay al
+menos un evento real; cada ejemplo sigue siendo `noindex`. Esto **no es privacidad
+ni control de acceso**: no agregues fotos que no tengas permiso de publicar.
+
+El contacto abre un borrador en Gmail o en la aplicacion de correo, y permite
+copiar la direccion. No envia mensajes ni confirma reservas automaticamente.
+
+## Fotografía cotidiana: colecciones automáticas
+
+La sección **Everyday Photography / Fotografía cotidiana** se alimenta de carpetas,
+sin editar componentes ni registrar manualmente cada foto:
+
+```text
+public/images/everyday/collections/
+├── small-details/                 ← publicada con una fotografía real
+│   ├── collection.json
+│   └── A7T04551.webp
+├── by-the-water/                  ← publicada con la foto existente del bote
+│   ├── collection.json
+│   └── A7T02673.webp
+├── street-photography/            ← borrador vacío
+│   └── collection.json
+├── colombia/                      ← borrador vacío
+│   └── collection.json
+├── vancouver/                     ← borrador vacío
+│   └── collection.json
+└── shipwrecks/                    ← borrador vacío
+    └── collection.json
+```
+
+### Agregar una colección
+
+1. Copia una carpeta borrador, por ejemplo `street-photography`, dentro de
+   `public/images/everyday/collections/` y ponle un nombre nuevo, como `rainy-days`.
+   El nombre de la carpeta es el **slug** de su URL: solo letras minúsculas ASCII,
+   números y guiones entre palabras. No uses espacios, tildes, guiones consecutivos,
+   ni los nombres reservados `__empty`, `gallery`, `all` o `index`.
+2. Edita su `collection.json`. Este es un ejemplo **mínimo completo** de borrador;
+   no necesita fotos, portada, ubicación ni fecha ficticias:
+
+   ```json
+   {
+     "published": false,
+     "title": { "en": "Rainy days", "es": "Días de lluvia" },
+     "description": {
+       "en": "Everyday details observed on rainy days.",
+       "es": "Detalles cotidianos observados en días de lluvia."
+     },
+     "order": 60
+   }
+   ```
+
+3. Agrega fotografías **WebP estáticas** a esa carpeta. Puedes usar subcarpetas,
+   por ejemplo `rainy-days/walk/photo2.webp`. Guarda los originales fuera del
+   repositorio y convierte antes de agregarlos: no se aceptan JPG, PNG, GIF,
+   animaciones ni archivos con una extensión WebP falsa. No agregues otros
+   archivos auxiliares dentro de las colecciones.
+4. Cuando las fotos y los textos estén listos, cambia `published` a `true`.
+   Una colección publicada debe contener al menos una foto válida.
+5. Ejecuta `npm run build` y después `npm run check:site`; publica el nuevo
+   resultado estático según el flujo habitual.
+
+También puedes completar directamente los borradores `street-photography`,
+`colombia`, `vancouver` y `shipwrecks`. No contienen galerías inventadas.
+`small-details` reutiliza una foto existente de una flor morada entre hojas y
+hierba, y `by-the-water` una foto existente de un bote naranja sobre el agua.
+Los originales no se eliminan. No se asignan ubicaciones ni fechas inventadas.
+
+### Portada, orden y textos de cada fotografía
+
+Las fotos se descubren **automáticamente**, también dentro de subcarpetas. No hay
+que mantener una lista obligatoria. El orden es natural y determinista por ruta:
+`photo1.webp`, `photo2.webp`, `photo10.webp`. Para cambiarlo, renombra los archivos
+con prefijos numéricos. La primera foto es la portada por defecto.
+
+`order` es un entero obligatorio: números menores muestran primero la colección;
+los empates se resuelven por slug en orden natural. Puedes cambiar la portada con
+`cover`, siempre una ruta relativa a la carpeta de la colección. Ejemplo completo
+para una carpeta que **ya contiene** `photo1.webp` y `walk/photo2.webp`:
+
+```json
+{
+  "published": true,
+  "title": { "en": "Rainy days", "es": "Días de lluvia" },
+  "description": {
+    "en": "Everyday details observed on rainy days.",
+    "es": "Detalles cotidianos observados en días de lluvia."
+  },
+  "order": 60,
+  "cover": "walk/photo2.webp",
+  "photos": {
+    "photo1.webp": {
+      "alt": {
+        "en": "Raindrops on a window.",
+        "es": "Gotas de lluvia sobre una ventana."
+      }
+    },
+    "walk/photo2.webp": {
+      "alt": {
+        "en": "A reflection in a puddle on the pavement.",
+        "es": "Un reflejo en un charco sobre el pavimento."
+      },
+      "caption": {
+        "en": "A pause during a rainy walk.",
+        "es": "Una pausa durante un paseo bajo la lluvia."
+      }
+    }
+  }
+}
+```
+
+Adapta los textos del ejemplo a lo que realmente muestran tus fotos. `photos` es
+un mapa **opcional** de nombres de archivo, no una lista de selección: las fotos
+sin entrada también se incluyen. Cada entrada que agregues debe tener `alt.en`
+y `alt.es`; `caption` es opcional, pero si existe necesita ambos idiomas.
+Si no hay entrada, se usa el título localizado de la colección más el número de
+foto. **Recomendación de accesibilidad:** escribe un `alt` descriptivo y veraz en
+ambos idiomas, en vez de depender de ese texto genérico.
+
+Otros campos opcionales:
+
+- `location`: texto bilingüe, por ejemplo `{ "en": "Vancouver", "es": "Vancouver" }`,
+  solo si esa ubicación es real para la colección.
+- `date`: fecha real y estricta `YYYY-MM-DD`, por ejemplo `"2026-12-08"`.
+- Omite los campos opcionales que no correspondan; no pongas cadenas vacías ni
+  `null`. El generador produce `null` cuando corresponde en sus datos de salida.
+
+`title`, `description` y cualquier texto opcional presente requieren `en` y `es`
+no vacíos. Los dos idiomas comparten fotos, slug y orden. Los nombres de fotos
+pueden contener espacios y caracteres como `ñ`: sus URLs se codifican
+automáticamente. En JSON usa `/` para subcarpetas incluso en Windows. No uses
+rutas absolutas, URLs, `..`, barras invertidas ni `:`, `?` o `#` en las rutas.
+Los nombres que colisionan por mayúsculas/minúsculas o normalización Unicode se
+rechazan; los nombres de portada y las claves de `photos` deben coincidir
+exactamente, incluidas las mayúsculas.
+
+### Regenerar, probar y publicar
+
+```sh
+npm run generate-everyday-collections  # valida carpetas y regenera datos
+npm run check:everyday                # pruebas aisladas + comprueba datos vigentes
+npm run dev                          # regenera colecciones, idiomas e imágenes
+npm run build                        # mismo preprocesado + exportación estática
+npm run check:site                   # incluye check:everyday y revisa el sitio exportado
+```
+
+`predev` y `prebuild` ejecutan en este orden: colecciones → rutas localizadas →
+imágenes adaptativas. Si agregas, renombras o borras carpetas/fotos mientras el
+servidor está abierto, **detén y reinicia `npm run dev`** para actualizar todos los
+datos y las rutas; el script no observa cambios continuamente. Para regenerar
+solo los datos usa `npm run generate-everyday-collections`. Después de renombrar o
+eliminar fotos, actualiza sus referencias opcionales en `cover` y `photos`.
+Eliminar una carpeta elimina su colección al regenerar. Cambiar un slug cambia
+la URL y no crea una redirección automática.
+
+**No edites `src/data/everydayPhotography.generated.json`**: se sobrescribe.
+`src/data/everydayPhotography.ts` contiene los tipos y exportaciones para la
+interfaz; no es el lugar para agregar fotos. La fuente de contenido es cada
+`collection.json` junto a sus archivos WebP. El generador comprueba también los
+borradores y detiene el build ante errores con su ruta y campo: JSON inválido,
+campos desconocidos, traducciones ausentes, fechas imposibles, portada o claves
+que apuntan a fotos inexistentes, imágenes dañadas, formatos no admitidos y
+enlaces simbólicos/junctions. No sigue enlaces fuera de la raíz.
+
+Solo las colecciones con `published: true` llegan al JSON generado y a la galería.
+Si todas son borradores (o la raíz está vacía), la lista publicada puede estar
+vacía: la página muestra un estado vacío, no una galería ficticia.
+Las colecciones publicadas y el índice entran automáticamente al sitemap en ambos
+idiomas. Si no queda ninguna publicada, el índice queda `noindex`; el placeholder
+técnico `__empty` devuelve contenido de página no encontrada y nunca entra al sitemap.
+
+URLs:
+
+- Índice inglés: `/my-art/everyday-photography/`.
+- Índice español: `/es/my-art/everyday-photography/`.
+- Colección: `/my-art/everyday-photography/<slug>/` y
+  `/es/my-art/everyday-photography/<slug>/`.
+
+**Importante: un borrador no es privado.** Todo lo que esté bajo `public/`,
+incluidos sus archivos `collection.json` y fotos, puede publicarse y descargarse
+por URL aunque `published` sea `false`. No guardes allí imágenes confidenciales,
+sin autorización o todavía no autorizadas para difusión. Usa una carpeta externa
+para preparar material privado.
+
+GitHub Pages es un alojamiento estático: agregar carpetas o cambiar metadatos no
+actualiza el sitio desplegado hasta **recompilar y volver a publicar**. No hace
+falta un servidor, un CMS ni cambiar componentes.
+
+## Diseño: proyectos por carpeta
+
+El hub `/creative-services/` presenta tres mundos visuales: branding editorial,
+contenido para marcas cálido y colorido, y UX/UI oscuro y técnico. Las tres
+ilustraciones abstractas del hub son originales y decorativas; no representan
+clientes ni trabajos realizados. Las colecciones sin fotos muestran un estado
+vacío real, sin proyectos ficticios.
+
+### Agregar un proyecto sin tocar componentes
+
+```text
+public/images/design/projects/
+├── branding/your-brand-project/project.json
+├── content/your-content-project/project.json
+└── ux/your-digital-project/project.json
+```
+
+1. Copia la plantilla de la categoría correspondiente y cambia el nombre de su
+   carpeta. Ese nombre será el **slug**: letras ASCII minúsculas, números y guiones
+   simples; no uses `__empty`, `gallery`, `all` ni `index`. En UX tampoco reutilices
+   los slugs existentes `alfred` o `cleverlynk`.
+2. Edita `project.json`. Las plantillas están en `published: false`, no contienen
+   fotos y nunca se muestran como trabajos reales. Ejemplo mínimo:
+
+   ```json
+   {
+     "published": false,
+     "title": { "en": "Your project title", "es": "El título de tu proyecto" },
+     "description": {
+       "en": "Describe the actual work, your role and the images you will publish.",
+       "es": "Describe el trabajo real, tu participación y las imágenes que publicarás."
+     },
+     "order": 10
+   }
+   ```
+
+3. Reemplaza los textos por información real en **ambos idiomas**. Añade tus fotos
+   o capturas **WebP estáticas** en la misma carpeta (o en subcarpetas). No añadas
+   stock, nombres de clientes, resultados, fechas ni ubicaciones inventados.
+4. Cambia `published` a `true` solamente cuando los textos y al menos una imagen
+   estén listos y tengas autorización para publicarlos.
+5. Regenera los datos, recompila y publica mediante el flujo habitual. No hace
+   falta registrar páginas ni mantener una lista manual de fotos.
+
+El generador comparte las convenciones y la validación de metadatos con las
+colecciones de fotografía cotidiana. Descubre las fotos automáticamente y las
+ordena naturalmente (`01.webp`, `02.webp`, `10.webp`). La primera es la portada.
+`order` es un entero obligatorio; los valores menores aparecen primero dentro de
+cada categoría. Los proyectos UX/UI anteriores se conservan antes de los nuevos.
+
+Campos opcionales de `project.json`:
+
+- `cover`: ruta relativa de una foto existente, por ejemplo `"details/02.webp"`.
+- `location`: objeto `{ "en": "...", "es": "..." }`, solo si corresponde.
+- `date`: fecha real `YYYY-MM-DD`, solo si se conoce.
+- `photos`: mapa opcional de rutas relativas, para textos alternativos y pies:
+
+  ```json
+  {
+    "photos": {
+      "details/02.webp": {
+        "alt": {
+          "en": "Describe what this image actually shows.",
+          "es": "Describe lo que realmente muestra esta imagen."
+        },
+        "caption": {
+          "en": "Optional context for this image.",
+          "es": "Contexto opcional de esta imagen."
+        }
+      }
+    }
+  }
+  ```
+
+El fragmento anterior se agrega al objeto completo, no lo reemplaza. Las fotos
+sin entrada en `photos` también se incluyen y usan título + número como `alt`;
+se recomienda escribir descripciones específicas. `alt` necesita ambos idiomas;
+si agregas `caption`, también. Omite campos opcionales ausentes, no uses `null`
+ni textos vacíos. Las rutas JSON usan `/` incluso en Windows, respetan mayúsculas
+y no admiten URLs, `..`, rutas absolutas ni enlaces simbólicos. Los nombres con
+espacios o `ñ` se codifican automáticamente. Solo se permiten imágenes WebP y
+`project.json`; guarda originales y archivos de trabajo fuera de estas carpetas.
+
+### Comandos y URLs
+
+```sh
+node scripts/generate-design-projects.cjs  # valida fuentes y regenera solo diseño
+node scripts/check-design-projects.cjs     # pruebas aisladas + datos actualizados
+npm run build                             # recompila el sitio y los dos idiomas
+npm run check:site                         # revisa la exportación antes de publicar
+```
+
+La generación de diseño debe ejecutarse **antes** de `generate-locales` y de
+`generate-responsive-images` en `predev` y `prebuild`. Si agregas, renombras o
+eliminas fotos/carpetas con el servidor abierto, reinicia el desarrollo: no hay
+observador de carpetas. Actualiza `cover` y las claves de `photos` al renombrar.
+Cambiar una carpeta cambia su URL; no crea redirecciones automáticamente.
+
+| Carpeta | Servicio | Galería y detalle |
+|---|---|---|
+| `branding` | `/creative-services/brand-identity/` | `/creative-services/brand-identity/projects/<slug>/` |
+| `content` | `/creative-services/brand-content/` | `/creative-services/brand-content/projects/<slug>/` |
+| `ux` | `/creative-services/ux-ui-design/` | `/creative-services/ux-ui-design/projects/<slug>/` |
+
+Quita `<slug>/` para abrir la galería completa; agrega `/es` al inicio para
+español. Las URLs anteriores de servicios, las imágenes de Alfred/Cleverlynk y
+sus visores siguen funcionando. Los proyectos anteriores de UX/UI conservan sus
+textos en `src/data/uxuiProjects.ts`; sus imágenes se leen desde
+`public/images/uxuidesign/`. Para **nuevos** proyectos usa el flujo por carpeta.
+
+No edites `src/data/designProjects.generated.json`: se sobrescribe.
+`src/data/designProjects.ts` contiene los tipos (`DesignProjectSource` documenta
+el JSON) y los helpers de rutas. Las fotos conservan dimensiones reales; todos
+los proyectos usan `SecureImage`. Solo los publicados alimentan las galerías,
+los detalles y el sitemap. Las galerías vacías quedan `noindex`; el slug técnico
+`__empty` permite exportar un catálogo vacío y devuelve una página no encontrada.
+
+**Un borrador no es privado:** `public/` puede publicarse íntegramente, incluidos
+JSON e imágenes no listados. No guardes material confidencial o sin autorización.
+La publicación cambia solo después de recompilar y desplegar.
+
+## Ilustración de libros infantiles
+
+La página `/my-art/childrens-book-illustrations/` (y su versión `/es/`) se mantiene
+en **`src/data/childrensIllustration.ts`**. Para publicar trabajo real:
+
+1. Guarda imágenes WebP autorizadas en `public/images/illustration/<proyecto>/`.
+2. Agrega un registro a `illustrationProjects` con `id`, `title`, `description` y
+   `role`; estos tres últimos son objetos `{ "en": "...", "es": "..." }`.
+3. Define `kind` como `personal` o `commissioned`, según corresponda. No presentes
+   estudios personales como encargos de clientes.
+4. Agrega al menos una entrada en `images`: `src` con la ruta
+   `/images/illustration/<proyecto>/<imagen>.webp`, `alt` bilingüe y las dimensiones
+   reales `width` y `height`. `caption` bilingüe es opcional.
+5. Puedes incluir `year` (número) y `credits` bilingüe cuando sean reales.
+6. Actualiza `illustrationSeo` en ambos idiomas al publicar el primer trabajo:
+   no dejes el texto de portafolio en preparación. Recompila y vuelve a publicar.
+
+Mientras `illustrationProjects` esté vacío, la página muestra un estado honesto
+de preparación y queda `noindex`. No agregues proyectos, libros ni clientes de
+ejemplo, ni imágenes ajenas o sin permiso. Todo archivo en `public/` es público;
+prepara material confidencial fuera del repositorio.
+
 ## Publicacion segura
 
 Las pull requests ejecutan una compilacion del sitio estatico y una comprobacion
@@ -69,12 +442,11 @@ La página principal (`/`) muestra dos listas: **Secciones visibles** (completad
 - Family & Maternity Photography
 - Wildlife Photography
 - Traditional Art
+- Design (Branding, Content for brands, UX/UI)
 
 **Secciones escondidas actuales:**
 - Digital Art
-- Brand Identity
 - Graphic Recording
-- UX/UI Design
 - Tech & Engineering
 
 ### Cambiar una sección de escondida a visible
@@ -386,8 +758,28 @@ npm run video-cleanup-check
 | `camilalonart.com/photography/wedding-couples` | Bodas y parejas |
 | `camilalonart.com/photography/family-maternity` | Familia y maternidad |
 | `camilalonart.com/photography/headshots` | Headshots |
+| `camilalonart.com/photography/events` | Fotografia de eventos |
+| `camilalonart.com/photography/events/gallery` | Historias de eventos y filtro por categoria |
+| `camilalonart.com/photography/events/<slug>` | Galeria individual generada desde los datos |
 | `camilalonart.com/my-art/wildlife-photography` | Wildlife |
-| `camilalonart.com/creative-services` | Servicios creativos |
+| `camilalonart.com/creative-services` | Directorio de diseño |
+| `camilalonart.com/creative-services/brand-identity` | Branding e identidad visual |
+| `camilalonart.com/creative-services/brand-content` | Creación de contenido para marcas |
+| `camilalonart.com/creative-services/ux-ui-design` | Portafolio de UX/UI |
+
+### Diseño
+
+La entrada de Diseño en Inicio abre un directorio con tres subpáginas: Branding,
+Contenido para marcas y UX/UI. Conserva las URLs existentes; las versiones en
+español usan el prefijo `/es/`.
+
+- Textos y servicios EN/ES: `src/data/designServices.ts`.
+- Directorio y páginas de servicio: `src/components/design/DesignPages.tsx`.
+- Navegación compartida, con menú móvil: `src/components/design/DesignNav.tsx`.
+- Los proyectos y formularios existentes de UX/UI se conservan. Sus datos siguen
+  en `src/data/uxuiProjects.ts`.
+- Las piezas tipográficas de Branding y Contenido son conceptos visuales, no
+  casos de clientes. El contacto abre un borrador de correo sin enviarlo.
 
 ---
 

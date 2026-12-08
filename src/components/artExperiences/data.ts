@@ -65,7 +65,7 @@ export const artEvents: ArtEvent[] = [
     },
     description: {
       en: "Join us for an outdoor painting experience surrounded by nature and fresh air at beautiful Vanier Park. Guided by artist Camilalonart, this beginner-friendly session invites you to slow down, breathe in the view, and create something you'll cherish. No experience needed... all materials are included. Bring a friend, bring your curiosity, and let the park inspire your canvas.",
-      es: 'Únete a una experiencia de pintura al aire libre rodeada de naturaleza en el hermoso Vanier Park. Guiada por la artista Camilalonart, esta sesión apta para principiantes te invita a desacelerar, respirar el paisaje y crear algo que atesorarás. No se necesita experiencia — todos los materiales están incluidos. Trae a un amigo, trae tu curiosidad, y deja que el parque inspire tu lienzo.',
+      es: 'Únete a una experiencia de pintura al aire libre rodeada de naturaleza en el hermoso Vanier Park. Guiada por la artista Camilalonart, esta sesión apta para principiantes te invita a desacelerar, respirar el paisaje y crear algo que atesorarás. No se necesita experiencia. Todos los materiales están incluidos. Trae a un amigo, trae tu curiosidad, y deja que el parque inspire tu lienzo.',
     },
     date: 'Sunday, August 23, 2026',
     dateISO: '2026-08-23',

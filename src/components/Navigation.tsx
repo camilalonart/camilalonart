@@ -2,8 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import Link from 'next/link';
+import Link from '@/i18n/LocalizedLink';
 import { usePathname } from 'next/navigation';
+import { eventPhotography } from '@/data/eventPhotography';
+import { designCopy, designServices } from '@/data/designServices';
+import { routeKey } from '@/i18n/routing';
 import { theme } from '../styles/theme';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from '../i18n/TranslationContext';
@@ -268,12 +271,13 @@ export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const path = routeKey(pathname || '/');
 
   // Determine if we should use dark theme based on current page
-  const isDarkPage = pathname?.startsWith('/photography/pets') || 
-                     pathname?.startsWith('/photography/wedding') ||
-                     pathname?.startsWith('/my-art/wildlife');
+  const isDarkPage = path.startsWith('/photography/pets') ||
+                     path.startsWith('/photography/wedding') ||
+                     path.startsWith('/my-art/wildlife');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -297,7 +301,8 @@ export default function Navigation() {
         { title: t('nav.headshots'), href: '/photography/headshots' },
         { title: t('nav.pets'), href: '/photography/pets' },
         { title: t('nav.wedding'), href: '/photography/wedding-couples' },
-        { title: t('nav.family'), href: '/photography/family-maternity' }
+        { title: t('nav.family'), href: '/photography/family-maternity' },
+        { title: eventPhotography.directory[locale].title, href: '/photography/events' }
       ]
     },
     {
@@ -312,13 +317,11 @@ export default function Navigation() {
       ]
     },
     {
-      title: t('nav.creativeServices'),
+      title: designCopy[locale].title,
       href: '/creative-services',
       items: [
-        { title: t('nav.brandIdentity'), href: '/creative-services/brand-identity' },
-        { title: t('nav.graphicRecording'), href: '/creative-services/graphic-recording' },
-        { title: t('nav.uxUiDesign'), href: '/creative-services/ux-ui-design' },
-        { title: t('nav.artClasses'), href: '/creative-services/art-classes' }
+        { title: designCopy[locale].allServices, href: '/creative-services' },
+        ...designServices.map(service => ({ title: service.title[locale], href: service.href.replace(/\/$/, '') })),
       ]
     },
     {
@@ -350,7 +353,7 @@ export default function Navigation() {
           {navigation.map((item) => (
             <NavItem key={item.href} role="none">
               <NavLink
-                $active={pathname?.startsWith(item.href)}
+                $active={path.startsWith(item.href)}
                 $isDark={isDarkPage}
                 onClick={() => item.items && setIsMenuOpen(false)}
                 role="menuitem"
@@ -365,7 +368,7 @@ export default function Navigation() {
                     <DropdownLink
                       key={subItem.href}
                       href={subItem.href}
-                      $active={pathname === subItem.href || false}
+                      $active={path === subItem.href}
                       role="menuitem"
                     >
                       {subItem.title}

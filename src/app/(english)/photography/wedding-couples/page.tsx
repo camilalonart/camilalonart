@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { theme } from "@/styles/theme";
-import ContactForm from "@/components/ContactForm";
 import PhotographyNav from "@/components/PhotographyNav";
 import ProtectedImage from "@/components/ProtectedImage";
 import WeddingInquiryForm from "@/components/WeddingInquiryForm";
@@ -11,7 +10,8 @@ import ImageModal from "@/components/ImageModal";
 import { useTranslation } from "@/i18n/TranslationContext";
 import Link from '@/i18n/LocalizedLink';
 import WeddingServices from '@/components/photography/WeddingServices';
-import ServiceGuide from '@/components/ServiceGuide';
+import WeddingInvitation from '@/components/photography/WeddingInvitation';
+import { weddingEditorial, weddingPalette as palette } from '@/data/weddingEditorial';
 import LocalizedStructuredData from '@/components/LocalizedStructuredData';
 import { SITE_CONFIG } from '@/lib/seo';
 import {
@@ -26,6 +26,17 @@ const PageContainer = styled.div`
   margin: 0 auto;
   overflow-x: hidden;
   position: relative;
+  background: ${palette.champagne};
+  color: ${palette.ink};
+  font-family: var(--font-poppins), sans-serif;
+
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid ${palette.burgundy};
+    outline-offset: 5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 
   button[aria-haspopup="dialog"] {
     width: 100%;
@@ -58,28 +69,29 @@ const PageContainer = styled.div`
 const IntroSection = styled.section`
   padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 3vw, 2rem);
   text-align: center;
-  max-width: 1200px;
+  max-width: 860px;
   margin: 0 auto;
 
   p {
     font-size: clamp(1rem, 1.4vw, 1.2rem);
     line-height: 1.8;
-    color: ${theme.colors.text.secondary};
-    font-weight: 300;
+    color: ${palette.muted};
+    font-weight: 400;
     letter-spacing: 0.02em;
   }
+  .signature { display: block; color: ${palette.burgundy}; font: italic 1.8rem var(--font-cormorant), serif; }
 `;
 
 const Hero = styled.section`
   position: relative;
-  height: 90vh;
-  min-height: 500px;
+  min-height: min(820px, 90svh);
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  padding: ${theme.spacing.md};
+  padding: clamp(5rem, 12vw, 9rem) 1rem;
+  background: ${palette.deep};
 
   &::before {
     content: '';
@@ -88,18 +100,16 @@ const Hero = styled.section`
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: linear-gradient(180deg, rgba(35, 15, 24, 0.25), rgba(35, 15, 24, 0.55));
     z-index: 1;
   }
 
   @media (max-width: ${theme.breakpoints.md}) {
-    height: 70vh;
-    padding: ${theme.spacing.sm};
+    min-height: 70svh;
   }
 
   @media (max-width: ${theme.breakpoints.sm}) {
-    height: 60vh;
-    min-height: 400px;
+    min-height: 560px;
   }
 `;
 
@@ -124,16 +134,18 @@ const HeroContent = styled.div`
   position: relative;
   z-index: 2;
   text-align: center;
-  color: ${theme.colors.text.light};
-  padding: ${theme.spacing['4xl']};
+  color: ${palette.paper};
+  padding: clamp(1rem, 4vw, 4rem);
   max-width: 1000px;
   
   h1 {
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 300;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    line-height: 1.2;
+    font-family: var(--font-cormorant), serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 400;
+    letter-spacing: 0.035em;
+    text-transform: none;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
   }
 
   p {
@@ -142,6 +154,12 @@ const HeroContent = styled.div`
     color: rgba(255, 255, 255, 0.9);
     max-width: 600px;
     margin: 0 auto ${theme.spacing.xl} auto;
+  }
+  .eyebrow {
+    font: 500 0.75rem/1.6 var(--font-montserrat), sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
   }
 
   @media (max-width: ${theme.breakpoints.md}) {
@@ -152,8 +170,8 @@ const HeroContent = styled.div`
     padding: ${theme.spacing.lg};
     
     h1 {
-      font-size: 1.6rem;
-      letter-spacing: 0.15em;
+      font-size: clamp(2.8rem, 10vw, 3.8rem);
+      letter-spacing: 0.025em;
     }
     
     h3 {
@@ -342,10 +360,10 @@ const HeroButton = styled.button`
   padding: ${theme.spacing.lg} ${theme.spacing.xl};
   margin-top: ${theme.spacing.xl};
   background: transparent;
-  border: 2px solid white;
+  border: 1px solid ${palette.champagne};
   color: white;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.4s ease;
@@ -379,6 +397,7 @@ const HeroButton = styled.button`
     transform: translateY(0);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   }
+  &:focus-visible { outline: 3px solid white; outline-offset: 5px; }
 
   @media (max-width: ${theme.breakpoints.md}) {
     max-width: 250px;
@@ -558,7 +577,7 @@ const FAQItem = styled.div`
 `;
 
 const Footer = styled.footer`
-  background: ${theme.colors.background.dark};
+  background: ${palette.deep};
   color: ${theme.colors.text.light};
   padding: ${theme.spacing['4xl']} ${theme.spacing.xl};
   width: 100%;
@@ -685,7 +704,7 @@ const ScrollContainer = styled.div`
 `;
 
 const SEOFooter = styled.div`
-  background: ${theme.colors.background.dark};
+  background: ${palette.deep};
   padding: ${theme.spacing.lg} 0;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 
@@ -726,7 +745,7 @@ const SEOFooter = styled.div`
 
 const TestimonialSection = styled.section`
   padding: ${theme.spacing['4xl']} ${theme.spacing['2xl']};
-  background: ${theme.colors.background.light};
+  background: ${palette.champagne};
   
   @media (max-width: ${theme.breakpoints.md}) {
     padding: ${theme.spacing['2xl']} ${theme.spacing.lg};
@@ -751,23 +770,25 @@ const TestimonialContent = styled.div`
   padding: ${theme.spacing.xl};
 
   .stars {
-    color: #FFD700;
-    font-size: 1.5rem;
+    color: ${palette.burgundy};
+    font-size: 0.9rem;
+    letter-spacing: 0.25em;
     margin-bottom: ${theme.spacing.lg};
   }
 
   .quote {
-    font-size: clamp(1.2rem, 2vw, 1.6rem);
-    line-height: 1.6;
-    color: ${theme.colors.text.primary};
-    font-weight: 300;
+    font-family: var(--font-cormorant), serif;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.4;
+    color: ${palette.burgundy};
+    font-weight: 400;
     margin-bottom: ${theme.spacing.xl};
     font-style: italic;
   }
 
   .author {
     font-size: clamp(0.9rem, 1.5vw, 1rem);
-    color: ${theme.colors.text.secondary};
+    color: ${palette.muted};
     font-weight: 500;
   }
 
@@ -781,8 +802,7 @@ const TestimonialImage = styled.div`
   position: relative;
   height: 600px;
   overflow: hidden;
-  border-radius: ${theme.borderRadius.lg};
-  box-shadow: ${theme.shadows.lg};
+  border-radius: 0;
 
   img {
     width: 100%;
@@ -796,15 +816,18 @@ const TestimonialImage = styled.div`
 `;
 
 const ProcessSection = styled.section`
-  padding: ${theme.spacing['4xl']} ${theme.spacing['2xl']};
-  background: ${theme.colors.background.main};
+  padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 3rem);
+  background: ${palette.champagne};
 
   h2 {
     text-align: center;
-    color: #796B5F;
-    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
-    font-weight: 600;
-    margin-bottom: ${theme.spacing['3xl']};
+    color: ${palette.burgundy};
+    font-family: var(--font-cormorant), serif;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    margin-bottom: 2rem;
   }
 
   @media (max-width: ${theme.breakpoints.md}) {
@@ -813,110 +836,42 @@ const ProcessSection = styled.section`
 `;
 
 const ProcessContainer = styled.div`
-  max-width: 1200px;
+  max-width: 900px;
   margin: 0 auto;
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 40px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: #B4A7A7;
-    z-index: 0;
-
-    @media (max-width: ${theme.breakpoints.md}) {
-      left: 40px;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      height: auto;
-    }
+  details { border-bottom: 1px solid ${palette.line}; }
+  summary {
+    cursor: pointer;
+    color: ${palette.burgundy};
+    font: 500 1.5rem/1.4 var(--font-cormorant), serif;
+    padding: 1rem 0.25rem;
   }
-`;
-
-const ProcessSteps = styled.div`
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: ${theme.spacing.xl};
-  position: relative;
-  z-index: 1;
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    grid-template-columns: 1fr;
-    gap: ${theme.spacing['2xl']};
-  }
-`;
-
-const ProcessStep = styled.div`
-  text-align: center;
-  position: relative;
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: ${theme.spacing.xl};
-    text-align: left;
-  }
-`;
-
-const StepNumber = styled.div`
-  width: 80px;
-  height: 80px;
-  background: #796B5F;
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  margin: 0 auto ${theme.spacing.lg};
-  position: relative;
-  z-index: 2;
-  
-  @media (max-width: ${theme.breakpoints.md}) {
-    margin: 0;
-  }
-`;
-
-const StepContent = styled.div`
-  h3 {
-    color: #796B5F;
-    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-    margin-bottom: ${theme.spacing.md};
-    font-weight: 500;
-  }
-
   p {
-    color: ${theme.colors.text.secondary};
-    font-size: clamp(0.9rem, 1.4vw, 1rem);
-    line-height: 1.6;
-  }
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    h3 {
-      margin-bottom: ${theme.spacing.sm};
-    }
+    color: ${palette.muted};
+    font-size: 0.9rem;
+    line-height: 1.8;
+    margin: 0;
+    padding: 0.25rem 0.25rem 1.5rem;
   }
 `;
 
 const GalleryLink = styled.div`
   text-align: center;
   padding: ${theme.spacing['4xl']} ${theme.spacing['2xl']};
-  background: ${theme.colors.background.light};
+  background: ${palette.burgundy};
 
   h2 {
-    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
-    color: #796B5F;
+    font-family: var(--font-cormorant), serif;
+    font-size: clamp(2.4rem, 4vw, 3.8rem);
+    color: ${palette.champagne};
     margin-bottom: ${theme.spacing.xl};
-    font-weight: 600;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
   }
 
   p {
     font-size: clamp(1rem, 1.8vw, 1.4rem);
-    color: ${theme.colors.text.secondary};
+    color: ${palette.champagne};
     margin-bottom: ${theme.spacing['2xl']};
     max-width: 800px;
     margin-left: auto;
@@ -927,61 +882,52 @@ const GalleryLink = styled.div`
     display: inline-block;
     padding: ${theme.spacing.lg} ${theme.spacing['2xl']};
     background: transparent;
-    border: 2px solid ${theme.colors.primary.main};
-    color: ${theme.colors.primary.main};
+    border: 1px solid ${palette.champagne};
+    color: ${palette.champagne};
     font-size: 1rem;
     letter-spacing: 0.1em;
-    text-transform: uppercase;
+    text-transform: none;
     text-decoration: none;
     font-weight: 500;
     transition: all 0.3s ease;
     
     &:hover {
-      background: ${theme.colors.primary.main};
-      color: white;
+      background: ${palette.champagne};
+      color: ${palette.burgundy};
       transform: translateY(-2px);
     }
     
     &:active {
       transform: translateY(0);
     }
+    &:focus-visible { outline-color: ${palette.champagne}; }
   }
 `;
 
 const InquirySection = styled.section`
-  padding: ${theme.spacing['4xl']} ${theme.spacing['2xl']};
-  background: ${theme.colors.background.light};
-  
-  h2 {
-    text-align: center;
-    color: #796B5F;
-    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
-    font-weight: 600;
-    margin-bottom: ${theme.spacing.lg};
-  }
-
-  p {
-    text-align: center;
-    font-size: clamp(1rem, 1.8vw, 1.4rem);
-    color: ${theme.colors.text.secondary};
-    max-width: 800px;
-    margin: 0 auto ${theme.spacing['2xl']};
-    line-height: 1.6;
-  }
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    padding: ${theme.spacing['2xl']} ${theme.spacing.lg};
-  }
+  padding: clamp(2rem, 6vw, 6rem) clamp(1rem, 4vw, 3rem);
+  background: ${palette.burgundy};
+  scroll-margin-top: 5rem;
 `;
 
 const InquiryFormContainer = styled.div`
-  max-width: 800px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  max-width: 1200px;
   margin: 0 auto;
-  background: #FDFBF9;
-  border-radius: 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  position: relative;
+  @media (max-width: 850px) { grid-template-columns: minmax(0, 1fr); }
+`;
+
+const InquiryIntroduction = styled.div`
+  color: ${palette.champagne};
+  padding-block: 1.5rem;
+  .eyebrow { font: 500 0.75rem/1.6 var(--font-montserrat), sans-serif; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  h2 { font: 400 clamp(2.7rem, 4vw, 4rem)/1.1 var(--font-cormorant), serif; letter-spacing: 0.02em; text-transform: none; margin-bottom: 1.5rem; }
+  p { color: ${palette.champagne}; font-size: 0.95rem; line-height: 1.9; margin: 0; }
+  .detail-image { margin-top: 2rem; position: relative; aspect-ratio: 4 / 3; max-width: 360px; }
+  @media (max-width: 850px) { .detail-image { display: none; } }
 `;
 
 const SubmitButtonWrapper = styled.div<{ $embedded?: boolean }>`
@@ -993,7 +939,8 @@ const SubmitButtonWrapper = styled.div<{ $embedded?: boolean }>`
 `;
 
 export default function WeddingCouplesPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const editorial = weddingEditorial[locale];
   const copy = (key: string) => t(`photographyContent.wedding.${key}`);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<string>();
@@ -1094,6 +1041,7 @@ export default function WeddingCouplesPage() {
           />
         </HeroImageContainer>
         <HeroContent>
+          <p className="eyebrow">{editorial.eyebrow}</p>
           <h1>{t(`${w}.hero.title`)}</h1>
           <p>{t(`${w}.hero.subtitle`)}</p>
           <HeroButton onClick={() => handleBookClick('Wedding Photography')}>{t(`${w}.hero.cta`)}</HeroButton>
@@ -1106,38 +1054,11 @@ export default function WeddingCouplesPage() {
           {t(`${w}.intro2`)}
           <br/>
           <br/>
-          - Camila Londono
+          <span className="signature">Camila Londono</span>
         </p>
       </IntroSection>
 
-      <ServiceGuide service="wedding" />
-
-      <SectionDivider>
-        <DividerImage $span={4}>
-          <ProtectedImage
-            src="/images/wedding/A7T00021.webp"
-            alt={copy('couple')}
-            height="100%"
-            quality={75}
-          />
-        </DividerImage>
-        <DividerImage $span={3} $isMiddle>
-          <ProtectedImage
-            src="/images/wedding/A7T01233Crop.webp"
-            alt={copy('rings')}
-            height="100%"
-            quality={75}
-          />
-        </DividerImage>
-        <DividerImage $span={5}>
-          <ProtectedImage
-            src="/images/wedding/A7T09955.webp"
-            alt={copy('kiss')}
-            height="100%"
-            quality={75}
-          />
-        </DividerImage>
-      </SectionDivider>
+      <WeddingInvitation />
 
       <WeddingServices services={services} onInquire={handleBookClick} />
 
@@ -1169,19 +1090,14 @@ export default function WeddingCouplesPage() {
       </SectionDivider>
 
       <ProcessSection>
-        <h2>{t(`${w}.process.heading`)}</h2>
+        <h2>{editorial.processTitle}</h2>
         <ProcessContainer>
-          <ProcessSteps>
-            {processSteps.map((step, i) => (
-              <ProcessStep key={i}>
-                <StepNumber>{i + 1}</StepNumber>
-                <StepContent>
-                  <h3>{step.title}</h3>
-                  <p>{step.desc}</p>
-                </StepContent>
-              </ProcessStep>
-            ))}
-          </ProcessSteps>
+          {processSteps.map((step, i) => (
+            <details key={i}>
+              <summary>{step.title}</summary>
+              <p>{step.desc}</p>
+            </details>
+          ))}
         </ProcessContainer>
       </ProcessSection>
 
@@ -1253,7 +1169,7 @@ export default function WeddingCouplesPage() {
               &ldquo;{t(`${w}.testimonial.quote`)}&rdquo;
             </div>
             <div className="author">
-              — {t(`${w}.testimonial.author`)}
+              {t(`${w}.testimonial.author`)}
             </div>
           </TestimonialContent>
           <TestimonialImage>
@@ -1267,8 +1183,16 @@ export default function WeddingCouplesPage() {
         </TestimonialContainer>
       </TestimonialSection>
 
-      <InquirySection>
+      <InquirySection id="wedding-inquiry" aria-labelledby="wedding-inquiry-heading">
         <InquiryFormContainer>
+          <InquiryIntroduction>
+            <p className="eyebrow">{editorial.inquiryEyebrow}</p>
+            <h2 id="wedding-inquiry-heading">{editorial.inquiryTitle}</h2>
+            <p>{editorial.inquiryBody}</p>
+            <div className="detail-image">
+              <ProtectedImage src="/images/wedding/A7T01233Crop.webp" alt={copy('rings')} fill sizes="(max-width: 850px) 100vw, 360px" />
+            </div>
+          </InquiryIntroduction>
           <WeddingInquiryForm
             isOpen={true}
             onClose={() => {}}

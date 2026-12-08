@@ -801,7 +801,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
                   >
                     <Image
                       src={src}
-                      alt={`${title} — ${t('artContent.common.photo')} ${i + 1}`}
+                      alt={`${title}: ${t('artContent.common.photo')} ${i + 1}`}
                       fill
                       sizes="(max-width: 480px) 100vw, (max-width: 700px) 50vw, 33vw"
                       style={{ objectFit: 'cover' }}
@@ -823,7 +823,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
             <LightboxImg>
               <Image
                 src={photos[lightboxIndex]}
-                alt={`${title} — ${t('artContent.common.photo')} ${lightboxIndex + 1}`}
+                alt={`${title}: ${t('artContent.common.photo')} ${lightboxIndex + 1}`}
                 width={1200}
                 height={800}
                 style={{ objectFit: 'contain', maxHeight: '85vh', width: 'auto' }}

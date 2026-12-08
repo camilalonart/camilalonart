@@ -1,5 +1,5 @@
-import UnpublishedPage from '@/components/UnpublishedPage';
+import { DesignServicePage } from '@/components/design/DesignPages';
 
 export default function BrandIdentityPage() {
-  return <UnpublishedPage page="brandIdentity" />;
+  return <DesignServicePage serviceId="branding" />;
 }

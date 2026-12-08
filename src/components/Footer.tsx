@@ -6,6 +6,8 @@ import Link from '@/i18n/LocalizedLink';
 import { theme } from '../styles/theme';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useTranslation } from '../i18n/TranslationContext';
+import { eventPhotography } from '@/data/eventPhotography';
+import { designCopy, designServices } from '@/data/designServices';
 
 const FooterContainer = styled.footer`
   background-color: ${theme.colors.background.dark};
@@ -126,7 +128,7 @@ interface FooterProps {
 }
 
 export default function Footer({ aboutTextKey = 'footer.aboutText' }: FooterProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <FooterContainer>
@@ -143,6 +145,7 @@ export default function Footer({ aboutTextKey = 'footer.aboutText' }: FooterProp
             <li><Link href="/photography/pets">{t('nav.pets')}</Link></li>
             <li><Link href="/photography/headshots">{t('nav.headshots')}</Link></li>
             <li><Link href="/photography/family-maternity">{t('nav.family')}</Link></li>
+            <li><Link href="/photography/events/">{eventPhotography.directory[locale].title}</Link></li>
             <li><Link href="/my-art/wildlife-photography">{t('nav.wildlifePhotography')}</Link></li>
           </ul>
         </FooterSection>
@@ -151,7 +154,10 @@ export default function Footer({ aboutTextKey = 'footer.aboutText' }: FooterProp
           <h3>{t('footer.creativeServices')}</h3>
           <ul>
             <li><Link href="/art-experiences/">{t('home.artExperiences.title')}</Link></li>
-            <li><Link href="/creative-services/ux-ui-design/">{t('nav.uxUiDesign')}</Link></li>
+            <li><Link href="/creative-services/">{designCopy[locale].title}</Link></li>
+            {designServices.map(service => (
+              <li key={service.id}><Link href={service.href}>{service.title[locale]}</Link></li>
+            ))}
           </ul>
         </FooterSection>
 

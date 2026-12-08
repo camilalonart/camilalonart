@@ -1,5 +1,5 @@
-import UnpublishedPage from '@/components/UnpublishedPage';
+import { DesignDirectory } from '@/components/design/DesignPages';
 
 export default function CreativeServicesPage() {
-  return <UnpublishedPage page="creativeServices" />;
+  return <DesignDirectory />;
 }

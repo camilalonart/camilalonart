@@ -9,32 +9,16 @@ import ProtectedImage from "@/components/ProtectedImage";
 import ImageModal from "@/components/ImageModal";
 import Link from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
-import ServiceGuide from '@/components/ServiceGuide';
+import PetInvitation from '@/components/photography/PetInvitation';
+import { petPrimaryControl, petSecondaryControl } from '@/styles/petControls';
 
 const PageContainer = styled.div`
+  position: relative;
   width: 100%;
   overflow-x: hidden;
   background-color:rgba(0, 0, 0, 1);
   color: #2C3E50;
 
-  button[aria-haspopup="dialog"] {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-
-  button[aria-haspopup="dialog"]:focus-visible::after {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border: 3px solid white;
-    outline: 3px solid #1A1A1A;
-    z-index: 20;
-    pointer-events: none;
-  }
 `;
 
 const Hero = styled.section`
@@ -75,6 +59,25 @@ const DividerImage = styled.div<{ $span?: number; $isMiddle?: boolean }>`
   overflow: hidden;
   max-height: 400px;
   cursor: pointer;
+
+  &[aria-haspopup="dialog"] {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  &[aria-haspopup="dialog"]:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 3px solid white;
+    outline: 3px solid #1A1A1A;
+    z-index: 20;
+    pointer-events: none;
+  }
 
   img {
     width: 100%;
@@ -164,50 +167,12 @@ const HeroImageContainer = styled.div`
 `;
 
 const ActionButton = styled.button`
-  background: #87600E;
-  color: white;
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
-  font-size: 1.2rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  ${petPrimaryControl}
   margin-top: ${theme.spacing.lg};
-  border-radius: 10px;
-  
-  &:hover {
-    transform: translateY(-3px);
-    background: #71500B;
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
 `;
 
-const ServiceCardButton = styled.button`
-  background: #87600E;
-  color: white;
-  border: 1px solid white;
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
-  font-size: 1.2rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: ${theme.spacing.lg};
-  border-radius: 10px;
-  
-  &:hover {
-    transform: translateY(-3px);
-    background: #71500B;
-  }
-
-  &:active {
-    transform: translateY(-1px);
-  }
+const ServiceCardButton = styled(ActionButton)`
+  width: 100%;
 `;
 
 const Section = styled.section<{ $bgColor?: string }>`
@@ -261,11 +226,6 @@ const ServiceCard = styled.div`
   padding: clamp(1rem, 3vw, 2rem);
   min-width: 0;
 
-  button {
-    max-width: 100%;
-    padding-inline: clamp(0.75rem, 2vw, 2rem);
-    overflow-wrap: anywhere;
-  }
   box-shadow: ${theme.shadows.md};
   height: auto;
   min-height: 600px;
@@ -434,22 +394,7 @@ const GalleryPreview = styled.div`
 `;
 
 const ViewGalleryButton = styled(Link)`
-  background: #87600E;
-  color: white;
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
-  font-size: 1.2rem;
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: ${theme.borderRadius.md};
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-
-  &:hover {
-    transform: translateY(-3px);
-    background: #71500B;
-    color: white;
-  }
+  ${petSecondaryControl}
 `;
 
 const Footer = styled.footer`
@@ -757,7 +702,7 @@ export default function PetsPage() {
 
   return (
     <PageContainer>
-      <PhotographyNav />
+      <PhotographyNav appearance="overlay" />
       <Hero>
         <HeroImageContainer>
           <ProtectedImage
@@ -777,7 +722,7 @@ export default function PetsPage() {
         </HeroContent>
       </Hero>
 
-      <ServiceGuide service="pets" />
+      <PetInvitation />
 
       <Section>
         <SectionDivider>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useId, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 import { theme } from '../styles/theme';
 import { useTranslation } from '../i18n/TranslationContext';
 import { useDialog } from '@/hooks/useDialog';
@@ -7,6 +7,7 @@ import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import { createInquiryMailto } from '@/lib/inquiryEmail';
 import LanguageSwitcher from './LanguageSwitcher';
+import { weddingEditorial, weddingPalette as palette } from '@/data/weddingEditorial';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -18,37 +19,44 @@ const shimmer = keyframes`
   100% { background-position: 200% 0; }
 `;
 
-const float = keyframes`
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-`;
-
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(35, 15, 24, 0.72);
   backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: ${theme.spacing.lg};
+  padding: clamp(12px, 3vw, 24px);
   animation: ${fadeIn} 0.3s ease-out;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 
 const ModalContent = styled.div<{ $embedded?: boolean }>`
-  background: ${props => props.$embedded ? 'transparent' : '#FDFBF9'};
-  border-radius: ${props => props.$embedded ? '0' : '24px'};
-  max-width: ${props => props.$embedded ? '700px' : '600px'};
+  background: ${palette.champagne};
+  color: ${palette.ink};
+  font-family: var(--font-poppins), sans-serif;
+  font-weight: 400;
+  border: 1px solid ${palette.line};
+  border-radius: 2px;
+  max-width: ${props => props.$embedded ? 'none' : '680px'};
   width: 100%;
   margin: ${props => props.$embedded ? '0 auto' : '0'};
-  max-height: ${props => props.$embedded ? 'none' : '90vh'};
+  max-height: ${props => props.$embedded ? 'none' : 'calc(100dvh - 24px)'};
   overflow-y: ${props => props.$embedded ? 'visible' : 'auto'};
   position: relative;
   box-shadow: ${props => props.$embedded ? 'none' : '0 40px 80px rgba(0, 0, 0, 0.25)'};
   animation: ${fadeIn} 0.4s ease-out;
   
-  &::-webkit-scrollbar { width: 0; }
+  scrollbar-width: thin;
+  scrollbar-color: ${palette.muted} ${palette.champagne};
+  *, *::before, *::after { box-sizing: border-box; }
+  button:focus-visible, a:focus-visible { outline: 2px solid ${palette.burgundy}; outline-offset: 4px; }
+  button, input, select, textarea { font-family: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    &, *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 `;
 
 const CloseButton = styled.button`
@@ -65,47 +73,53 @@ const CloseButton = styled.button`
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: #796B5F;
+  color: ${palette.burgundy};
   transition: all 0.3s ease;
   z-index: 10;
   
   &:hover {
     background: rgba(0, 0, 0, 0.1);
-    transform: rotate(90deg);
   }
 `;
 
 const FormHeader = styled.div`
   text-align: center;
-  padding: 48px 40px 32px;
-  background: linear-gradient(180deg, rgba(201, 160, 80, 0.08) 0%, transparent 100%);
+  padding: clamp(32px, 5vw, 48px) clamp(20px, 4vw, 40px) 24px;
   
   h2 {
-    font-size: clamp(1.5rem, 4vw, 2.2rem);
-    font-weight: 300;
-    color: #4A4039;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 400;
+    color: ${palette.burgundy};
     margin-bottom: 8px;
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-cormorant), serif;
     letter-spacing: 0.02em;
+    text-transform: none;
+    line-height: 1.15;
   }
   
   p {
-    color: #69594C;
-    font-size: 1rem;
-    font-weight: 300;
+    color: ${palette.muted};
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.7;
+    margin: 0;
   }
 `;
 
 const StepIndicator = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 0 40px 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 clamp(20px, 4vw, 40px) 24px;
 `;
 
 const StepDot = styled.button<{ $active: boolean; $completed: boolean }>`
-  width: 44px;
-  height: 44px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 0;
+  color: ${props => props.$active ? palette.burgundy : palette.muted};
+  font-size: 0.72rem;
+  font-weight: ${props => props.$active ? '600' : '400'};
   border: none;
   background: transparent;
   cursor: pointer;
@@ -114,20 +128,21 @@ const StepDot = styled.button<{ $active: boolean; $completed: boolean }>`
   &::before {
     content: '';
     display: block;
-    margin: auto;
-    width: ${props => props.$active ? '32px' : '10px'};
-    height: 10px;
-    border-radius: 5px;
-    background: ${props => props.$completed || props.$active ? '#85634E' : '#998776'};
+    margin: 0 auto 8px;
+    width: 100%;
+    height: 2px;
+    background: ${props => props.$completed || props.$active ? palette.burgundy : palette.line};
   }
   
   &:hover {
-    transform: scale(1.1);
+    color: ${palette.burgundy};
   }
 `;
 
 const Form = styled.form`
   padding: 0 40px 40px;
+  .email-help { color: ${palette.muted}; font-size: 0.8rem; line-height: 1.8; margin: 1.25rem 0 0; overflow-wrap: anywhere; }
+  .email-help a { color: ${palette.burgundy}; text-underline-offset: 4px; display: inline-block; padding-block: 0.5rem; }
   
   @media (max-width: ${theme.breakpoints.md}) {
     padding: 0 24px 32px;
@@ -144,12 +159,13 @@ const StepContent = styled.fieldset<{ $active: boolean }>`
 `;
 
 const StepTitle = styled.h3`
-  font-size: 1.1rem;
-  color: #85634E;
+  font-size: 1.65rem;
+  color: ${palette.burgundy};
+  font-family: var(--font-cormorant), serif;
   font-weight: 500;
   margin-bottom: 24px;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  text-transform: none;
+  letter-spacing: 0.02em;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -178,12 +194,14 @@ const InputGroup = styled.div`
 
 const Input = styled.input`
   width: 100%;
-  padding: 16px 0;
-  border: none;
-  border-bottom: 1px solid #998776;
-  font-size: 1.1rem;
-  color: #4A4039;
-  background: transparent;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px;
+  border: 1px solid ${palette.line};
+  border-radius: 2px;
+  font-size: 1rem;
+  color: ${palette.ink};
+  background: ${palette.paper};
   transition: all 0.3s ease;
   font-family: inherit;
   
@@ -192,7 +210,7 @@ const Input = styled.input`
   }
   
   &:focus {
-    outline: 2px solid #85634E;
+    outline: 2px solid ${palette.burgundy};
     outline-offset: 3px;
     border-bottom-color: #85634E;
   }
@@ -201,11 +219,11 @@ const Input = styled.input`
 const TextArea = styled.textarea`
   width: 100%;
   padding: 16px;
-  border: 1px solid #998776;
-  border-radius: 12px;
+  border: 1px solid ${palette.line};
+  border-radius: 2px;
   font-size: 1rem;
   color: #4A4039;
-  background: #FAFAF8;
+  background: ${palette.paper};
   transition: all 0.3s ease;
   font-family: inherit;
   min-height: 120px;
@@ -216,7 +234,7 @@ const TextArea = styled.textarea`
   }
   
   &:focus {
-    outline: 2px solid #85634E;
+    outline: 2px solid ${palette.burgundy};
     outline-offset: 3px;
     border-color: #85634E;
     background: white;
@@ -230,7 +248,7 @@ const SelectWrapper = styled.div`
   &::after {
     content: '';
     position: absolute;
-    right: 0;
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
     width: 0;
@@ -244,19 +262,19 @@ const SelectWrapper = styled.div`
 
 const Select = styled.select`
   width: 100%;
-  padding: 16px 0;
-  border: none;
-  border-bottom: 1px solid #998776;
-  font-size: 1.1rem;
-  color: #4A4039;
-  background: transparent;
+  padding: 14px 36px 14px 12px;
+  border: 1px solid ${palette.line};
+  border-radius: 2px;
+  font-size: 1rem;
+  color: ${palette.ink};
+  background: ${palette.paper};
   appearance: none;
   cursor: pointer;
   transition: all 0.3s ease;
   font-family: inherit;
   
   &:focus {
-    outline: 2px solid #85634E;
+    outline: 2px solid ${palette.burgundy};
     outline-offset: 3px;
     border-bottom-color: #85634E;
   }
@@ -279,27 +297,22 @@ const PackageGrid = styled.div`
 
 const PackageCard = styled.button<{ $selected: boolean }>`
   padding: 20px;
-  border: 2px solid ${props => props.$selected ? '#C9A050' : '#E5DED6'};
-  border-radius: 16px;
-  background: ${props => props.$selected ? 'rgba(201, 160, 80, 0.08)' : 'white'};
+  border: 1px solid ${props => props.$selected ? palette.burgundy : palette.line};
+  box-shadow: ${props => props.$selected ? `inset 0 0 0 1px ${palette.burgundy}` : 'none'};
+  border-radius: 2px;
+  background: ${props => props.$selected ? '#e9d8d1' : palette.paper};
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: left;
   
   &:hover {
-    border-color: #C9A050;
-    transform: translateY(-2px);
-  }
-  
-  .icon {
-    font-size: 1.5rem;
-    margin-bottom: 8px;
+    border-color: ${palette.burgundy};
   }
   
   .name {
-    font-size: 1rem;
+    font: 600 1.45rem/1.2 var(--font-cormorant), serif;
     font-weight: 500;
-    color: #4A4039;
+    color: ${palette.burgundy};
     margin-bottom: 4px;
   }
   
@@ -311,7 +324,7 @@ const PackageCard = styled.button<{ $selected: boolean }>`
 
 const TwoColumn = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   
   @media (max-width: ${theme.breakpoints.sm}) {
@@ -330,11 +343,11 @@ const Button = styled.button<{ $primary?: boolean; $loading?: boolean }>`
   flex: 1 1 8rem;
   min-width: 0;
   padding: 18px clamp(12px, 4vw, 32px);
-  border-radius: 12px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  border-radius: 2px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: all 0.3s ease;
   display: flex;
@@ -343,14 +356,12 @@ const Button = styled.button<{ $primary?: boolean; $loading?: boolean }>`
   gap: 8px;
   
   ${props => props.$primary ? `
-    background: linear-gradient(135deg, #4A4039 0%, #3A3229 100%);
+    background: ${palette.burgundy};
     color: white;
     border: none;
-    box-shadow: 0 4px 20px rgba(74, 64, 57, 0.3);
     
     &:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(74, 64, 57, 0.4);
+      background: ${palette.deep};
     }
   ` : `
     background: transparent;
@@ -358,8 +369,8 @@ const Button = styled.button<{ $primary?: boolean; $loading?: boolean }>`
     border: 1px solid #998776;
     
     &:hover:not(:disabled) {
-      border-color: #C9A050;
-      color: #85634E;
+      border-color: ${palette.burgundy};
+      color: ${palette.burgundy};
     }
   `}
   
@@ -368,8 +379,8 @@ const Button = styled.button<{ $primary?: boolean; $loading?: boolean }>`
     cursor: not-allowed;
   }
   
-  ${props => props.$loading && `
-    background: linear-gradient(90deg, #C9A050 0%, #D4B76A 50%, #C9A050 100%);
+  ${props => props.$loading && css`
+    background: linear-gradient(90deg, #542936 0%, #744858 50%, #542936 100%);
     background-size: 200% 100%;
     animation: ${shimmer} 1.5s infinite;
   `}
@@ -385,42 +396,6 @@ const Spinner = styled.div`
   
   @keyframes spin {
     to { transform: rotate(360deg); }
-  }
-`;
-
-const SuccessContent = styled.div`
-  text-align: center;
-  padding: 60px 40px;
-  animation: ${fadeIn} 0.5s ease-out;
-  
-  .icon {
-    width: 80px;
-    height: 80px;
-    background: linear-gradient(135deg, #C9A050, #D4B76A);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 24px;
-    font-size: 2rem;
-    color: white;
-    animation: ${float} 2s ease-in-out infinite;
-  }
-  
-  h3 {
-    font-size: clamp(1.3rem, 3vw, 1.8rem);
-    color: #4A4039;
-    margin-bottom: 12px;
-    font-family: 'Playfair Display', serif;
-    font-weight: 400;
-  }
-  
-  p {
-    color: #69594C;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    max-width: 400px;
-    margin: 0 auto 32px;
   }
 `;
 
@@ -456,7 +431,8 @@ interface WeddingInquiryFormProps {
 }
 
 export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, embedded = false }: WeddingInquiryFormProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const editorial = weddingEditorial[locale];
   const id = useId();
   const dialogRef = useDialog(!embedded && isOpen, onClose);
   const { formRef, validate, onInput, onInvalid, onReset, resetValidation, summaryProps } = useLocalizedForm();
@@ -464,10 +440,10 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
   const ws = 'photography.wedding.services';
 
   const packages = [
-    { id: 'Elopement', name: t(`${ws}.elopements.title`), icon: '💍', desc: t(`${wf}.pkgElopementDesc`) },
-    { id: 'Engagement', name: t(`${ws}.engagement.title`), icon: '💑', desc: t(`${wf}.pkgEngagementDesc`) },
-    { id: 'Couples', name: t(`${ws}.couples.title`), icon: '❤️', desc: t(`${wf}.pkgCouplesDesc`) },
-    { id: 'Photobooks', name: t(`${ws}.photobooks.title`), icon: '📖', desc: t(`${wf}.pkgPhotobooksDesc`) },
+    { id: 'Elopement', name: t(`${ws}.elopements.title`), desc: t(`${wf}.pkgElopementDesc`) },
+    { id: 'Engagement', name: t(`${ws}.engagement.title`), desc: t(`${wf}.pkgEngagementDesc`) },
+    { id: 'Couples', name: t(`${ws}.couples.title`), desc: t(`${wf}.pkgCouplesDesc`) },
+    { id: 'Photobooks', name: t(`${ws}.photobooks.title`), desc: t(`${wf}.pkgPhotobooksDesc`) },
   ];
 
   const [step, setStep] = useState(1);
@@ -486,6 +462,17 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorKey, setErrorKey] = useState('');
+  const emailOnly = !FORMSPREE_ID && !WEDDING_SCRIPT_URL;
+  const emailHref = createInquiryMailto(t, 'sharedContent.email.weddingSubject', formData, {
+    package: Object.fromEntries(packages.map(pkg => [pkg.id, pkg.name])),
+    referral: { Friend: t(`${wf}.friendReferral`), Other: t(`${wf}.other`) },
+  });
+  const emailParameters = new URLSearchParams(emailHref.split('?')[1]);
+  const gmailHref = `https://mail.google.com/mail/?${new URLSearchParams({
+    view: 'cm', fs: '1', to: 'bycamilalonart@gmail.com',
+    su: emailParameters.get('subject') || '',
+    body: emailParameters.get('body') || '',
+  }).toString()}`;
 
   const totalSteps = 3;
   const previousStep = useRef(step);
@@ -494,7 +481,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
       formRef.current?.querySelector<HTMLElement>('fieldset:not(:disabled) input, fieldset:not(:disabled) textarea, fieldset:not(:disabled) button')?.focus();
       previousStep.current = step;
     }
-  }, [step]);
+  }, [step, formRef]);
   useEffect(() => {
     if (selectedPackage && ['Elopement', 'Engagement', 'Couples', 'Photobooks'].includes(selectedPackage)) {
       setFormData(data => ({ ...data, package: selectedPackage }));
@@ -525,9 +512,8 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
     }
     if (!validate()) return;
     
-    if (!FORMSPREE_ID && !WEDDING_SCRIPT_URL) {
-      setSubmitStatus('error');
-      setErrorKey('sharedContent.form.unavailable');
+    if (emailOnly) {
+      window.location.href = emailHref;
       return;
     }
 
@@ -632,7 +618,6 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               aria-pressed={formData.package === pkg.id}
               onClick={() => setFormData({...formData, package: pkg.id})}
             >
-              <div className="icon">{pkg.icon}</div>
               <div className="name">{pkg.name}</div>
               <div className="desc">{pkg.desc}</div>
             </PackageCard>
@@ -701,6 +686,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
         </InputGroup>
       </StepContent>
 
+      {emailOnly && <p className="email-help" id={`${id}-email-note`}>{editorial.formEmailHelp}</p>}
       <ButtonRow>
         {step > 1 && (
           <Button type="button" onClick={handlePrev} disabled={isSubmitting}>
@@ -712,18 +698,21 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
             {t(`${wf}.continue`)}
           </Button>
         ) : (
-          <Button type="submit" $primary disabled={isSubmitting} $loading={isSubmitting}>
-            {isSubmitting ? <><Spinner /> {t(`${wf}.sending`)}</> : t(`${wf}.send`)}
+          <Button type="submit" $primary disabled={isSubmitting} $loading={isSubmitting} aria-describedby={emailOnly ? `${id}-email-note` : undefined}>
+            {isSubmitting ? <><Spinner /> {t(`${wf}.sending`)}</> : emailOnly ? editorial.emailAction : t(`${wf}.send`)}
           </Button>
         )}
       </ButtonRow>
-      {((!FORMSPREE_ID && !WEDDING_SCRIPT_URL) || submitStatus === 'error') && (
-        <p>
-          {t('sharedContent.form.emailInquiry')}{' '}
-          <a href={createInquiryMailto(t, 'sharedContent.email.weddingSubject', formData, {
-            package: Object.fromEntries(packages.map(pkg => [pkg.id, pkg.name])),
-            referral: { Friend: t(`${wf}.friendReferral`), Other: t(`${wf}.other`) },
-          })}>bycamilalonart@gmail.com</a>
+      {(emailOnly || submitStatus === 'error') && (
+        <p className="email-help">
+          {emailOnly ? editorial.emailFallback : editorial.emailHelp}{' '}
+          <a href={emailHref}>bycamilalonart@gmail.com</a>
+          {step === totalSteps && (
+            <>{' · '}<a href={gmailHref} target="_blank" rel="noopener noreferrer"
+              onClick={event => { if (!validate()) event.preventDefault(); }}>
+              {locale === 'es' ? 'Abrir en Gmail (pestaña nueva)' : 'Open in Gmail (new tab)'}
+            </a></>
+          )}
         </p>
       )}
     </Form>
@@ -741,8 +730,8 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
     return (
       <ModalContent $embedded>
         <FormHeader>
-          <h2>{t(`${wf}.heading`)}</h2>
-          <p>{t(`${wf}.subheading`)}</p>
+          <h2>{editorial.formTitle}</h2>
+          <p>{editorial.formIntro}</p>
         </FormHeader>
         <StepIndicator>
           {[1, 2, 3].map(s => (
@@ -751,11 +740,11 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               $active={s === step}
               $completed={s < step}
               type="button"
-              aria-label={`${t('sharedContent.form.step')} ${s}`}
+              aria-label={`${t('sharedContent.form.step')} ${s}: ${editorial.formSteps[s - 1]}`}
               aria-current={s === step ? 'step' : undefined}
               disabled={isSubmitting || s > step + 1}
               onClick={() => s > step ? handleNext() : setStep(s)}
-            />
+            >{editorial.formSteps[s - 1]}</StepDot>
           ))}
         </StepIndicator>
         {formContent}
@@ -772,8 +761,8 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
         </div>
         <CloseButton type="button" aria-label={t(`${wf}.close`)} onClick={onClose}>×</CloseButton>
         <FormHeader>
-          <h2>{t(`${wf}.heading`)}</h2>
-          <p>{t(`${wf}.subheading`)}</p>
+          <h2>{editorial.formTitle}</h2>
+          <p>{editorial.formIntro}</p>
         </FormHeader>
         <StepIndicator>
           {[1, 2, 3].map(s => (
@@ -782,11 +771,11 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               $active={s === step}
               $completed={s < step}
               type="button"
-              aria-label={`${t('sharedContent.form.step')} ${s}`}
+              aria-label={`${t('sharedContent.form.step')} ${s}: ${editorial.formSteps[s - 1]}`}
               aria-current={s === step ? 'step' : undefined}
               disabled={isSubmitting || s > step + 1}
               onClick={() => s > step ? handleNext() : setStep(s)}
-            />
+            >{editorial.formSteps[s - 1]}</StepDot>
           ))}
         </StepIndicator>
         {formContent}

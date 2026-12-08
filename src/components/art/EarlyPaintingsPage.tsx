@@ -459,7 +459,7 @@ export default function EarlyPaintingsPage() {
                 >
                   <ResponsiveImage
                     src={p.images[0]}
-                    alt={`${p.title} — ${localizedMaterials(p.materials, locale)}, ${p.year}`}
+                    alt={`${p.title}: ${localizedMaterials(p.materials, locale)}, ${p.year}`}
                     loading="lazy"
                     sizes="auto, (max-width: 500px) 100vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
                     draggable={false}

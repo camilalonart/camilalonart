@@ -1,3 +1,5 @@
+import { eventPhotography } from '@/data/eventPhotography';
+
 export interface Section {
   id: string;
   title: string;
@@ -57,10 +59,18 @@ export const visibleSections: Section[] = [
     category: 'photography',
   },
   {
-    id: 'ux-ui',
-    title: 'UX/UI Design',
-    description: 'User experience and interface design',
-    href: '/creative-services/ux-ui-design',
+    id: 'everyday',
+    title: 'Everyday Photography',
+    description: 'Small details and moments from everyday life.',
+    href: '/my-art/everyday-photography',
+    icon: '📷',
+    category: 'art',
+  },
+  {
+    id: 'design',
+    title: 'Design',
+    description: 'Branding, content for brands and UX/UI design',
+    href: '/creative-services/',
     icon: '💻',
     category: 'services',
   },
@@ -72,17 +82,17 @@ export const visibleSections: Section[] = [
     icon: '📸',
     category: 'photography',
   },
+  {
+    id: 'events',
+    title: eventPhotography.directory.en.title,
+    description: eventPhotography.directory.en.description,
+    href: '/photography/events',
+    icon: '📷',
+    category: 'photography',
+  },
 ];
 
 export const hiddenSections: Section[] = [
-  {
-    id: 'brand-identity',
-    title: 'Brand Identity',
-    description: 'Logo design and brand guidelines',
-    href: '/creative-services/brand-identity',
-    icon: '✨',
-    category: 'services',
-  },
   {
     id: 'graphic-recording',
     title: 'Graphic Recording',

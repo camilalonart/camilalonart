@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: { collection: strin
     existsSync(path.join(process.cwd(), 'public', image))
   );
   return buildMetadata({
-    title: `${collection.name} — Camila Londoño`,
+    title: `${collection.name} | Camila Londoño`,
     description: collection.description || `${collection.name}, a painting collection by Camila Londoño.`,
     path: `/art/${collection.id}/`,
     images: image ? [{ url: image, alt: collection.name }] : undefined,

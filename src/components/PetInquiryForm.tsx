@@ -7,6 +7,7 @@ import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import { createInquiryMailto } from '@/lib/inquiryEmail';
 import LanguageSwitcher from './LanguageSwitcher';
+import { petPrimaryControl, petSecondaryControl } from '@/styles/petControls';
 
 const fadeIn = keyframes`
   from {
@@ -27,15 +28,6 @@ const slideUp = keyframes`
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-`;
-
-const shimmer = keyframes`
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
   }
 `;
 
@@ -81,6 +73,7 @@ const ModalContent = styled.div<{ $embedded?: boolean }>`
   border-radius: 20px;
   max-width: ${props => props.$embedded ? '1200px' : '700px'};
   width: 100%;
+  margin-inline: ${props => props.$embedded ? 'auto' : '0'};
   max-height: ${props => props.$embedded ? 'none' : '90vh'};
   overflow-y: ${props => props.$embedded ? 'visible' : 'auto'};
   position: relative;
@@ -147,24 +140,11 @@ const ModalHeader = styled.div`
   }
 
   .close-button {
-    background: rgba(176, 126, 18, 0.2);
-    border: 1px solid rgba(176, 126, 18, 0.3);
+    ${petSecondaryControl}
     font-size: 1.5rem;
-    cursor: pointer;
-    color: #D4A84B;
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: all 0.3s ease;
-    
-    &:hover {
-      background: rgba(176, 126, 18, 0.4);
-      transform: rotate(90deg);
-      color: #FBE3C2;
-    }
+    width: 48px;
+    padding: 0;
+    flex-shrink: 0;
   }
 `;
 
@@ -298,44 +278,10 @@ const RequiredStar = styled.span`
   margin-left: 2px;
 `;
 
-const SubmitButton = styled.button<{ $isSubmitting?: boolean }>`
+const SubmitButton = styled.button`
+  ${petPrimaryControl}
   width: 100%;
-  padding: ${theme.spacing.lg} ${theme.spacing.xl};
-  background: ${props => props.$isSubmitting 
-    ? 'linear-gradient(90deg, #B07E12 0%, #D4A84B 50%, #B07E12 100%)'
-    : 'linear-gradient(135deg, #C9950A 0%, #A67C00 100%)'};
-  background-size: ${props => props.$isSubmitting ? '200% 100%' : '100% 100%'};
-  animation: ${props => props.$isSubmitting ? shimmer : 'none'} 1.5s infinite;
-  color: white;
-  border: none;
-  border-radius: 14px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: ${props => props.$isSubmitting ? 'wait' : 'pointer'};
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${theme.spacing.sm};
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  box-shadow: 0 4px 20px rgba(176, 126, 18, 0.4);
   margin-top: ${theme.spacing.xl};
-  
-  &:hover:not(:disabled) {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 30px rgba(176, 126, 18, 0.5);
-    background: linear-gradient(135deg, #D4A84B 0%, #B07E12 100%);
-  }
-  
-  &:active:not(:disabled) {
-    transform: translateY(-1px);
-  }
-  
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
 `;
 
 const LoadingSpinner = styled.div`
@@ -711,7 +657,7 @@ const PetInquiryForm: React.FC<PetInquiryFormProps> = ({
         </p>
       )}
 
-      <SubmitButton type="submit" disabled={isSubmitting} $isSubmitting={isSubmitting}>
+      <SubmitButton type="submit" disabled={isSubmitting}>
         {isSubmitting ? (
           <>
             <LoadingSpinner />
@@ -719,7 +665,7 @@ const PetInquiryForm: React.FC<PetInquiryFormProps> = ({
           </>
         ) : (
           <>
-            <span aria-hidden="true">🐾</span> {t(`${pf}.submit`)}
+            {t(`${pf}.submit`)}
           </>
         )}
       </SubmitButton>

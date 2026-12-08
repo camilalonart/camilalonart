@@ -13,6 +13,10 @@ import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import content from '@/i18n/locales/creative-content.en.json';
 import ServiceGuide from '@/components/ServiceGuide';
+import DesignNav from '@/components/design/DesignNav';
+import { DesignProjectCards } from '@/components/design/DesignProjects';
+import { designCopy } from '@/data/designServices';
+import { designProjects, designGalleryPath } from '@/data/designProjects';
 
 const FORMSPREE_ID = 'xnjwdddj';
 
@@ -44,59 +48,13 @@ const fadeIn = keyframes`
   to   { opacity: 1; }
 `;
 
-// ── NAV ───────────────────────────────────────────────────────────────────────
-const PageNav = styled.nav`
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(1.25rem,3.5vw,2.5rem);
-  height: 56px;
-  background: ${C.dark};
-  border-bottom: 1px solid ${C.borderDark};
-`;
-
-const NavLogo = styled(Link)`
-  font-family: var(--font-montserrat);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: ${C.textLight};
-  transition: color 0.2s;
-  &:hover { color: ${C.accent}; }
-`;
-
-const NavTag = styled.span`
-  font-family: var(--font-montserrat);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: ${C.accent};
-  border: 1px solid ${C.accent};
-  padding: 0.25rem 0.65rem;
-  border-radius: 2px;
-
-  @media (max-width: 520px) { display: none; }
-`;
-
-const NavRight = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-`;
-
 // ── HERO ──────────────────────────────────────────────────────────────────────
 const Hero = styled.section`
   background: ${C.dark};
-  min-height: 100svh;
+  min-height: calc(100svh - 80px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-top: 56px;
 `;
 
 const HeroContent = styled.div`
@@ -107,6 +65,7 @@ const HeroContent = styled.div`
   justify-content: flex-end;
   gap: clamp(2rem,4vw,3rem);
   animation: ${fadeUp} 0.9s ease both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 
 const HeroLabel = styled.div`
@@ -168,6 +127,7 @@ const MarqueeTrack = styled.div`
   width: max-content;
   animation: ${marqueeAnim} 22s linear infinite;
   gap: 0;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 
 const MarqueeItem = styled.span`
@@ -599,6 +559,18 @@ const DetailFootBar = styled.div`
   border-top: 1px solid ${C.borderDark};
 `;
 
+const ProjectCollection = styled.section`
+  padding: clamp(3rem, 6vw, 6rem) clamp(1.25rem, 3.5vw, 2.5rem);
+  background: ${C.dark};
+  color: ${C.textLight};
+  font-family: var(--font-montserrat), sans-serif;
+  h2, h3 { color: inherit; text-transform: none; }
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; }
+  a { color: inherit; }
+  > a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 2rem; color: ${C.accent}; }
+  a:focus-visible { outline: 2px solid ${C.accent}; outline-offset: 5px; }
+`;
+
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
 export default function UXUIDesignPage() {
   const { t, locale } = useTranslation();
@@ -621,7 +593,7 @@ export default function UXUIDesignPage() {
   const getImages = (p: UXUIProject) =>
     Array.from({ length: p.imageCount }, (_, i) => ({
       src: `/images/uxuidesign/${p.id}/img${i + 1}.webp`,
-      alt: `${p.id} — ${t('creativeContent.uxui.projectImage')} ${i + 1}`,
+      alt: `${p.id}: ${t('creativeContent.uxui.projectImage')} ${i + 1}`,
     }));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -668,10 +640,7 @@ export default function UXUIDesignPage() {
   return (
     <>
       {/* ── NAV ─────────────────────────────────────────────── */}
-      <PageNav>
-        <NavLogo href="/">camilalonart</NavLogo>
-        <LanguageSwitcher isDark />
-      </PageNav>
+      <DesignNav dark />
 
       {/* ── HERO ────────────────────────────────────────────── */}
       <Hero>
@@ -700,7 +669,7 @@ export default function UXUIDesignPage() {
         {/* Stats bar */}
         <StatsBar>
           <StatItem>
-            <StatNum>{uxuiProjects.length.toString().padStart(2, '0')}</StatNum>
+            <StatNum>{designProjects.filter(project => project.category === 'ux').length.toString().padStart(2, '0')}</StatNum>
             <StatLabel>{t('uxui.projectsTitle')}</StatLabel>
           </StatItem>
           <StatItem>
@@ -727,7 +696,7 @@ export default function UXUIDesignPage() {
           <ProjectRow
             key={project.id}
             onClick={() => openProject(project)}
-            aria-label={`${t('uxui.viewProject')} — ${project.id}`}
+            aria-label={`${t('uxui.viewProject')}: ${project.id}`}
           >
             <PRowNum>{(idx + 1).toString().padStart(2, '0')}</PRowNum>
             <PRowInfo>
@@ -737,7 +706,7 @@ export default function UXUIDesignPage() {
             <PRowThumb>
               <SecureImage
                 src={`/images/uxuidesign/${project.id}/thumbnail.webp`}
-                alt={`${project.id} — ${t('creativeContent.uxui.projectPreview')}`}
+                alt={`${project.id}: ${t('creativeContent.uxui.projectPreview')}`}
                 fill
                 objectFit="cover"
                 showWatermark={false}
@@ -748,6 +717,15 @@ export default function UXUIDesignPage() {
           </ProjectRow>
         ))}
       </WorkSection>
+
+      <ProjectCollection id="design-projects" aria-labelledby="ux-collection-heading">
+        <h2 id="ux-collection-heading">{designCopy[locale].projectCollection}</h2>
+        <p>{designCopy[locale].projectIntro}</p>
+        {designProjects.some(project => project.category === 'ux' && !uxuiProjects.some(existing => existing.id.toLowerCase() === project.slug)) && (
+          <DesignProjectCards category="ux" limit={4} excludeSlugs={uxuiProjects.map(project => project.id.toLowerCase())} />
+        )}
+        <Link href={designGalleryPath('ux')}>{designCopy[locale].browseProjects} ↗</Link>
+      </ProjectCollection>
 
       <ServiceGuide service="ux" />
 
@@ -854,6 +832,10 @@ export default function UXUIDesignPage() {
               {getDesc(selectedProject) && (
                 <DetailDesc>{getDesc(selectedProject)}</DetailDesc>
               )}
+              <Link style={{ color: C.accent, display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: '1rem' }}
+                href={`/creative-services/ux-ui-design/projects/${selectedProject.id.toLowerCase()}/`}>
+                {designCopy[locale].permanentProject} ↗
+              </Link>
             </DetailHeader>
 
             {getImages(selectedProject).map((img, idx) => (

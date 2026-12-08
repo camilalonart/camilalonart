@@ -1097,7 +1097,7 @@ export default function ArtPortfolio() {
                 >
                   <ResponsiveImage
                     src={p.images[0]}
-                    alt={`${p.title} — ${localizedMaterials(p.materials, locale)}`}
+                    alt={`${p.title}: ${localizedMaterials(p.materials, locale)}`}
                     loading="lazy"
                     sizes="auto, (max-width: 768px) 33vw, 25vw"
                     draggable={false}
@@ -1256,7 +1256,7 @@ export default function ArtPortfolio() {
             <LightboxImgInner>
               <LightboxImgActual
                 src={modal.painting.images[modal.imageIndex]}
-                alt={`${modal.painting.title} — ${localizedMaterials(modal.painting.materials, locale)}, ${modal.painting.year}`}
+                alt={`${modal.painting.title}: ${localizedMaterials(modal.painting.materials, locale)}, ${modal.painting.year}`}
                 sizes="(max-width: 800px) 90vw, (max-width: 1286px) 70vw, 900px"
                 onContextMenu={e => e.preventDefault()}
                 draggable={false}

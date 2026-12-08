@@ -24,7 +24,7 @@ const Nav = styled.nav<{ $scrolled: boolean }>`
   padding: 0 clamp(1rem, 4vw, 3rem);
   min-height: 64px;
   transition: background 0.4s ease, border-color 0.4s ease;
-  background: rgba(8,8,8,0.98);
+  background: ${p => p.$scrolled ? 'rgba(8,8,8,0.98)' : 'transparent'};
   border-bottom: 1px solid ${p => p.$scrolled ? C.border : 'transparent'};
   backdrop-filter: ${p => p.$scrolled ? 'blur(12px)' : 'none'};
 `;
@@ -227,7 +227,7 @@ export default function ArtNav() {
       }}
     >
       <NavLogo
-        href="/art/"
+        href="/"
         title={t('art.traditional.backToHome')}
         onClick={close}
       >

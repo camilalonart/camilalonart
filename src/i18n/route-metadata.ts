@@ -2,11 +2,17 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import data, { localizedDescription, localizedMaterials } from '@/data/artPortfolio';
 import { artEvents, localizedEventDate } from '@/components/artExperiences/data';
+import { eventPhotography } from '@/data/eventPhotography';
 import { baseMetadata, canonicalUrl, SITE_CONFIG } from '@/lib/seo';
 import { localizedPath, routeKey, type Locale } from './routing';
 import { spanishSeo } from './seo-es';
 import { routeSources } from './route-sources.generated';
 import type { MetadataCatalog, PageMetadataText } from './metadata-types';
+import { EMPTY_EVENT_STORY_SLUG } from '@/lib/eventPhotography';
+import { everydayCollections, EMPTY_EVERYDAY_SLUG } from '@/data/everydayPhotography';
+import { everydayCopy } from '@/data/everydayCopy';
+import { illustrationPath, illustrationSeo } from '@/data/childrensIllustration';
+import { designProjectSeoForPath } from '@/data/designProjectMetadata';
 
 function titleText(metadata: Metadata): string {
   const title = metadata.title;
@@ -19,27 +25,51 @@ export function routePath(pattern: string, params: Record<string, string>) {
 
 function spanishText(path: string, source: Metadata): PageMetadataText {
   const key = routeKey(path);
+  if (key === illustrationPath) return illustrationSeo.es;
+  const designText = designProjectSeoForPath(key, 'es');
+  if (designText) return designText;
   if (spanishSeo[key]) return spanishSeo[key];
   const segments = key.split('/').filter(Boolean);
+  if (segments[0] === 'my-art' && segments[1] === 'everyday-photography') {
+    if (segments.length === 2 || (segments[2] === EMPTY_EVERYDAY_SLUG && !everydayCollections.length)) {
+      return { title: everydayCopy.es.seoTitle, description: everydayCopy.es.seoDescription };
+    }
+    const collection = segments.length === 3 && everydayCollections.find(item => item.slug === segments[2]);
+    if (collection) return { title: collection.title.es, description: collection.description.es };
+  }
   if (segments[0] === 'art' && segments[1]) {
     const collection = [...data.collections, ...data.earlyFirstPaintings].find(item => item.id === segments[1]);
     const painting = collection?.paintings.find(item => item.id === segments[2]);
     if (collection && painting) {
       const materials = localizedMaterials(painting.materials, 'es');
       return {
-        title: `${painting.title} — Camila Londoño`,
+        title: `${painting.title} | Camila Londoño`,
         description: `${painting.title}${painting.year > 0 ? `, ${painting.year}` : ''}. ${materials ? `${materials}.` : 'Obra de Camila Londoño.'}`,
       };
     }
     if (collection) {
-      return { title: `${collection.name} — Camila Londoño`, description: localizedDescription(collection, 'es') || `${collection.name}, una colección de pinturas de Camila Londoño.` };
+      return { title: `${collection.name} | Camila Londoño`, description: localizedDescription(collection, 'es') || `${collection.name}, una colección de pinturas de Camila Londoño.` };
     }
   }
   if (segments[0] === 'art-experiences' && segments[1] === 'events') {
     const event = artEvents.find(item => item.id === segments[2]);
     if (event) {
       const date = localizedEventDate(event.dateISO, 'es');
-      return { title: `${event.title.es} — ${date}`, description: event.description.es.slice(0, 160) };
+      return { title: `${event.title.es} | ${date}`, description: event.description.es.slice(0, 160) };
+    }
+  }
+  if (segments[0] === 'photography' && segments[1] === 'events') {
+    const seo = eventPhotography.seo.es;
+    if (segments.length === 2) {
+      return { title: seo.title, description: seo.description };
+    }
+    if (segments.length === 3 && (segments[2] === 'gallery'
+      || (segments[2] === EMPTY_EVENT_STORY_SLUG && !eventPhotography.events.length))) {
+      return { title: seo.galleryTitle, description: seo.galleryDescription };
+    }
+    const event = segments.length === 3 && eventPhotography.events.find(item => item.slug === segments[2]);
+    if (event) {
+      return { title: event.title.es, description: event.summary.es };
     }
   }
   if (source.robots && typeof source.robots === 'object' && source.robots.index === false) {

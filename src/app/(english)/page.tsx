@@ -6,18 +6,28 @@ import styled from 'styled-components';
 import SecureImage from "@/components/SecureImage";
 import { visibleSections, type Section } from "@/config/sections";
 import { useTranslation } from "@/i18n/TranslationContext";
-import { SITE_CONFIG } from "@/lib/seo";
+import { SITE_CONFIG, SEO_IMAGES } from "@/lib/seo";
 import InquiryPlanner from '@/components/InquiryPlanner';
+import PhotographyContactFooter from '@/components/photography/PhotographyContactFooter';
+import { eventPhotography } from '@/data/eventPhotography';
+import { everydayCollections } from '@/data/everydayPhotography';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import MobileMenuToggle from '@/components/MobileMenuToggle';
+import { useMobileNavigation } from '@/hooks/useMobileNavigation';
+import HomePaletteSelector, { useHomePalette } from '@/components/home/HomePaletteSelector';
+import { homeAppearance, homePaletteStyle } from '@/data/homePalettes';
+import { designServices } from '@/data/designServices';
 
-const previews: Record<string, { src: string; accent: string; width: number; height: number }> = {
-  wedding: { src: '/images/wedding/A7T00021.webp', accent: '#753F50', width: 2374, height: 3848 },
-  pets: { src: '/images/pets/A7T02360.webp', accent: '#894B31', width: 3397, height: 4618 },
-  family: { src: '/images/family/baby/A7T02099-2.webp', accent: '#4F654D', width: 1843, height: 1408 },
-  headshots: { src: '/images/headshots/A7T07477.webp', accent: '#454545', width: 2289, height: 3434 },
-  'art-experiences': { src: '/images/artExperiences/CreativeCorner/paintsip.webp', accent: '#355B80', width: 6912, height: 3456 },
-  'ux-ui': { src: '/images/uxuidesign/Alfred/thumbnail.webp', accent: '#575084', width: 1046, height: 730 },
-  art: { src: '/images/art/traditionalArt/Carrying Home/CarryingHome.webp', accent: '#815031', width: 3697, height: 4896 },
-  wildlife: { src: '/images/wildlife/wildlife-landing.webp', accent: '#4F654D', width: 2601, height: 2222 },
+const previews: Record<string, { src: string; position?: string }> = {
+  wedding: { src: '/images/wedding/A7T00021.webp', position: 'center 40%' },
+  pets: { src: '/images/pets/A7T02360.webp', position: 'center 38%' },
+  family: { src: '/images/family/baby/A7T02099-2.webp' },
+  headshots: { src: '/images/headshots/A7T07477.webp', position: 'center 28%' },
+  events: { src: eventPhotography.hero.src, position: eventPhotography.hero.position },
+  'art-experiences': { src: SEO_IMAGES.experiences },
+  art: { src: '/images/art/traditionalArt/Carrying Home/CarryingHome.webp', position: 'center 35%' },
+  wildlife: { src: '/images/wildlife/wildlife-landing.webp' },
+  everyday: { src: everydayCollections[0]?.cover.src ?? '/images/everyday/A7T04551.webp' },
 };
 
 const translationKeys: Record<string, string> = {
@@ -29,21 +39,34 @@ const translationKeys: Record<string, string> = {
   'ux-ui': 'uxUiDesign',
   art: 'art',
   wildlife: 'wildlifePhotography',
+  everyday: 'everydayPhotography',
   'brand-identity': 'brandIdentity',
   'graphic-recording': 'graphicRecording',
   tech: 'softwareEngineering',
 };
 
-const personalWorkIds = new Set(['art', 'wildlife']);
-const worldIds = ['art', 'art-experiences', 'pets', 'ux-ui'];
+const personalWorkIds = new Set(['art', 'wildlife', 'everyday']);
+const artIds = ['art', 'art-experiences', 'wildlife', 'everyday'];
+
+const illustrationCard = {
+  en: {
+    title: 'Children’s book illustration',
+    description: 'Portfolio in preparation.',
+    imageAlt: 'Adventurous, from Camila Londoño’s Dear Inner Child collection, used as a navigation image; not a children’s book project',
+    action: 'Explore illustration',
+  },
+  es: {
+    title: 'Ilustración de libros infantiles',
+    description: 'Portafolio en preparación.',
+    imageAlt: 'Adventurous, de la colección Dear Inner Child de Camila Londoño, como imagen de navegación; no es un proyecto de libro infantil',
+    action: 'Explorar ilustración',
+  },
+};
 
 const Page = styled.div`
-  --accent: #854B39;
-  --ink: #322F2B;
-  --muted: #686159;
-  --line: #DDD5CB;
+  --section-accent: var(--accent);
   min-height: 100vh;
-  background: #F8F5EF;
+  background: var(--background);
   color: var(--ink);
   font-family: var(--font-montserrat), sans-serif;
   font-weight: 400;
@@ -59,11 +82,22 @@ const Page = styled.div`
 
   p { margin: 0; font-weight: 400; }
   a { color: inherit; }
-  a:focus-visible, button:focus-visible, summary:focus-visible {
+  a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 5px;
   }
-  section[id] { scroll-margin-top: 2rem; }
+  [id] { scroll-margin-top: 2rem; }
+  #art-portfolio, #personal-work { --section-accent: var(--secondary); }
+  #work-with-me, #design { --section-accent: var(--tertiary); }
+  && .planner-primary { color: var(--on-accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    &, *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
 `;
 
 const Container = styled.div`
@@ -83,8 +117,10 @@ const Header = styled.header`
   padding-block: 1.35rem;
   border-bottom: 1px solid var(--line);
 
-  @media (max-width: 760px) {
-    flex-wrap: wrap;
+  @media (max-width: 1200px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
     padding-block: 1rem;
   }
 `;
@@ -99,11 +135,11 @@ const Brand = styled(Link)`
   letter-spacing: 0.025em;
 `;
 
-const Navigation = styled.nav`
+const Navigation = styled.nav<{ $open: boolean }>`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem 1.75rem;
+  gap: 0.35rem 1.25rem;
   margin-left: auto;
   font-size: 0.875rem;
 
@@ -115,12 +151,37 @@ const Navigation = styled.nav`
   }
   a:hover { color: var(--accent); border-color: var(--accent); }
 
-  @media (max-width: 760px) {
-    order: 3;
+  @media (max-width: 1200px) {
+    display: ${({ $open }) => $open ? 'flex' : 'none'};
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: stretch;
     width: 100%;
-    margin: 0;
-    gap: 0.25rem 1.4rem;
+    margin: 1rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    gap: 0;
+    a { padding: 0.65rem 0; }
   }
+`;
+
+const HeaderControls = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+`;
+
+const MobileLanguageControl = styled.div`
+  display: none;
+  button { color: var(--ink); }
+  button:hover, button[aria-expanded='true'], button[aria-pressed='true'] {
+    background: var(--surface);
+    color: var(--accent);
+  }
+  > div > div { background: var(--background); border-color: var(--field-border); }
+  @media (max-width: 1200px) { display: block; }
 `;
 
 const Languages = styled.div`
@@ -136,14 +197,15 @@ const Languages = styled.div`
   }
   button[aria-pressed='true'] { color: var(--accent); border-bottom-color: var(--accent); }
   button:hover { color: var(--ink); }
+  @media (max-width: 1200px) { display: none; }
 `;
 
 const Hero = styled.section`
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
-  padding-block: clamp(2rem, 4vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
 
   h1 {
     font-size: clamp(3.8rem, 6.5vw, 6.4rem);
@@ -152,16 +214,15 @@ const Hero = styled.section`
   }
   h1 em { display: block; color: var(--accent); font-weight: 400; }
 
-  @media (max-width: 900px) {
+  @media (max-width: 760px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     h1 { font-size: clamp(3.5rem, 10vw, 5.5rem); }
-    h1 em { display: inline; }
   }
 `;
 
 const Eyebrow = styled.p`
-  color: var(--accent);
+  color: var(--section-accent);
   font-size: 0.8rem;
   line-height: 1.7;
   letter-spacing: 0.18em;
@@ -184,6 +245,13 @@ const Facets = styled.p`
   color: var(--accent);
 `;
 
+const Portrait = styled.div`
+  margin: 0;
+  min-width: 0;
+  .portrait-image { position: relative; aspect-ratio: 6 / 5; }
+  img { filter: grayscale(1); }
+`;
+
 const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -201,10 +269,10 @@ const PrimaryLink = styled.a`
   padding: 0.75rem 1.1rem;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff !important;
+  color: var(--on-accent) !important;
   font-size: 0.875rem;
   font-weight: 500;
-  &:hover { background: #673829; border-color: #673829; }
+  &:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 `;
 
 const TextLink = styled.a`
@@ -218,28 +286,6 @@ const TextLink = styled.a`
   &:hover { color: var(--accent); }
 `;
 
-const Worlds = styled.div`
-  min-width: 0;
-  width: 100%;
-  max-width: 560px;
-  margin-left: auto;
-  scroll-margin-top: 2rem;
-  > h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 0.5rem; }
-  > p {
-    color: var(--muted);
-    font-size: 0.875rem;
-    line-height: 1.7;
-    margin-bottom: 1rem;
-  }
-  @media (max-width: 900px) { max-width: none; }
-`;
-
-const WorldGrid = styled.div`
-  columns: 2;
-  column-gap: 1rem;
-  @media (max-width: 560px) { columns: 1; }
-`;
-
 const ImageTile = styled(Link)`
   position: relative;
   isolation: isolate;
@@ -250,6 +296,8 @@ const ImageTile = styled(Link)`
   min-height: 280px;
   background: #171717;
   color: #fff;
+  text-decoration: none;
+  border-bottom: 3px solid var(--section-accent);
 
   .tile-image {
     position: absolute;
@@ -257,14 +305,14 @@ const ImageTile = styled(Link)`
     z-index: -2;
     overflow: hidden;
   }
-  .tile-image img { filter: grayscale(1); }
+  .tile-image img { filter: grayscale(1); transition: transform 450ms ease; }
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(180deg, rgb(8 8 8 / 18%), rgb(8 8 8 / 62%) 30%, rgb(8 8 8 / 72%) 65%, rgb(8 8 8 / 90%));
+    background: linear-gradient(180deg, transparent 10%, rgb(8 8 8 / 8%) 30%, rgb(8 8 8 / 74%) 65%, rgb(8 8 8 / 94%));
   }
   .tile-copy { padding: clamp(1.25rem, 2vw, 2rem); }
   .tile-copy h2, .tile-copy h3, .tile-copy p { color: #fff; }
@@ -285,22 +333,27 @@ const ImageTile = styled(Link)`
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
-`;
-
-const WorldCard = styled(ImageTile)`
-  break-inside: avoid;
-  margin-bottom: 1rem;
-  h3 {
-    font-size: clamp(1.85rem, 2.5vw, 2.3rem);
-    line-height: 1.15;
-    margin: 0 0 0.65rem;
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover .tile-image img, &:focus-visible .tile-image img { transform: scale(1.035); }
   }
-  .world-copy p { font-size: 0.875rem; line-height: 1.7; }
 `;
 
 const SectionBlock = styled.section`
   padding-block: clamp(3rem, 6vw, 5rem);
   border-top: 1px solid var(--line);
+`;
+
+const PortfolioFeature = styled(ImageTile)`
+  min-height: clamp(420px, 54vw, 640px);
+  .tile-copy { padding: clamp(1.5rem, 5vw, 4rem); }
+  .tile-copy h2 {
+    max-width: 12ch;
+    font-size: clamp(3rem, 6vw, 5.8rem);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .tile-copy p { max-width: 42ch; font-size: 0.9375rem; line-height: 1.8; }
+  .tile-action { margin-top: 1.5rem; }
 `;
 
 const SectionHeading = styled.div`
@@ -314,49 +367,54 @@ const SectionHeading = styled.div`
   @media (max-width: 760px) { flex-direction: column; align-items: start; gap: 1rem; }
 `;
 
-const CardGrid = styled.div<{ $personal?: boolean }>`
+const CardGrid = styled.div<{ $art?: boolean }>`
   display: grid;
-  grid-template-columns: repeat(${props => props.$personal ? 2 : 4}, minmax(0, 1fr));
-  align-items: start;
-  gap: 2.5rem 1.5rem;
-  @media (max-width: 1000px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
+  grid-template-columns: repeat(${props => props.$art ? 4 : 6}, minmax(0, 1fr));
+  gap: 1.25rem;
+  > a { grid-column: span 2; }
+  ${props => !props.$art && `
+    > a:nth-child(-n + 2) { grid-column: span 3; min-height: 370px; }
+  `}
+  @media (max-width: 1000px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    > a, > a:nth-child(-n + 2) { grid-column: auto; min-height: 340px; }
+    > a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+    > a, > a:nth-child(-n + 2) { min-height: 360px; }
+  }
 `;
 
 const Card = styled(ImageTile)`
-  min-height: 350px;
-  h3 { font-size: 1.85rem; line-height: 1.12; margin-bottom: 0.75rem; }
-  .description { font-size: 0.875rem; line-height: 1.8; }
-`;
-
-const InquiryDetails = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2rem 4rem;
-  margin-top: 2.5rem;
-  h3 { font-size: 2rem; line-height: 1.2; margin-bottom: 1rem; }
-  p { color: var(--muted); font-size: 0.9375rem; line-height: 1.8; }
-  .about-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1rem; }
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const FAQ = styled.div`
-  details { border-bottom: 1px solid var(--line); }
-  summary {
-    min-height: 44px;
-    padding-block: 0.85rem;
-    cursor: pointer;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.6;
+  min-height: 370px;
+  h3 { font-size: clamp(1.85rem, 2.6vw, 2.5rem); line-height: 1.12; margin-bottom: 0.65rem; }
+  .description { font-size: 0.8125rem; line-height: 1.7; max-width: 38ch; }
+  &[data-discipline='pets'], &[data-discipline='art-experiences'] {
+    h3 { font-family: var(--font-poppins), sans-serif; font-size: 1.5rem; letter-spacing: -0.02em; }
   }
-  summary::marker { color: var(--accent); }
-  details > p { padding-bottom: 1rem; }
+  &[data-discipline='headshots'], &[data-discipline='events'] {
+    h3 { font-family: var(--font-montserrat), sans-serif; font-size: 1.5rem; letter-spacing: -0.02em; }
+  }
 `;
 
-const Footer = styled.footer`
+const DesignLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-bottom: 0.75rem;
+  a { color: var(--section-accent); }
+`;
+
+const HomeContactFooter = styled(PhotographyContactFooter)`
+  border-color: var(--line);
+  color: var(--ink);
+  a { color: inherit; font-size: 0.8125rem; }
+  a:hover { color: var(--accent); }
+`;
+
+const FooterCredits = styled.div`
   padding-block: 1.5rem 2rem;
-  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -368,60 +426,88 @@ const Footer = styled.footer`
 
 export default function HomePage() {
   const { t, locale, setLocale } = useTranslation();
+  const { palette, choosePalette } = useHomePalette();
+  const illustration = illustrationCard[locale];
+  const mobileNavigation = useMobileNavigation(1200);
   const services = visibleSections.filter(section => section.category === 'photography' && !personalWorkIds.has(section.id));
-  const personalWork = visibleSections.filter(section => personalWorkIds.has(section.id));
-  const worlds = worldIds.flatMap(id => visibleSections.filter(section => section.id === id));
+  const artWork = artIds.flatMap(id => visibleSections.filter(section => section.id === id));
+  const design = visibleSections.find(section => section.id === 'design');
 
-  const titleFor = (section: Section) => translationKeys[section.id]
-    ? t(`home.${translationKeys[section.id]}.title`)
-    : section.title;
+  const titleFor = (section: Section) => section.id === 'events'
+    ? eventPhotography.directory[locale].title
+    : translationKeys[section.id]
+      ? t(`home.${translationKeys[section.id]}.title`)
+      : section.title;
 
-  const renderCard = (section: Section, personal: boolean) => {
+  const renderCard = (section: Section) => {
     const preview = previews[section.id];
+    if (!preview) return null;
     const title = titleFor(section);
     return (
-      <Card key={section.id} href={section.href} style={preview ? { aspectRatio: `${preview.width} / ${preview.height}` } : undefined}>
-        {preview && (
-          <div className="preview tile-image">
-            <SecureImage
-              src={preview.src}
-              alt={t(`homepage.images.${section.id}`)}
-              fill
-              objectFit="cover"
-              showWatermark={false}
-              sizes={personal
-                ? '(max-width: 560px) calc(100vw - 40px), (max-width: 760px) 46vw, (max-width: 1376px) 44vw, 628px'
-                : '(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 44vw, (max-width: 1376px) 21vw, 302px'}
-            />
-          </div>
-        )}
+      <Card
+        key={section.id}
+        href={section.href}
+        data-discipline={section.id}
+      >
+        <div className="preview tile-image">
+          <SecureImage
+            src={preview.src}
+            alt={section.id === 'events' ? eventPhotography.directory[locale].imageAlt
+              : section.id === 'everyday' && everydayCollections.length ? everydayCollections[0].cover.alt[locale]
+              : t(`homepage.images.${section.id}`)}
+            fill
+            objectFit="cover"
+            style={{ objectPosition: preview.position }}
+            showWatermark={false}
+            sizes={section.id === 'wedding' || section.id === 'pets' || artIds.includes(section.id)
+              ? '(max-width: 560px) calc(100vw - 40px), (max-width: 1376px) 46vw, 630px'
+              : '(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1376px) 30vw, 414px'}
+          />
+        </div>
         <div className="tile-copy">
           <h3>{title}</h3>
           <p className="description">
-            {translationKeys[section.id] ? t(`home.${translationKeys[section.id]}.description`) : section.description}
+            {section.id === 'events'
+              ? eventPhotography.directory[locale].description
+              : t(`homepage.cards.${section.id}`)}
           </p>
-          <span className="card-action tile-action">{t(personal ? 'homepage.exploreCollection' : 'homepage.viewService')}<span aria-hidden="true">↗</span></span>
+          <span className="card-action tile-action">
+            {t(section.id === 'everyday' && !everydayCollections.length ? 'homepage.collectionComingSoon' : section.id === 'art-experiences'
+              ? 'homepage.worlds.art-experiences.action'
+              : personalWorkIds.has(section.id) ? 'homepage.exploreCollection' : 'homepage.viewService')}
+            <span aria-hidden="true">↗</span>
+          </span>
         </div>
       </Card>
     );
   };
 
   return (
-    <Page>
+    <Page style={homePaletteStyle(palette)} data-home-palette={palette}>
       <Container>
-        <Header>
+        <Header {...mobileNavigation.containerProps}>
           <Brand href="/" aria-label={t('homepage.homeLabel')}>camilalonart<span aria-hidden="true">.</span></Brand>
-          <Navigation aria-label={t('homepage.navigation')}>
-            <Link href="/photography/">{t('homepage.servicesNav')}</Link>
-            <Link href="/art-experiences/">{t('home.artExperiences.title')}</Link>
-            {personalWork.length > 0 && <a href="#personal-work">{t('homepage.workNav')}</a>}
+          <Navigation id="home-navigation-links" $open={mobileNavigation.open}
+            aria-label={t('homepage.navigation')} onClick={mobileNavigation.close}>
             <a href="#contact">{t('nav.contact')}</a>
+            <a href="#art-portfolio">{t('homepage.artPortfolioAction')}</a>
+            <a href="#work-with-me">{t('homepage.servicesNav')}</a>
+            <a href="#personal-work">{t('homepage.workNav')}</a>
+            <a href="#engineering">{t('homepage.engineeringNav')}</a>
+            <a href="#design">{t('homepage.designNav')}</a>
           </Navigation>
-          <Languages role="group" aria-label={t('homepage.language')}>
-            <button type="button" lang="en" aria-label="English" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
-            <button type="button" lang="es" aria-label="Español" aria-pressed={locale === 'es'} onClick={() => setLocale('es')}>ES</button>
-          </Languages>
+          <HeaderControls>
+            <Languages role="group" aria-label={t('homepage.language')}>
+              <button type="button" lang="en" aria-label="English" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
+              <button type="button" lang="es" aria-label="Español" aria-pressed={locale === 'es'} onClick={() => setLocale('es')}>ES</button>
+            </Languages>
+            <MobileLanguageControl><LanguageSwitcher /></MobileLanguageControl>
+            <MobileMenuToggle ref={mobileNavigation.buttonRef} open={mobileNavigation.open}
+              controls="home-navigation-links" breakpoint={1200} onClick={mobileNavigation.toggle} />
+          </HeaderControls>
         </Header>
+
+        {homeAppearance.showPaletteSelector && <HomePaletteSelector palette={palette} onChange={choosePalette} />}
 
         <Hero aria-labelledby="home-heading">
           <div>
@@ -431,68 +517,24 @@ export default function HomePage() {
             <Intro>{t('homepage.studioIntro')}</Intro>
             <Actions>
               <PrimaryLink href="#contact">{t('homepage.workWithMe')} <span aria-hidden="true">↓</span></PrimaryLink>
-              {worlds.length > 0 && (
-                <TextLink href="#explore">{t('homepage.exploreMyWork')} <span aria-hidden="true">↓</span></TextLink>
-              )}
+              <TextLink href="#art-portfolio">{t('homepage.exploreMyWork')} <span aria-hidden="true">↓</span></TextLink>
             </Actions>
           </div>
-          {worlds.length > 0 && (
-            <Worlds id="explore" role="region" aria-labelledby="worlds-heading">
-              <h2 id="worlds-heading">{t('homepage.exploreMyWork')}</h2>
-              <p>{t('homepage.worldsIntro')}</p>
-              <WorldGrid>
-                {worlds.map((section, index) => {
-                  const preview = previews[section.id];
-                  return (
-                    <WorldCard
-                      key={section.id}
-                      href={section.id === 'pets' ? '/photography/' : section.href}
-                      style={{ aspectRatio: `${preview.width} / ${preview.height}` }}
-                    >
-                      <div className="world-image tile-image">
-                        <SecureImage
-                          src={preview.src}
-                          alt={t(`homepage.images.${section.id}`)}
-                          fill
-                          priority={index === 0}
-                          objectFit="cover"
-                          showWatermark={false}
-                          sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 900px) 44vw, 272px"
-                        />
-                      </div>
-                      <div className="world-copy tile-copy">
-                        <h3>{t(`homepage.worlds.${section.id}.title`)}</h3>
-                        <p>{t(`homepage.worlds.${section.id}.description`)}</p>
-                        <span className="tile-action">{t(`homepage.worlds.${section.id}.action`)}<span aria-hidden="true">↗</span></span>
-                      </div>
-                    </WorldCard>
-                  );
-                })}
-              </WorldGrid>
-            </Worlds>
-          )}
+          <Portrait>
+            <div className="portrait-image">
+              <SecureImage
+                src={SEO_IMAGES.artist}
+                alt={t('homepage.images.portrait')}
+                fill
+                priority
+                objectFit="cover"
+                style={{ objectPosition: 'center 35%' }}
+                showWatermark={false}
+                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) 42vw, 568px"
+              />
+            </div>
+          </Portrait>
         </Hero>
-
-        {services.length > 0 && (
-          <SectionBlock id="work-with-me" aria-labelledby="services-heading">
-            <SectionHeading>
-              <div><Eyebrow>{t('homepage.servicesEyebrow')}</Eyebrow><h2 id="services-heading">{t('homepage.servicesTitle')}</h2></div>
-              <p>{t('homepage.servicesIntro')}</p>
-            </SectionHeading>
-            <CardGrid>{services.map(section => renderCard(section, false))}</CardGrid>
-            <TextLink as={Link} href="/photography/">{t('homepage.compareSessions')} <span aria-hidden="true">↗</span></TextLink>
-          </SectionBlock>
-        )}
-
-        {personalWork.length > 0 && (
-          <SectionBlock id="personal-work" aria-labelledby="work-heading">
-            <SectionHeading>
-              <div><Eyebrow>{t('homepage.workEyebrow')}</Eyebrow><h2 id="work-heading">{t('homepage.workTitle')}</h2></div>
-              <p>{t('homepage.workIntro')}</p>
-            </SectionHeading>
-            <CardGrid $personal>{personalWork.map(section => renderCard(section, true))}</CardGrid>
-          </SectionBlock>
-        )}
 
         <SectionBlock id="contact" aria-labelledby="contact-heading">
           <SectionHeading>
@@ -500,30 +542,94 @@ export default function HomePage() {
             <p>{t('homepage.processIntro')}</p>
           </SectionHeading>
           <InquiryPlanner />
-          <InquiryDetails>
-            <div>
-              <h3>{t('homepage.aboutTitle')}</h3>
-              <p>{t('homepage.aboutIntro')}</p>
-              <div className="about-links">
-                <TextLink as={Link} href="/art/about/">{t('homepage.aboutLink')} <span aria-hidden="true">↗</span></TextLink>
-                <TextLink href={SITE_CONFIG.social.instagram}>{t('homepage.instagramLink')} <span aria-hidden="true">↗</span></TextLink>
-              </div>
-            </div>
-            <FAQ>
-              <h3>{t('homepage.faqTitle')}</h3>
-              {['inquiry', 'location', 'languages', 'events'].map(question => (
-                <details key={question}>
-                  <summary>{t(`homepage.faq.${question}.question`)}</summary>
-                  <p>{t(`homepage.faq.${question}.answer`)}</p>
-                  {question === 'events' && (
-                    <TextLink as={Link} href="/art-experiences/">{t('homepage.faq.events.link')} <span aria-hidden="true">↗</span></TextLink>
-                  )}
-                </details>
-              ))}
-            </FAQ>
-          </InquiryDetails>
         </SectionBlock>
-        <Footer><span>© Camilalonart · {t('home.title')}</span><span>{t('homepage.footer')}</span></Footer>
+
+        <SectionBlock id="art-portfolio" aria-labelledby="art-portfolio-heading">
+          <Eyebrow>{t('homepage.artPortfolioEyebrow')}</Eyebrow>
+          <PortfolioFeature href="/art/" aria-labelledby="art-portfolio-heading">
+            <div className="tile-image">
+              <SecureImage
+                src={previews.art.src}
+                alt={t('homepage.images.art')}
+                fill
+                objectFit="cover"
+                style={{ objectPosition: previews.art.position }}
+                showWatermark={false}
+                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) calc(100vw - 96px), 1280px"
+              />
+            </div>
+            <div className="tile-copy">
+              <h2 id="art-portfolio-heading">{t('homepage.artPortfolioAction')}</h2>
+              <p>{t('homepage.cards.art')}</p>
+              <span className="tile-action">{t('homepage.artPortfolioExplore')} <span aria-hidden="true">↗</span></span>
+            </div>
+          </PortfolioFeature>
+        </SectionBlock>
+
+        {services.length > 0 && (
+          <SectionBlock id="work-with-me" aria-labelledby="services-heading">
+            <SectionHeading>
+              <div><Eyebrow>{t('homepage.servicesEyebrow')}</Eyebrow><h2 id="services-heading">{t('homepage.servicesTitle')}</h2></div>
+              <p>{t('homepage.servicesIntro')}</p>
+            </SectionHeading>
+            <CardGrid>{services.map(renderCard)}</CardGrid>
+            <TextLink as={Link} href="/photography/">{t('homepage.compareSessions')} <span aria-hidden="true">↗</span></TextLink>
+          </SectionBlock>
+        )}
+
+        {artWork.length > 0 && (
+          <SectionBlock id="personal-work" aria-labelledby="work-heading">
+            <SectionHeading>
+              <div><Eyebrow>{t('homepage.workEyebrow')}</Eyebrow><h2 id="work-heading">{t('homepage.workTitle')}</h2></div>
+              <p>{t('homepage.workIntro')}</p>
+            </SectionHeading>
+            <CardGrid $art>
+              {artWork.map(renderCard)}
+              <Card href="/my-art/childrens-book-illustrations/" data-discipline="illustration">
+                <div className="tile-image">
+                  <SecureImage
+                    src="/images/art/traditionalArt/Dear Inner Child/Adventurous.webp"
+                    alt={illustration.imageAlt}
+                    fill
+                    objectFit="cover"
+                    showWatermark={false}
+                    sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1376px) 46vw, 630px"
+                  />
+                </div>
+                <div className="tile-copy">
+                  <h3>{illustration.title}</h3>
+                  <p className="description">{illustration.description}</p>
+                  <span className="tile-action">{illustration.action} <span aria-hidden="true">↗</span></span>
+                </div>
+              </Card>
+            </CardGrid>
+          </SectionBlock>
+        )}
+
+        <SectionBlock id="engineering" aria-labelledby="engineering-heading">
+          <SectionHeading>
+            <div><Eyebrow>{t('homepage.engineeringEyebrow')}</Eyebrow><h2 id="engineering-heading">{t('homepage.engineeringTitle')}</h2></div>
+          </SectionHeading>
+          <TextLink href={SITE_CONFIG.social.linkedin}>{t('homepage.linkedinLink')} <span aria-hidden="true">↗</span></TextLink>
+        </SectionBlock>
+
+        <SectionBlock id="design" aria-labelledby="design-heading">
+          <SectionHeading>
+            <div><Eyebrow>{t('homepage.designEyebrow')}</Eyebrow><h2 id="design-heading">{t('homepage.designTitle')}</h2></div>
+            <p>{t('homepage.designIntro')}</p>
+          </SectionHeading>
+          <DesignLinks>
+            {designServices.map(service => (
+              <TextLink as={Link} key={service.id} href={service.href}>
+                {service.title[locale]} <span aria-hidden="true">↗</span>
+              </TextLink>
+            ))}
+          </DesignLinks>
+          <TextLink as={Link} href={design?.href ?? '/creative-services/'}>{t('homepage.designLink')} <span aria-hidden="true">↗</span></TextLink>
+        </SectionBlock>
+
+        <HomeContactFooter />
+        <FooterCredits><span>© Camilalonart · {t('home.title')}</span><span>{t('homepage.footer')}</span></FooterCredits>
       </Container>
     </Page>
   );

@@ -566,7 +566,7 @@ export default function ArtHome() {
               <FeaturedImgWrap>
                 <ResponsiveImage
                   src={painting.images[0]}
-                  alt={`${painting.title} — ${localizedMaterials(painting.materials, locale)}`}
+                  alt={`${painting.title}: ${localizedMaterials(painting.materials, locale)}`}
                   loading="lazy"
                   sizes="auto, (max-width: 640px) 25vw, (max-width: 768px) 20vw, (max-width: 1024px) 17vw, (max-width: 1280px) 13vw, 10vw"
                   draggable={false}

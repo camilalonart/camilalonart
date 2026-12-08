@@ -1,8 +1,7 @@
 import { generateMetadata } from '@/lib/seo';
 
 export const metadata = generateMetadata({
-  title: 'Creative Services',
-  description: 'Creative services and project inquiries with Camila Londoño.',
+  title: 'Design: Branding, Brand Content & UX/UI',
+  description: 'Explore branding, content creation for brands and UX/UI design with Camila Londoño. Find the right creative direction for your brand or digital product.',
   path: '/creative-services/',
-  noIndex: true,
 });

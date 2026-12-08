@@ -487,7 +487,7 @@ export default function PaintingPage({
             <ImageContainer>
               <MainImage
                 src={painting.images[imageIndex]}
-                alt={`${painting.title} — ${localizedMaterials(painting.materials, locale)}`}
+                alt={`${painting.title}: ${localizedMaterials(painting.materials, locale)}`}
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 draggable={false}
                 onContextMenu={e => e.preventDefault()}
