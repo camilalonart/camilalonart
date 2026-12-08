@@ -371,6 +371,8 @@ for (const prefix of ['', 'es/']) {
     }
   } else {
     check(!paletteSelector, `Homepage palette selector should respect its visibility setting: ${prefix}`);
+    check(home.includes(`data-home-palette="${homeAppearance.defaultPalette}"`),
+      `Homepage must use the configured palette when its selector is hidden: ${prefix}`);
   }
   const homeFooter = home.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
   for (const contact of [

@@ -33,7 +33,10 @@ contenido, enlaces y metadatos sin perder el idioma ni los datos de formularios.
 
 ## Paletas de la portada
 
-El selector **Elige una paleta para probar / Choose a palette to try**, justo
+La portada usa **Noche neón con fondo negro**. El selector está oculto, pero su
+código y las doce paletas se conservan para futuros ajustes.
+
+Al activarlo, el selector **Elige una paleta para probar / Choose a palette to try**, justo
 debajo del menú de la portada, muestra doce tarjetas con muestras de color y el
 fondo de cada opción. Cambian el fondo completo, los paneles y los botones, no
 solo las letras. Solo afecta la portada; las fotos siguen en blanco y negro y
@@ -49,12 +52,13 @@ son propuestas propias, sin atribución a Coolors. El selector enlaza la fuente
 cuando corresponde. Los tonos del texto se ajustan para mantener el contraste;
 las muestras conservan los colores originales de cada combinación.
 
-En `src/data/homePalettes.ts`, cambia `homeAppearance.defaultPalette` para elegir
-la paleta inicial. `homeAppearance.showPaletteSelector` está en `true` para las
-pruebas; ponlo en `false` y publica de nuevo para ocultar el selector. No es un
-control de acceso: las paletas son preferencias visuales. El navegador conserva
-la elección con la clave `camilalonart.home-palette`; bórrala para volver a probar
-el valor por defecto.
+En `src/data/homePalettes.ts`, `homeAppearance.defaultPalette` está en `'neon'` y
+`homeAppearance.showPaletteSelector` en `false`. Mientras esté oculto, siempre se
+usa la paleta configurada, ignorando elecciones antiguas guardadas en el
+navegador. Para volver a probar opciones, cambia `showPaletteSelector` a `true`;
+las preferencias de prueba se guardan bajo `camilalonart.home-palette`. Ocultarlo
+no borra esa preferencia. Recompila para ver los cambios y publica cuando estén
+listos. Este ajuste controla la presentación, no el acceso a contenido privado.
 
 La primera visita también muestra una pequeña tarjeta de idioma. La selección
 se recuerda en `locale`; después puedes cambiarla desde el menú. Una URL inglesa

@@ -192,8 +192,8 @@ export type HomePaletteId = typeof homePalettes[number]['id'];
 
 // Presentation preferences only: the palettes remain available when the control is hidden.
 export const homeAppearance: { defaultPalette: HomePaletteId; showPaletteSelector: boolean } = {
-  defaultPalette: 'tropical',
-  showPaletteSelector: true,
+  defaultPalette: 'neon',
+  showPaletteSelector: false,
 };
 
 export function isHomePaletteId(value: unknown): value is HomePaletteId {

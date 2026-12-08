@@ -11,6 +11,7 @@ export function useHomePalette() {
   const [palette, setPalette] = useState<HomePaletteId>(homeAppearance.defaultPalette);
 
   useEffect(() => {
+    if (!homeAppearance.showPaletteSelector) return;
     // Read after hydration so the server and first client render always agree.
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -39,7 +40,10 @@ export function useHomePalette() {
     }
   };
 
-  return { palette, choosePalette };
+  return {
+    palette: homeAppearance.showPaletteSelector ? palette : homeAppearance.defaultPalette,
+    choosePalette,
+  };
 }
 
 const Control = styled.section`
