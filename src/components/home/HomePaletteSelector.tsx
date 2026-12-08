@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import styled from 'styled-components';
 import { useTranslation } from '@/i18n/TranslationContext';
 import { homeAppearance, homePalettes, isHomePaletteId, type HomePaletteId } from '@/data/homePalettes';
@@ -42,117 +42,87 @@ export function useHomePalette() {
   return { palette, choosePalette };
 }
 
-const Control = styled.div<{ $noticeHeight: number }>`
-  --language-notice-clearance: 0px;
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--language-notice-clearance));
-  z-index: 111;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.75rem;
-  max-width: calc(100vw - 2rem);
-  font-size: 0.8125rem;
-
-  @media (max-width: 760px) {
-    --language-notice-clearance: ${({ $noticeHeight }) => $noticeHeight ? `${$noticeHeight + 12}px` : '0px'};
-  }
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    flex-shrink: 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--field-border);
-    background: var(--background);
-    color: var(--ink);
-    font: inherit;
-    cursor: pointer;
-  }
-  > button { box-shadow: 0 3px 16px #0002; }
-  button:hover { background: var(--surface); }
-  svg { width: 18px; height: 18px; color: var(--accent); }
+const Control = styled.section`
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; color: var(--ink); font-size: 0.95rem; font-weight: 600; }
+  > p { margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
+  .source-link { display: inline-block; min-height: 44px; padding-block: 0.65rem; font-size: 0.75rem; text-decoration: underline; text-underline-offset: 4px; }
 `;
 
 const Options = styled.div`
-  order: -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  @media (max-width: 1000px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 650px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+`;
+
+const Choice = styled.label<{ $selected: boolean }>`
+  position: relative;
+  min-width: 0;
+  min-height: 84px;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem 0.75rem;
-  width: 320px;
-  max-width: 100%;
-  max-height: calc(100dvh - var(--language-notice-clearance) - max(1rem, env(safe-area-inset-bottom)) - 5rem);
-  overflow-y: auto;
-  padding: 1rem;
-  background: var(--background);
-  border: 1px solid var(--field-border);
-  box-shadow: 0 3px 16px #0002;
-  label { color: var(--muted); }
-  select {
-    min-height: 44px;
-    max-width: 100%;
-    padding: 0.5rem;
-    border: 1px solid var(--field-border);
-    background: var(--surface);
-    color: var(--ink);
-    font: 1rem var(--font-montserrat), sans-serif;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border: 2px solid ${({ $selected }) => $selected ? 'var(--accent)' : 'var(--field-border)'};
+  border-radius: 10px;
+  background: ${({ $selected }) => $selected ? 'var(--surface)' : 'var(--background)'};
+  color: var(--ink);
+  cursor: pointer;
+  &:hover { background: var(--surface); }
+  &:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
   }
+  .swatches { display: flex; height: 26px; overflow: hidden; border-radius: 4px; }
+  .swatches span { flex: 1; }
+  .name { display: flex; justify-content: space-between; align-items: baseline; gap: 0.3rem; font-size: 0.75rem; line-height: 1.4; font-weight: 500; }
+  .background { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.7rem; line-height: 1.4; }
+  .background i { flex-shrink: 0; width: 14px; height: 14px; border: 1px solid var(--field-border); border-radius: 50%; }
+  .check { flex-shrink: 0; color: var(--accent); visibility: ${({ $selected }) => $selected ? 'visible' : 'hidden'}; }
 `;
 
 export default function HomePaletteSelector({ palette, onChange }: {
   palette: HomePaletteId;
   onChange: (id: HomePaletteId) => void;
 }) {
-  const { locale, suggestedLocale } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [noticeHeight, setNoticeHeight] = useState(260);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!suggestedLocale) return;
-    const notice = document.getElementById('language-welcome-title')?.closest('[role="dialog"]');
-    if (!notice) return;
-    const measure = () => setNoticeHeight(notice.getBoundingClientRect().height);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(notice);
-    return () => observer.disconnect();
-  }, [suggestedLocale, locale]);
+  const { locale } = useTranslation();
+  const groupName = useId();
+  const selected = homePalettes.find(item => item.id === palette)!;
   const text = locale === 'es'
-    ? { button: 'Paleta', label: 'Colores del inicio', close: 'Ocultar selector' }
-    : { button: 'Palette', label: 'Homepage colors', close: 'Hide selector' };
-
-  const close = () => {
-    setOpen(false);
-    buttonRef.current?.focus();
-  };
+    ? { label: 'Elige una paleta para probar', hint: 'Prueba fondos, paneles y acentos diferentes. Solo cambia el inicio; las fotos siguen en blanco y negro. Se guarda en este navegador.', source: 'Ver combinación original en Coolors', newTab: 'abre en otra pestaña' }
+    : { label: 'Choose a palette to try', hint: 'Try different backgrounds, panels and accents. Only the homepage changes; photos stay black and white. Saved in this browser.', source: 'See the original combination on Coolors', newTab: 'opens in a new tab' };
 
   return (
-    <Control $noticeHeight={suggestedLocale ? noticeHeight : 0} onKeyDown={event => {
-      if (event.key === 'Escape' && open) { event.preventDefault(); close(); }
-    }}>
-      <button ref={buttonRef} type="button" aria-expanded={open} aria-controls="home-palette-options"
-        onClick={() => setOpen(value => !value)}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="12" cy="12" r="9" /><circle cx="8" cy="9" r="1" /><circle cx="14" cy="7" r="1" />
-          <circle cx="17" cy="12" r="1" /><path d="M8 15c0 3 5 3 5 0" />
-        </svg>
-        {text.button}
-      </button>
-      <Options id="home-palette-options" hidden={!open} style={!open ? { display: 'none' } : undefined}>
-        <label htmlFor="home-palette">{text.label}</label>
-        <select id="home-palette" value={palette} onChange={event => {
-          if (isHomePaletteId(event.target.value)) onChange(event.target.value);
-        }}>
-          {homePalettes.map(item => <option key={item.id} value={item.id}>{item.name[locale]}</option>)}
-        </select>
-        <button type="button" onClick={close}>{text.close}</button>
-      </Options>
+    <Control id="home-palettes" data-home-palette-selector aria-labelledby="home-palette-heading">
+      <fieldset aria-describedby="home-palette-hint">
+        <legend id="home-palette-heading">{text.label}</legend>
+        <Options>
+          {homePalettes.map(item => (
+            <Choice key={item.id} $selected={palette === item.id} data-palette-choice={item.id}>
+              <input type="radio" name={groupName} value={item.id} checked={palette === item.id}
+                onChange={() => onChange(item.id)} />
+              <span className="swatches" aria-hidden="true">
+                {item.swatches
+                  .map((color, index) => <span key={index} style={{ backgroundColor: color }} />)}
+              </span>
+              <span className="name">{item.name[locale]}<span className="check" aria-hidden="true">✓</span></span>
+              <span className="background"><i aria-hidden="true" style={{ backgroundColor: item.colors.background }} />{item.backgroundName[locale]}</span>
+            </Choice>
+          ))}
+        </Options>
+      </fieldset>
+      <p id="home-palette-hint">{text.hint}</p>
+      {selected.sourceUrl && <a className="source-link" href={selected.sourceUrl} target="_blank" rel="noopener noreferrer"
+        aria-label={`${text.source} (${text.newTab})`}>{text.source} ↗</a>}
     </Control>
   );
 }

@@ -214,16 +214,50 @@ const decode = text => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"')
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => decode(match[1]));
 const failures = [];
-const eventSource = path.resolve(__dirname, '..', 'src', 'data', 'eventPhotography.ts');
-const eventExports = {};
-runInNewContext(ts.transpileModule(fs.readFileSync(eventSource, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-}).outputText, { exports: eventExports }, { filename: eventSource });
-const eventContent = eventExports.eventPhotography;
+function readStaticData(name) {
+  const file = path.resolve(__dirname, '..', 'src', 'data', name);
+  const exports = {};
+  runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText, { exports }, { filename: file });
+  return exports;
+}
+const eventContent = readStaticData('eventPhotography.ts').eventPhotography;
+const { homeAppearance, homePalettes } = readStaticData('homePalettes.ts');
 const everydayCollections = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'src', 'data', 'everydayPhotography.generated.json'), 'utf8')).collections;
 
 function check(condition, message) {
   if (!condition) failures.push(message);
+}
+
+function contrastRatio(first, second) {
+  const luminance = hex => {
+    const [red, green, blue] = hex.slice(1).match(/../g).map(channel => {
+      const value = parseInt(channel, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+  };
+  const a = luminance(first), b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+for (const palette of homePalettes) {
+  const colors = palette.colors;
+  for (const background of ['background', 'surface']) {
+    for (const foreground of ['ink', 'muted', 'accent', 'secondary', 'tertiary', 'field-border']) {
+      check(contrastRatio(colors[foreground], colors[background]) >= (foreground === 'field-border' ? 3 : 4.5),
+        `Insufficient palette contrast: ${palette.id} ${foreground}/${background}`);
+    }
+  }
+  for (const action of [colors.action || colors.accent, colors['action-hover'] || colors['accent-hover']]) {
+    check(contrastRatio(colors['on-accent'], action) >= 4.5, `Insufficient button contrast: ${palette.id}`);
+  }
+  if (palette.sourceUrl) {
+    const sourceColors = new URL(palette.sourceUrl).pathname.split('/').pop().split('-').map(hex => `#${hex}`);
+    check(JSON.stringify(sourceColors) === JSON.stringify(palette.swatches),
+      `Palette samples must match their attributed source: ${palette.id}`);
+  }
 }
 
 function destinationExists(href) {
@@ -321,6 +355,23 @@ for (const route of ['photography/pets', 'photography/headshots', 'photography/f
 const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const prefix of ['', 'es/']) {
   const home = fs.readFileSync(path.join(root, prefix, 'index.html'), 'utf8');
+  check(!home.includes('Raíces colombianas.') && !home.includes('Colombian roots.'),
+    `Homepage must not restore the removed location tagline: ${prefix}`);
+  const paletteSelector = home.match(/<section\b[^>]*data-home-palette-selector[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  if (homeAppearance.showPaletteSelector) {
+    check((paletteSelector.match(/type="radio"/g) || []).length === homePalettes.length,
+      `Homepage must show every palette as a directly selectable choice: ${prefix}`);
+    check(home.indexOf('id="home-palettes"') < home.indexOf('id="home-heading"'),
+      `Homepage palettes must be discoverable before the introduction: ${prefix}`);
+    for (const palette of homePalettes) {
+      check(paletteSelector.includes(`data-palette-choice="${palette.id}"`) && decode(paletteSelector).includes(palette.name[prefix ? 'es' : 'en']),
+        `Missing visual palette choice ${palette.id}: ${prefix}`);
+      check(decode(paletteSelector).includes(palette.backgroundName[prefix ? 'es' : 'en']),
+        `Palette cards must describe their background: ${palette.id}: ${prefix}`);
+    }
+  } else {
+    check(!paletteSelector, `Homepage palette selector should respect its visibility setting: ${prefix}`);
+  }
   const homeFooter = home.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
   for (const contact of [
     'mailto:bycamilalonart@gmail.com', 'https://instagram.com/camilalonart',

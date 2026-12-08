@@ -33,14 +33,25 @@ contenido, enlaces y metadatos sin perder el idioma ni los datos de formularios.
 
 ## Paletas de la portada
 
-El botón **Paleta / Palette**, abajo a la derecha, permite probar cinco opciones:
-Súper tropical, Blanco/negro/frambuesa, Multicolor moderno, Terracota/lino y
-Medianoche/champaña. Solo cambia la portada; las fotos de las tarjetas siguen en
-blanco y negro y cada sección conserva su identidad.
+El selector **Elige una paleta para probar / Choose a palette to try**, justo
+debajo del menú de la portada, muestra doce tarjetas con muestras de color y el
+fondo de cada opción. Cambian el fondo completo, los paneles y los botones, no
+solo las letras. Solo afecta la portada; las fotos siguen en blanco y negro y
+cada sección conserva su identidad.
+
+Caribe, Guayaba/océano, Mango/laguna y Caribe profundo usan distintos fondos de
+[esta combinación de Coolors](https://coolors.co/palette/227c9d-17c3b2-ffcb77-fef9ef-fe6d73).
+Amanecer papaya, Menta/mandarina y Mar/cítricos usan
+[esta otra combinación](https://coolors.co/palette/ff9f1c-ffbf69-ffffff-cbf3f0-2ec4b6).
+Son variantes de dos combinaciones, no siete paletas originales diferentes.
+Blanco/negro/frambuesa, Lila pop, Noche neón, Terracota/lino y Medianoche/champaña
+son propuestas propias, sin atribución a Coolors. El selector enlaza la fuente
+cuando corresponde. Los tonos del texto se ajustan para mantener el contraste;
+las muestras conservan los colores originales de cada combinación.
 
 En `src/data/homePalettes.ts`, cambia `homeAppearance.defaultPalette` para elegir
 la paleta inicial. `homeAppearance.showPaletteSelector` está en `true` para las
-pruebas; ponlo en `false` y publica de nuevo para ocultar el botón. No es un
+pruebas; ponlo en `false` y publica de nuevo para ocultar el selector. No es un
 control de acceso: las paletas son preferencias visuales. El navegador conserva
 la elección con la clave `camilalonart.home-palette`; bórrala para volver a probar
 el valor por defecto.

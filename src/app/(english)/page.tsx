@@ -89,7 +89,11 @@ const Page = styled.div`
   [id] { scroll-margin-top: 2rem; }
   #art-portfolio, #personal-work { --section-accent: var(--secondary); }
   #work-with-me, #design { --section-accent: var(--tertiary); }
-  && .planner-primary { color: var(--on-accent); }
+  && .planner-primary {
+    color: var(--on-accent);
+    background: var(--action, var(--accent));
+  }
+  && .planner-primary:hover { background: var(--action-hover, var(--accent-hover)); }
 
   @media (prefers-reduced-motion: reduce) {
     &, *, *::before, *::after {
@@ -267,12 +271,15 @@ const PrimaryLink = styled.a`
   gap: 1.25rem;
   min-height: 48px;
   padding: 0.75rem 1.1rem;
-  border: 1px solid var(--accent);
-  background: var(--accent);
+  border: 1px solid var(--action, var(--accent));
+  background: var(--action, var(--accent));
   color: var(--on-accent) !important;
   font-size: 0.875rem;
   font-weight: 500;
-  &:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  &:hover {
+    background: var(--action-hover, var(--accent-hover));
+    border-color: var(--action-hover, var(--accent-hover));
+  }
 `;
 
 const TextLink = styled.a`
@@ -511,7 +518,6 @@ export default function HomePage() {
 
         <Hero aria-labelledby="home-heading">
           <div>
-            <Eyebrow>{t('homepage.studioLocation')}</Eyebrow>
             <h1 id="home-heading">{t('homepage.heroTitle')} <em>{t('homepage.heroEmphasis')}</em></h1>
             <Facets>{t('homepage.facets')}</Facets>
             <Intro>{t('homepage.studioIntro')}</Intro>
