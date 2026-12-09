@@ -10,12 +10,15 @@ import LocalizedLink from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
 
 const Site = styled.div`
-  --event-bg: #f8f6f1;
-  --event-ink: #29212c;
-  --event-muted: #645b63;
-  --event-accent: #683d5c;
-  --event-line: #d7ccd2;
-  --event-soft: #eee7eb;
+  --event-bg: #f5f4f0;
+  --event-ink: #202629;
+  --event-muted: #586165;
+  --event-accent: #405d68;
+  --event-line: #cdd1ce;
+  --event-soft: #e9ece8;
+  --event-dark: #171d20;
+  --event-light: #fffdf8;
+  position: relative;
   min-height: 100vh;
   background: var(--event-bg);
   color: var(--event-ink);
@@ -23,9 +26,10 @@ const Site = styled.div`
   letter-spacing: 0;
 
   h1, h2, h3 { margin: 0; text-transform: none; letter-spacing: -0.035em; }
-  h1 { font: 500 clamp(3rem, 6vw, 5.7rem)/1.02 var(--font-cormorant), serif; }
-  h2 { font: 500 clamp(2.2rem, 4vw, 3.5rem)/1.1 var(--font-cormorant), serif; }
-  h3 { font: 500 clamp(1.7rem, 2.8vw, 2.2rem)/1.15 var(--font-cormorant), serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  h1 { font: 500 clamp(2.6rem, 5vw, 4.8rem)/1.08 var(--font-montserrat), sans-serif; }
+  h2 { font: 500 clamp(1.8rem, 3.5vw, 3rem)/1.15 var(--font-montserrat), sans-serif; }
+  h3 { font: 600 clamp(1.05rem, 1.8vw, 1.3rem)/1.35 var(--font-montserrat), sans-serif; }
   p { font-weight: 400; }
   a:hover { color: var(--event-accent); }
   a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
@@ -88,13 +92,14 @@ const Contact = styled(EventSection)`
   > button:hover { background: var(--event-ink); }
 `;
 
-export default function EventPhotographyShell({ children }: { children: ReactNode }) {
+export default function EventPhotographyShell({ children, hero }: { children: ReactNode; hero?: ReactNode }) {
   const { locale } = useTranslation();
   const copy = eventPhotography.copy[locale];
 
   return (
     <Site>
-      <PhotographyNav />
+      <PhotographyNav appearance={hero ? 'overlay' : 'standalone'} />
+      {hero}
       <EventContainer>
         {children}
         <Contact id="event-contact" aria-labelledby="event-contact-title">

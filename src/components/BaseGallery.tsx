@@ -7,6 +7,8 @@ import Image from 'next/image';
 import ImageModal from './ImageModal';
 import { useTranslation } from '../i18n/TranslationContext';
 import LocalizedLink from '@/i18n/LocalizedLink';
+import { GallerySortControl, photoSortMetadata, useGallerySort } from './GallerySorting';
+import type { GallerySortMetadata } from '@/utils/gallerySorting';
 
 const GalleryContainer = styled.div`
   width: 100%;
@@ -106,34 +108,39 @@ const Watermark = styled.div`
 `;
 
 export interface BaseGalleryProps {
-  images: { src: string; alt: string }[];
+  images: ({ src: string; alt: string } & GallerySortMetadata)[];
   backLink: string;
   backText: string;
   title?: string;
 }
 
-const BaseGallery: React.FC<BaseGalleryProps> = ({ images, backLink, backText, title }) => {
-  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+const BaseGallery: React.FC<BaseGalleryProps> = ({ images: sourceImages, backLink, backText, title }) => {
+  const sorting = useGallerySort(sourceImages, image => ({ ...photoSortMetadata(image.src), ...image }));
+  const images = sorting.items;
+  const [selectedSrc, setSelectedSrc] = useState<string | null>(null);
+  const selectedImage = images.findIndex(image => image.src === selectedSrc);
   const { t } = useTranslation();
 
   const handleImageClick = (index: number) => {
-    setSelectedImage(index);
+    setSelectedSrc(images[index].src);
   };
 
   const handleClose = () => {
-    setSelectedImage(null);
+    setSelectedSrc(null);
   };
 
   const handlePrevious = () => {
-    if (selectedImage !== null) {
-      setSelectedImage((selectedImage - 1 + images.length) % images.length);
-    }
+    setSelectedSrc(current => {
+      const index = images.findIndex(image => image.src === current);
+      return index < 0 ? null : images[(index - 1 + images.length) % images.length].src;
+    });
   };
 
   const handleNext = () => {
-    if (selectedImage !== null) {
-      setSelectedImage((selectedImage + 1) % images.length);
-    }
+    setSelectedSrc(current => {
+      const index = images.findIndex(image => image.src === current);
+      return index < 0 ? null : images[(index + 1) % images.length].src;
+    });
   };
 
   return (
@@ -143,6 +150,7 @@ const BaseGallery: React.FC<BaseGalleryProps> = ({ images, backLink, backText, t
       </BackButton>
       <GalleryContainer>
         {title && <h1 style={{ color: '#26221e', textAlign: 'center' }}>{title}</h1>}
+        <div style={{ color: '#26221e' }}><GallerySortControl {...sorting} /></div>
         <MasonryGrid>
           {images.map((image, index) => (
             <GalleryItem
@@ -166,9 +174,9 @@ const BaseGallery: React.FC<BaseGalleryProps> = ({ images, backLink, backText, t
           ))}
         </MasonryGrid>
 
-        {selectedImage !== null && (
+        {selectedImage >= 0 && (
           <ImageModal
-            isOpen={selectedImage !== null}
+            isOpen
             onClose={handleClose}
             onPrevious={handlePrevious}
             onNext={handleNext}

@@ -8,6 +8,8 @@ import { everydayCollections, type EverydayCollection } from '@/data/everydayPho
 import { everydayCopy } from '@/data/everydayCopy';
 import EverydayShell, { everydayPalette, Eyebrow, PageWidth, TextLink } from './EverydayShell';
 import EverydayLightbox from './EverydayLightbox';
+import { GallerySortControl, useGallerySort } from '@/components/GallerySorting';
+import { galleryFilename } from '@/utils/gallerySorting';
 
 const Introduction = styled.header`
   padding-block: clamp(2rem, 5vw, 5rem) clamp(2.5rem, 6vw, 5rem);
@@ -107,13 +109,19 @@ function displayDate(date: string, locale: 'en' | 'es') {
 export default function EverydayCollectionPage({ collection }: { collection: EverydayCollection }) {
   const { locale } = useTranslation();
   const copy = everydayCopy[locale];
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const sorting = useGallerySort(collection.photos, photo => ({
+    filename: galleryFilename(photo.src), caption: photo.caption?.[locale], width: photo.width, height: photo.height,
+  }));
+  const [activeSrc, setActiveSrc] = useState<string | null>(null);
+  const activeIndex = sorting.items.findIndex(photo => photo.src === activeSrc);
   const currentIndex = everydayCollections.findIndex(item => item.slug === collection.slug);
   const previous = currentIndex > 0 ? everydayCollections[currentIndex - 1] : undefined;
   const next = currentIndex >= 0 ? everydayCollections[currentIndex + 1] : undefined;
   const single = collection.photos.length === 1;
-  const movePhoto = (direction: number) => setActiveIndex(index =>
-    index === null ? null : (index + direction + collection.photos.length) % collection.photos.length);
+  const movePhoto = (direction: number) => setActiveSrc(current => {
+    const index = sorting.items.findIndex(photo => photo.src === current);
+    return index < 0 ? null : sorting.items[(index + direction + sorting.items.length) % sorting.items.length].src;
+  });
 
   return (
     <EverydayShell>
@@ -131,10 +139,11 @@ export default function EverydayCollectionPage({ collection }: { collection: Eve
             </Details>
           </Introduction>
           <section aria-label={copy.gallery}>
+            <GallerySortControl {...sorting} dark />
             <Gallery $single={single}>
-              {collection.photos.map((photo, index) => (
+              {sorting.items.map((photo, index) => (
                 <Photograph key={photo.src} $portrait={photo.height > photo.width} $single={single}>
-                  <PhotoButton type="button" $ratio={photo.width / photo.height} onClick={() => setActiveIndex(index)}
+                  <PhotoButton type="button" $ratio={photo.width / photo.height} onClick={() => setActiveSrc(photo.src)}
                     aria-haspopup="dialog" aria-label={`${copy.openPhoto} ${index + 1}: ${photo.alt[locale]}`}>
                     <SecureImage src={photo.src} alt={photo.alt[locale]} fill objectFit="contain" priority={index === 0}
                       sizes={single
@@ -162,8 +171,8 @@ export default function EverydayCollectionPage({ collection }: { collection: Eve
           )}
         </PageWidth>
       </div>
-      {activeIndex !== null && (
-        <EverydayLightbox collection={collection} index={activeIndex} onClose={() => setActiveIndex(null)}
+      {activeIndex >= 0 && (
+        <EverydayLightbox collection={{ ...collection, photos: sorting.items }} index={activeIndex} onClose={() => setActiveSrc(null)}
           onPrevious={() => movePhoto(-1)} onNext={() => movePhoto(1)} />
       )}
     </EverydayShell>

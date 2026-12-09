@@ -1,40 +1,28 @@
 import type { Locale } from '@/i18n/routing';
-
-type LocalizedText = Record<Locale, string>;
-
-export interface IllustrationImage {
-  src: `/images/illustration/${string}.webp`;
-  alt: LocalizedText;
-  width: number;
-  height: number;
-  caption?: LocalizedText;
-}
-
-export interface IllustrationProject {
-  id: string;
-  title: LocalizedText;
-  description: LocalizedText;
-  kind: 'personal' | 'commissioned';
-  role: LocalizedText;
-  year?: number;
-  credits?: LocalizedText;
-  images: [IllustrationImage, ...IllustrationImage[]];
-}
-
-// Add only verified work with permission to publish. Personal studies must stay
-// labelled as personal work; do not add sample clients or placeholder book titles.
-export const illustrationProjects: IllustrationProject[] = [];
+import { illustrationBooks } from './illustrationBooks';
+import { buildIllustrationProjects } from './illustrationCatalog';
+export type { IllustrationProject, IllustrationImage } from './illustrationCatalog';
+export const illustrationProjects = buildIllustrationProjects(illustrationBooks);
 
 export const illustrationPath = '/my-art/childrens-book-illustrations';
+export const EMPTY_ILLUSTRATION_SLUG = '__empty';
+export const illustrationProjectPath = (id: string) => `${illustrationPath}/${id}/`;
+
+export function illustrationSeoForPath(path: string, locale: Locale) {
+  const clean = path.replace(/\/$/, '');
+  if (clean === illustrationPath || (clean === `${illustrationPath}/${EMPTY_ILLUSTRATION_SLUG}` && !illustrationProjects.length)) return illustrationSeo[locale];
+  const project = illustrationProjects.find(book => clean === `${illustrationPath}/${book.id}`);
+  return project ? { title: `${project.title[locale]} | Camila Londoño`, description: project.description[locale] } : undefined;
+}
 
 export const illustrationSeo: Record<Locale, { title: string; description: string }> = {
   en: {
     title: 'Children’s Book Illustrations | Camila Londoño',
-    description: 'A new space for children’s book illustration by Camila Londoño. The portfolio is being prepared; get in touch to discuss a story or illustration project.',
+    description: 'Children’s book illustration by Camila Londoño: picture books, illustrated stories and character design. Explore each project and discuss a new story.',
   },
   es: {
     title: 'Ilustración de libros infantiles | Camila Londoño',
-    description: 'Un nuevo espacio para la ilustración de libros infantiles de Camila Londoño. El portafolio está en preparación; conversemos sobre tu historia o proyecto de ilustración.',
+    description: 'Ilustración infantil de Camila Londoño: libros álbum, historias ilustradas y diseño de personajes. Explora cada proyecto y conversemos sobre una nueva historia.',
   },
 };
 
@@ -66,7 +54,7 @@ export const illustrationCopy = {
     role: 'Role',
     credits: 'Credits',
     year: 'Year',
-    contactChapter: '02 / Your next story',
+    contactChapter: '04 / Your next story',
     contactTitle: 'It starts with a little “what if?”',
     contactText: 'For a picture book, a character, or an idea still finding its shape: tell me what you’re imagining, who it’s for, and your timeline.',
     emailLabel: 'Tell me about your story',
@@ -100,7 +88,7 @@ export const illustrationCopy = {
     role: 'Rol',
     credits: 'Créditos',
     year: 'Año',
-    contactChapter: '02 / Tu próxima historia',
+    contactChapter: '04 / Tu próxima historia',
     contactTitle: 'Todo empieza con un pequeño «¿y si…?»',
     contactText: 'Para un libro álbum, un personaje o una idea que apenas toma forma: cuéntame qué imaginas, para quién es y qué plazos tienes en mente.',
     emailLabel: 'Cuéntame tu historia',

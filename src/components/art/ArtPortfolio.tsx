@@ -1,5 +1,7 @@
 'use client';
 
+import { SortableGallery } from '@/components/GallerySorting';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import Image from 'next/image';
@@ -1088,8 +1090,10 @@ export default function ArtPortfolio() {
             <CollectionTitleLink href={`/art/${col.id}`}>{col.name}</CollectionTitleLink>
             <SectionMeta>{col.period}</SectionMeta>
             {col.description && <SectionDesc>{localizedDescription(col, locale)}</SectionDesc>}
-            <CollectionGrid>
-              {col.paintings.map(p => (
+            <SortableGallery items={col.paintings} dark getMetadata={painting => ({
+              title: painting.title, year: painting.year, medium: localizedMaterials(painting.materials, locale),
+            })}>{paintings => <CollectionGrid>
+              {paintings.map(p => (
                 <CollectionCard
                   key={p.id}
                   href={`/art/${col.id}/${p.id}`}
@@ -1108,7 +1112,7 @@ export default function ArtPortfolio() {
                   </CollectionCardOverlay>
                 </CollectionCard>
               ))}
-            </CollectionGrid>
+            </CollectionGrid>}</SortableGallery>
           </Section>
         ))}
       </div>

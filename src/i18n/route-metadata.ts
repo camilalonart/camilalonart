@@ -11,8 +11,9 @@ import type { MetadataCatalog, PageMetadataText } from './metadata-types';
 import { EMPTY_EVENT_STORY_SLUG } from '@/lib/eventPhotography';
 import { everydayCollections, EMPTY_EVERYDAY_SLUG } from '@/data/everydayPhotography';
 import { everydayCopy } from '@/data/everydayCopy';
-import { illustrationPath, illustrationSeo } from '@/data/childrensIllustration';
+import { illustrationSeoForPath } from '@/data/childrensIllustration';
 import { designProjectSeoForPath } from '@/data/designProjectMetadata';
+import { shopSeoForPath } from '@/data/shopCopy';
 
 function titleText(metadata: Metadata): string {
   const title = metadata.title;
@@ -25,7 +26,10 @@ export function routePath(pattern: string, params: Record<string, string>) {
 
 function spanishText(path: string, source: Metadata): PageMetadataText {
   const key = routeKey(path);
-  if (key === illustrationPath) return illustrationSeo.es;
+  const shopText = shopSeoForPath(key, 'es');
+  if (shopText) return shopText;
+  const illustrationText = illustrationSeoForPath(key, 'es');
+  if (illustrationText) return illustrationText;
   const designText = designProjectSeoForPath(key, 'es');
   if (designText) return designText;
   if (spanishSeo[key]) return spanishSeo[key];

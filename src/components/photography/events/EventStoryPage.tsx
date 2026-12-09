@@ -43,8 +43,9 @@ const MoreStories = styled.div`
 export default function EventStoryPage({ event }: { event: EventStory }) {
   const { locale } = useTranslation();
   const copy = eventPhotography.copy[locale];
-  const index = eventPhotography.events.findIndex(item => item.slug === event.slug);
-  const next = eventPhotography.events.length > 1 ? eventPhotography.events[(index + 1) % eventPhotography.events.length] : null;
+  const related = eventPhotography.events.filter(item => item.isSample === event.isSample);
+  const index = related.findIndex(item => item.slug === event.slug);
+  const next = index >= 0 && related.length > 1 ? related[(index + 1) % related.length] : null;
   const date = event.date ? new Intl.DateTimeFormat(locale === 'es' ? 'es-CA' : 'en-CA', {
     dateStyle: 'long', timeZone: 'UTC',
   }).format(new Date(`${event.date}T12:00:00Z`)) : null;

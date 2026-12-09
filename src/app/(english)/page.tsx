@@ -18,6 +18,7 @@ import HomePaletteSelector, { useHomePalette } from '@/components/home/HomePalet
 import { homeAppearance, homePaletteStyle } from '@/data/homePalettes';
 import { designServices } from '@/data/designServices';
 import DesignVisual from '@/components/design/DesignVisual';
+import { shopCopy } from '@/data/shopCopy';
 
 const previews: Record<string, { src: string; position?: string }> = {
   wedding: { src: '/images/wedding/A7T00021.webp', position: 'center 40%' },
@@ -210,23 +211,63 @@ const Languages = styled.div`
 `;
 
 const Hero = styled.section`
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
-  padding-block: clamp(2.5rem, 5vw, 5rem);
+  gap: clamp(2rem, 4vw, 4rem);
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(3rem, 6vw, 6rem) 0;
+
+  .hero-copy { position: relative; z-index: 1; min-width: 0; }
 
   h1 {
-    font-size: clamp(3.8rem, 6.5vw, 6.4rem);
-    line-height: 1;
-    margin: 1rem 0 1.4rem;
+    margin: 0 0 1.8rem;
+    line-height: 0.9;
   }
-  h1 em { display: block; color: var(--accent); font-weight: 400; }
+  .hero-greeting {
+    display: block;
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.7rem, 2.5vw, 2.5rem);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  h1 em {
+    display: block;
+    width: fit-content;
+    color: var(--accent);
+    font-size: clamp(6rem, 12vw, 11rem);
+    font-weight: 400;
+    letter-spacing: -0.065em;
+  }
+  .hero-actions {
+    gap: 1rem 1.75rem;
+    margin-top: 2rem;
+  }
+  .hero-actions > a:first-child {
+    border-radius: 100px;
+    padding: 0.85rem 1.5rem;
+  }
 
   @media (max-width: 760px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    h1 { font-size: clamp(3.5rem, 10vw, 5.5rem); }
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+    align-items: start;
+    gap: 0;
+    padding-block: 2.5rem 3rem;
+    .hero-copy { display: contents; }
+    h1 { grid-column: 1; grid-row: 1; align-self: center; z-index: 1; margin: 0; }
+    h1 em { font-size: clamp(4.5rem, 15vw, 7rem); }
+    .hero-greeting { font-size: 1.5rem; }
+    .hero-facets { grid-column: 1 / -1; margin-top: 2rem !important; }
+    .hero-intro, .hero-actions { grid-column: 1 / -1; }
+    .hero-actions { margin-top: 1.5rem; }
+  }
+
+  @media (max-width: 380px) {
+    h1 em { font-size: 4.1rem; }
+    .hero-actions { gap: 0.5rem 1rem; }
   }
 `;
 
@@ -255,10 +296,50 @@ const Facets = styled.p`
 `;
 
 const Portrait = styled.div`
-  margin: 0;
+  position: relative;
+  width: min(100%, 380px);
+  justify-self: center;
+  margin: 1.5rem 0;
   min-width: 0;
-  .portrait-image { position: relative; aspect-ratio: 6 / 5; }
-  img { filter: grayscale(1); }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1rem 0.7rem;
+    border: 1px solid var(--secondary);
+    border-radius: 50% 50% 45% 45%;
+    transform: rotate(12deg);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    right: -0.35rem;
+    top: 14%;
+    width: clamp(1.5rem, 3vw, 2.75rem);
+    aspect-ratio: 1;
+    background: var(--secondary);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    pointer-events: none;
+  }
+  .portrait-image {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 50% 50% 45% 45%;
+    transform: rotate(-4deg);
+    background: var(--surface);
+  }
+  img { filter: grayscale(1); transform: rotate(4deg) scale(1.1); }
+
+  @media (max-width: 760px) {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    max-width: 230px;
+    margin: 0.75rem 0;
+    &::before { inset: -0.5rem 0.25rem; }
+  }
 `;
 
 const Actions = styled.div`
@@ -537,11 +618,11 @@ export default function HomePage() {
         {homeAppearance.showPaletteSelector && <HomePaletteSelector palette={palette} onChange={choosePalette} />}
 
         <Hero aria-labelledby="home-heading">
-          <div>
-            <h1 id="home-heading">{t('homepage.heroTitle')} <em>{t('homepage.heroEmphasis')}</em></h1>
-            <Facets>{t('homepage.facets')}</Facets>
-            <Intro>{t('homepage.studioIntro')}</Intro>
-            <Actions>
+          <div className="hero-copy">
+            <h1 id="home-heading"><span className="hero-greeting">{t('homepage.heroTitle')}</span> <em>{t('homepage.heroEmphasis')}</em></h1>
+            <Facets className="hero-facets">{t('homepage.facets')}</Facets>
+            <Intro className="hero-intro">{t('homepage.studioIntro')}</Intro>
+            <Actions className="hero-actions">
               <PrimaryLink href="#contact">{t('homepage.workWithMe')} <span aria-hidden="true">↓</span></PrimaryLink>
               <TextLink href="#art-portfolio">{t('homepage.exploreMyWork')} <span aria-hidden="true">↓</span></TextLink>
             </Actions>
@@ -556,7 +637,7 @@ export default function HomePage() {
                 objectFit="cover"
                 style={{ objectPosition: 'center 35%' }}
                 showWatermark={false}
-                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) 42vw, 48vw"
+                sizes="(max-width: 760px) 40vw, (max-width: 1100px) 35vw, 380px"
               />
             </div>
           </Portrait>
@@ -626,6 +707,23 @@ export default function HomePage() {
                   <h3>{illustration.title}</h3>
                   <p className="description">{illustration.description}</p>
                   <span className="tile-action">{illustration.action} <span aria-hidden="true">↗</span></span>
+                </div>
+              </Card>
+              <Card href="/shop/" data-discipline="shop">
+                <div className="tile-image">
+                  <SecureImage
+                    src={previews.art.src}
+                    alt={shopCopy[locale].artwork}
+                    fill
+                    objectFit="cover"
+                    showWatermark={false}
+                    sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 1200px) 46vw, calc(50vw - 82px)"
+                  />
+                </div>
+                <div className="tile-copy">
+                  <h3>{shopCopy[locale].title}</h3>
+                  <p className="description">{shopCopy[locale].description}</p>
+                  <span className="tile-action">{shopCopy[locale].action} <span aria-hidden="true">↗</span></span>
                 </div>
               </Card>
             </CardGrid>

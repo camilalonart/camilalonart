@@ -6,6 +6,7 @@ import SecureImage from '@/components/SecureImage';
 import { eventPhotography, getEventCategory, type EventStory } from '@/data/eventPhotography';
 import LocalizedLink from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
+import { GallerySortControl, useGallerySort } from '@/components/GallerySorting';
 
 const Toolbar = styled.div`
   display: flex;
@@ -29,6 +30,7 @@ const Toolbar = styled.div`
     font: inherit;
   }
   p { margin: 0; font-size: 0.8rem; }
+  [data-gallery-sort] { margin: 0; }
 `;
 
 const Grid = styled.div`
@@ -94,9 +96,10 @@ const StoryAction = styled.span`
 `;
 
 const EmptyState = styled.div`
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--event-soft);
-  p { margin: 1rem 0; color: var(--event-muted); }
+  padding-block: 2rem;
+  border-block: 1px solid var(--event-line);
+  h3 { font-weight: 400; }
+  p { margin: 0.75rem 0; color: var(--event-muted); font-size: 0.85rem; }
   button {
     min-height: 44px;
     padding-block: 0.5rem;
@@ -108,12 +111,16 @@ const EmptyState = styled.div`
   }
 `;
 
-export default function EventStoryGrid({ events, filterable = false }: { events: EventStory[]; filterable?: boolean }) {
+export default function EventStoryGrid({ events, filterable = false, limit }: { events: EventStory[]; filterable?: boolean; limit?: number }) {
   const { locale } = useTranslation();
   const copy = eventPhotography.copy[locale];
   const [category, setCategory] = useState('all');
   const filterId = useId();
-  const shown = category === 'all' ? events : events.filter(event => event.category === category);
+  const sorting = useGallerySort(category === 'all' ? events : events.filter(event => event.category === category), event => ({
+    title: event.title[locale], date: event.date, location: event.location?.[locale],
+    collection: getEventCategory(event.category).title[locale],
+  }));
+  const shown = sorting.items.slice(0, limit);
 
   return (
     <>
@@ -128,7 +135,8 @@ export default function EventStoryGrid({ events, filterable = false }: { events:
               ))}
             </select>
           </label>
-          <p role="status">{shown.length} {shown.length === 1 ? copy.event : copy.events}</p>
+          <p role="status">{sorting.items.length} {sorting.items.length === 1 ? copy.event : copy.events}</p>
+          <GallerySortControl {...sorting} />
         </Toolbar>
       )}
       {shown.length ? (
@@ -147,6 +155,11 @@ export default function EventStoryGrid({ events, filterable = false }: { events:
                   {event.isSample && <span id={`sample-${event.slug}`} data-sample>{copy.sample}</span>}
                 </Category>
                 <h3 id={`story-${event.slug}`}>{event.title[locale]}</h3>
+                {(event.date || event.location) && <p>
+                  {event.date && <time dateTime={event.date}>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${event.date}T00:00:00Z`))}</time>}
+                  {event.date && event.location && ' · '}
+                  {event.location?.[locale]}
+                </p>}
                 <p>{event.summary[locale]}</p>
                 <StoryAction>{copy.openStory}<span aria-hidden="true">&rarr;</span></StoryAction>
               </LocalizedLink>

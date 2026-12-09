@@ -1,5 +1,7 @@
 'use client';
 
+import { GallerySortControl, photoSortMetadata, useGallerySort } from '@/components/GallerySorting';
+
 import React, { useState, useCallback } from 'react';
 import Link from '@/i18n/LocalizedLink';
 import Image from 'next/image';
@@ -630,7 +632,8 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const photos = eventPhotos;
+  const sorting = useGallerySort(eventPhotos, photoSortMetadata);
+  const photos = sorting.items;
   const today = useVancouverDate();
   const status = eventDateStatus(event.dateISO, today);
   const isPast = status === 'past';
@@ -788,6 +791,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
               </GalleryWavyWrap>
             </GalleryHeader>
 
+            <GallerySortControl {...sorting} onChange={sort => { sorting.onChange(sort); closeLightbox(); }} />
             <PhotoGrid>
               {photos.map((src, i) => {
                 const layout = PHOTO_LAYOUTS[i % PHOTO_LAYOUTS.length];

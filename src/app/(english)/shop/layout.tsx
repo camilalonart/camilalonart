@@ -1,0 +1,5 @@
+import type { ReactNode } from 'react';
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <div style={{ background: '#111310', minHeight: '100vh' }}>{children}</div>;
+}

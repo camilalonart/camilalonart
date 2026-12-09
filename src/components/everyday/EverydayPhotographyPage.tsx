@@ -1,5 +1,7 @@
 'use client';
 
+import { SortableGallery } from '@/components/GallerySorting';
+
 import styled from 'styled-components';
 import SecureImage from '@/components/SecureImage';
 import Link from '@/i18n/LocalizedLink';
@@ -188,8 +190,10 @@ export default function EverydayPhotographyPage({ collections = everydayCollecti
               {collections.length > 0 && <p>{copy.collectionIntro}</p>}
             </SectionHeading>
             {collections.length > 0 ? (
-              <CollectionGrid $single={single}>
-                {collections.map(collection => (
+              <SortableGallery items={collections} dark getMetadata={collection => ({
+                title: collection.title[locale], date: collection.date, location: collection.location?.[locale],
+              })}>{sorted => <CollectionGrid $single={single}>
+                {sorted.map(collection => (
                   <Card key={collection.slug} href={`/my-art/everyday-photography/${collection.slug}/`}
                     aria-label={`${copy.viewCollection}: ${collection.title[locale]}`}>
                     <CardImage $single={single}>
@@ -206,7 +210,7 @@ export default function EverydayPhotographyPage({ collections = everydayCollecti
                     </CardDetails>
                   </Card>
                 ))}
-              </CollectionGrid>
+              </CollectionGrid>}</SortableGallery>
             ) : (
               <EmptyState><h3>{copy.emptyTitle}</h3><p>{copy.emptyDescription}</p></EmptyState>
             )}

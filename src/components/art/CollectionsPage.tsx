@@ -1,5 +1,7 @@
 'use client';
 
+import { GallerySortControl, useGallerySort } from '@/components/GallerySorting';
+
 import React from 'react';
 import Link from '@/i18n/LocalizedLink';
 import styled from 'styled-components';
@@ -118,11 +120,13 @@ const CardMeta = styled.p`
 
 export default function CollectionsPage() {
   const { t } = useTranslation();
-  const sortedCollections = data.collections.sort((a, b) => {
+  const curatedCollections = [...data.collections].sort((a, b) => {
     const indexA = COLLECTIONS_ORDER.indexOf(a.id);
     const indexB = COLLECTIONS_ORDER.indexOf(b.id);
     return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
   });
+  const sorting = useGallerySort(curatedCollections, collection => ({ title: collection.name }));
+  const sortedCollections = sorting.items;
 
   return (
     <Site>
@@ -133,6 +137,7 @@ export default function CollectionsPage() {
           <p>{t('art.exploreAllCollections')}</p>
         </PageHeader>
 
+        <GallerySortControl {...sorting} dark />
         <CollectionsGrid>
           {sortedCollections.map((col: Collection) => (
             <CollectionCardLink key={col.id} href={`/art/${col.id}`}>

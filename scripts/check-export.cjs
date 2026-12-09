@@ -12,17 +12,28 @@ function checkEventSource() {
   const { renderToStaticMarkup } = require('react-dom/server');
   let locale = 'en';
   let selectedPhoto;
+  let controlledState;
+  let stateIndex = 0;
   const notFound = () => { throw new Error('NEXT_NOT_FOUND'); };
   const stubs = {
     react: {
       ...react,
       cache: fn => fn,
-      useState: initial => selectedPhoto === undefined ? react.useState(initial) : [
-        selectedPhoto, value => { selectedPhoto = typeof value === 'function' ? value(selectedPhoto) : value; },
-      ],
+      useState: initial => {
+        if (controlledState) {
+          const index = stateIndex++;
+          if (controlledState[index] === undefined) controlledState[index] = typeof initial === 'function' ? initial() : initial;
+          return [controlledState[index], value => { controlledState[index] = typeof value === 'function' ? value(controlledState[index]) : value; }];
+        }
+        return selectedPhoto === undefined ? react.useState(initial) : [
+          selectedPhoto, value => { selectedPhoto = typeof value === 'function' ? value(selectedPhoto) : value; },
+        ];
+      },
     },
     'next/navigation': { notFound },
     '@/components/SecureImage': { default: () => null },
+    '@/components/LanguageSwitcher': { default: () => null },
+    '@/components/shop/Shop.module.css': { default: {} },
     '@/components/ImageModal': { default: () => null },
     '@/components/LocalizedStructuredData': { default: () => null },
     '@/components/photography/events/EventStoryPage': { default: () => null },
@@ -67,6 +78,7 @@ function checkEventSource() {
   const { localizeMetadata } = source('i18n/route-metadata.ts');
   const sitemap = source('app/sitemap.ts').default;
   const Grid = source('components/photography/events/EventStoryGrid.tsx').default;
+  const Archive = source('components/photography/events/EventArchive.tsx').default;
   const Photos = source('components/photography/events/EventPhotos.tsx').default;
   const saved = content.events;
   const example = saved[0] || {
@@ -100,7 +112,14 @@ function checkEventSource() {
           assert.equal(entries.includes(localized.alternates.canonical), events.some(event => !event.isSample));
         }
         const schema = library.eventPhotographySchemas(locale, undefined, true)[0];
-        assert.equal(schema.mainEntity.itemListElement.length, events.length);
+        assert.equal(schema.mainEntity.itemListElement.length, events.filter(event => !event.isSample).length);
+        assert(!schema.mainEntity.itemListElement.some(item => item.url.includes(sample.slug)), 'Samples must not be listed as published event work');
+        const archive = renderToStaticMarkup(react.createElement(Archive));
+        const publishedMarkup = archive.split('<details')[0];
+        assert.equal((publishedMarkup.match(/data-event-slug=/g) || []).length, events.filter(event => !event.isSample).length);
+        assert(!publishedMarkup.includes(`data-event-slug="${sample.slug}"`), 'Samples must be separate from the published portfolio');
+        assert.equal(archive.includes('data-event-samples'), events.some(event => event.isSample));
+        assert(!/<details[^>]*\bopen(?:=|\s|>)/.test(archive), 'Sample previews must be collapsed initially');
         const markup = renderToStaticMarkup(react.createElement(Grid, { events, filterable: true }));
         assert.equal((markup.match(/data-event-slug=/g) || []).length, events.length);
         for (const event of events) {
@@ -129,9 +148,18 @@ function checkEventSource() {
     assert.throws(() => library.validateEventPhotography(), /Event slug/);
     content.events = saved;
     library.validateEventPhotography();
+    const conference = { ...published, slug: 'test-conference', category: 'conferences', date: '2026-10-12', location: { en: 'Example venue', es: 'Lugar de ejemplo' } };
+    content.events = [sample, conference, published, { ...published, slug: 'another-published-event' }];
+    library.validateEventPhotography();
+    const limitedArchive = renderToStaticMarkup(react.createElement(Archive, { limit: 2 }));
+    assert.equal((limitedArchive.split('<details')[0].match(/data-event-slug=/g) || []).length, 2, 'Featured limit must apply only to real events');
+    assert(limitedArchive.includes('value="conferences"'));
+    assert(limitedArchive.includes('<time dateTime="2026-10-12">'));
+    assert(limitedArchive.includes('value="date-desc"'));
+    content.events = saved;
     const photos = [content.hero, content.hero, content.hero];
     selectedPhoto = 0;
-    const wrapper = Photos({ photos }).props.children[1];
+    const wrapper = Photos({ photos }).props.children[2];
     let blocked = 0;
     wrapper.props.onContextMenu({ preventDefault: () => blocked++ });
     wrapper.props.onDragStart({ preventDefault: () => blocked++ });
@@ -148,7 +176,7 @@ function checkEventSource() {
     modal.props.onClose();
     assert.equal(selectedPhoto, null);
     selectedPhoto = 0;
-    const single = Photos({ photos: [content.hero] }).props.children[1].props.children;
+    const single = Photos({ photos: [content.hero] }).props.children[2].props.children;
     assert.equal(single.props.onNext, undefined);
     assert.equal(single.props.onPrevious, undefined);
   } finally {
@@ -201,6 +229,260 @@ function checkEventSource() {
     everyday.everydayCollections = savedCollections;
   }
   console.log('Everyday routes checked: empty/single/multiple collections, bilingual metadata, structured data and sitemap.');
+  const wildlife = source('data/wildlifePhotography.ts');
+  const wildlifeManifest = source('data/wildlifePhotography.ts').wildlifePhotos;
+  assert.equal(wildlifeManifest.length, JSON.parse(fs.readFileSync(path.join(project, 'src/data/wildlifeImages.json'), 'utf8')).length);
+  for (const photo of wildlifeManifest) assert(fs.existsSync(path.join(project, 'public', photo.src)), `Missing wildlife image ${photo.src}`);
+  const localized = { en: 'Example', es: 'Ejemplo' };
+  const input = {
+    collections: [{ id: 'birds', title: localized }, { id: 'wetlands', title: localized }],
+    photos: { 'one.webp': { collections: ['birds', 'wetlands'], animal: localized, location: localized, camera: 'Example camera', lens: 'Example lens' } },
+  };
+  const sources = ['/images/wildlife/gallery/one.webp', '/images/wildlife/gallery/two.webp'];
+  const photos = wildlife.buildWildlifePhotos(sources, input);
+  assert.equal(wildlife.filterWildlifePhotos(photos, 'all').length, 2);
+  assert.equal(wildlife.filterWildlifePhotos(photos, 'birds')[0].id, 'one.webp');
+  assert.equal(wildlife.filterWildlifePhotos(photos, 'wetlands')[0].id, 'one.webp');
+  assert.equal(wildlife.filterWildlifePhotos(photos, 'unclassified')[0].id, 'two.webp');
+  assert.equal(wildlife.filterWildlifePhotos(photos, 'unknown').length, 0);
+  assert.equal(wildlife.buildWildlifePhotos([], { collections: [], photos: {} }).length, 0);
+  assert.equal(wildlife.wildlifePhotoFacts(photos[0], 'es').length, 4);
+  assert.equal(wildlife.wildlifePhotoFacts(photos[1], 'en').length, 0);
+  const cameraOnly = wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { camera: 'Camera only' } } });
+  assert.equal(wildlife.wildlifePhotoFacts(cameraOnly[0], 'en').length, 1);
+  assert.equal(wildlife.wildlifePhotoFacts(cameraOnly[0], 'en')[0].label, 'Camera');
+  assert.equal(wildlife.wildlifePhotoTitle(photos[0], 'es'), 'Ejemplo');
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'typo.webp': {} } }), /missing photo/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { collections: ['invalid'] } } }), /unknown or duplicate collection/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { collections: ['birds', 'birds'] } } }), /unknown or duplicate collection/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { camera: '' } } }), /non-empty string/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { animal: { en: 'Bird' } } } }), /en and es/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { lenses: 'typo' } } }), /unknown field/);
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, collections: [{ id: 'all', title: localized }] }), /reserved/);
+  assert.throws(() => wildlife.buildWildlifePhotos([sources[0], sources[0]], input), /duplicate photo/);
+  stubs['@/components/LanguageSwitcher'] = { default: () => null };
+  const WildlifeLightbox = source('components/wildlife/WildlifeLightbox.tsx').default;
+  for (const language of ['en', 'es']) {
+    locale = language;
+    const withDetails = renderToStaticMarkup(react.createElement(WildlifeLightbox, { photos, index: 0, onClose() {}, onNavigate() {} }));
+    assert(withDetails.includes('Example camera') && withDetails.includes('Example lens'));
+    assert(withDetails.includes(language === 'es' ? 'Cámara' : 'Camera'));
+    const withoutDetails = renderToStaticMarkup(react.createElement(WildlifeLightbox, { photos, index: 1, onClose() {}, onNavigate() {} }));
+    assert(!withoutDetails.includes('<dl') && !withoutDetails.includes('Example camera'));
+  }
+  locale = 'en';
+  console.log('Wildlife checked: preserved photos, multi-collection membership, optional metadata, validation and bilingual lightbox details.');
+  const sorting = source('utils/gallerySorting.ts');
+  const { availableGallerySorts: options, sortGalleryItems: sort, galleryDate } = sorting;
+  const records = [
+    { id: 'ten', filename: 'photo10.webp', title: 'Árbol', date: '2024-02-29', year: 2024, width: 3, height: 2 },
+    { id: 'missing', filename: 'photo3.webp' },
+    { id: 'two', filename: 'photo2.webp', title: 'Zorro', date: '2023-01-01', year: 2023, width: 2, height: 3 },
+    { id: 'tie', filename: 'photo20.webp', title: 'Árbol', date: '2024-02-29', year: 2024, width: 3, height: 2 },
+  ];
+  const ids = (items, mode, language = 'es') => Array.from(sort(items, item => item, mode, language), item => item.id);
+  assert.deepEqual(ids(records, 'curated'), ['ten', 'missing', 'two', 'tie']);
+  assert.deepEqual(ids(records, 'reverse'), ['tie', 'two', 'missing', 'ten']);
+  assert.deepEqual(ids(records, 'filename-asc'), ['two', 'missing', 'ten', 'tie']);
+  assert.deepEqual(ids(records, 'filename-desc'), ['tie', 'ten', 'missing', 'two']);
+  for (const language of ['en', 'es']) {
+    assert.deepEqual(ids(records, 'title-asc', language), ['ten', 'tie', 'two', 'missing']);
+    assert.deepEqual(ids(records, 'title-desc', language), ['two', 'ten', 'tie', 'missing']);
+  }
+  for (const mode of ['date-desc', 'year-desc', 'landscape']) {
+    assert.deepEqual(ids(records, mode), ['ten', 'tie', 'two', 'missing']);
+  }
+  for (const mode of ['date-asc', 'year-asc', 'portrait']) {
+    assert.deepEqual(ids(records, mode), ['two', 'ten', 'tie', 'missing']);
+  }
+  assert.deepEqual(records.map(item => item.id), ['ten', 'missing', 'two', 'tie'], 'Sorting must not mutate source data');
+  assert(options(records).includes('date-desc'));
+  assert(!options(records).includes('camera-asc'));
+  assert.deepEqual(Array.from(options([])), ['curated']);
+  assert.deepEqual(Array.from(options([records[0]])), ['curated']);
+  assert(!options([{ camera: 'Same' }, { camera: 'Same' }]).includes('camera-asc'));
+  assert(options([{ camera: 'Known' }, {}]).includes('camera-asc'));
+  for (const field of ['caption', 'location', 'animal', 'camera', 'lens', 'collection', 'medium']) {
+    const items = [{ id: 'b', [field]: 'B' }, { id: 'missing' }, { id: 'a', [field]: 'A' }];
+    assert(options(items).includes(`${field}-asc`));
+    assert.deepEqual(ids(items, `${field}-asc`), ['a', 'b', 'missing']);
+    assert.deepEqual(ids(items, `${field}-desc`), ['b', 'a', 'missing']);
+  }
+  for (const value of ['2024-02-30', '2023-02-29', '12/01/2024', 'A7T01234', '']) {
+    assert.equal(galleryDate(value), undefined);
+  }
+  assert.notEqual(galleryDate('2024-02-29'), undefined);
+  assert(!options([{ date: '2024-02-30' }, {}]).includes('date-desc'));
+  assert(!options([{ width: Infinity, height: 2 }, {}]).includes('landscape'));
+  assert.throws(() => wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { date: '2024-02-30' } } }), /valid YYYY-MM-DD/);
+  const dated = wildlife.buildWildlifePhotos(sources, { ...input, photos: { 'one.webp': { date: '2024-02-29' } } });
+  assert.equal(wildlife.wildlifePhotoFacts(dated[0], 'en')[0].label, 'Date taken');
+  const { GallerySortControl, photoSortMetadata } = source('components/GallerySorting.tsx');
+  const realPhotoMetadata = photoSortMetadata(wildlifeManifest[0].src);
+  assert(realPhotoMetadata.width > 0 && realPhotoMetadata.height > 0, 'Use real image dimensions from the existing manifest');
+  assert.equal(realPhotoMetadata.filename, wildlifeManifest[0].id);
+  assert.equal(photoSortMetadata('/images/not-in-manifest.webp').width, undefined);
+  for (locale of ['en', 'es']) {
+    const markup = renderToStaticMarkup(react.createElement(GallerySortControl, {
+      options: options(records), value: 'curated', onChange() {},
+    }));
+    assert(markup.includes(locale === 'es' ? 'Ordenar por' : 'Sort by'));
+    assert(markup.includes('value="date-desc"'));
+    assert(!markup.includes('value="camera-asc"'));
+  }
+  locale = 'en';
+  console.log('Gallery sorting checked: real metadata, both directions, stable ties, missing values, natural filenames, valid dates, no mutation and bilingual controls.');
+  const { buildIllustrationProjects } = source('data/illustrationCatalog.ts');
+  const bookSource = {
+    id: 'test-book', title: { en: 'Test book', es: 'Libro de prueba' },
+    description: { en: 'Test description', es: 'Descripción de prueba' },
+    category: 'picture-book', kind: 'personal', role: { en: 'Illustration', es: 'Ilustración' },
+    images: [
+      { src: '/images/illustration/test-book/cover.webp', alt: localized, section: 'cover' },
+      { src: '/images/illustration/test-book/page.webp', alt: localized, section: 'pages', caption: localized },
+    ],
+  };
+  const dimensions = () => ({ width: 600, height: 800 });
+  const builtBooks = buildIllustrationProjects([bookSource, { ...bookSource, id: 'another-book', category: 'characters', year: 2026,
+    author: 'Test author', publisher: 'Test publisher', credits: localized, ageRange: localized, languages: ['English', 'Español'],
+    synopsis: localized, rights: localized, links: [{ label: localized, url: 'https://example.com/book' }] }], dimensions);
+  assert.equal(builtBooks[0].cover.src, bookSource.images[0].src);
+  assert.equal(builtBooks[0].images[0].width, 600);
+  assert.equal(buildIllustrationProjects([{ ...bookSource, cover: bookSource.images[1].src }], dimensions)[0].cover.src, bookSource.images[1].src);
+  for (const [field, value, message] of [
+    ['id', '__empty', /slug/], ['id', '../escape', /slug/], ['category', 'unknown', /category/],
+    ['kind', 'fake-client', /kind/], ['title', { en: 'Only English' }, /en and es/],
+    ['author', '', /author/], ['year', -1, /year/], ['year', 2026.5, /year/],
+    ['languages', ['English', 'English'], /languages/], ['images', [], /at least one/],
+    ['cover', '/images/illustration/missing.webp', /cover/],
+    ['links', [{ label: localized, url: 'javascript:alert(1)' }], /HTTPS/],
+    ['links', [{ label: localized, url: 'https://user:password@example.com/' }], /credentials/],
+  ]) assert.throws(() => buildIllustrationProjects([{ ...bookSource, [field]: value }], dimensions), message);
+  assert.throws(() => buildIllustrationProjects([bookSource, bookSource], dimensions), /unique/);
+  assert.throws(() => buildIllustrationProjects([bookSource], () => undefined), /missing image dimensions/);
+  for (const src of ['/images/wildlife/photo.webp', '/images/illustration/../private.webp', '/images/illustration/%2e%2e/photo.webp']) {
+    assert.throws(() => buildIllustrationProjects([{ ...bookSource, images: [{ ...bookSource.images[0], src }] }], dimensions), /unique local WebP/);
+  }
+  assert.throws(() => buildIllustrationProjects([{ ...bookSource, images: [bookSource.images[0], bookSource.images[0]] }], dimensions), /unique local WebP/);
+  assert.throws(() => buildIllustrationProjects([{ ...bookSource, images: [{ ...bookSource.images[0], section: 'wrong' }] }], dimensions), /section/);
+  stubs['@/components/illustration/ChildrensIllustration.module.css'] = { default: new Proxy({}, { get: (_, key) => String(key) }) };
+  stubs['@/components/illustration/IllustrationShell'] = { default: ({ children }) => react.createElement('div', null, children) };
+  stubs['@/hooks/useDialog'] = { useDialog: () => ({ current: null }) };
+  const illustration = source('data/childrensIllustration.ts');
+  const illustrationLibrary = source('lib/illustration.ts');
+  const illustrationRoute = source('app/(english)/my-art/childrens-book-illustrations/[book]/page.tsx');
+  const BookPage = source('components/illustration/IllustrationBookPage.tsx').default;
+  const BookCatalog = source('components/illustration/IllustrationCatalog.tsx').default;
+  const BookGallery = source('components/illustration/IllustrationGallery.tsx').default;
+  const savedBooks = illustration.illustrationProjects;
+  try {
+    for (const books of [[], [builtBooks[0]], builtBooks]) {
+      illustration.illustrationProjects = books;
+      assert.deepEqual(Array.from(illustrationRoute.generateStaticParams(), item => item.book),
+        books.length ? books.map(book => book.id) : [illustration.EMPTY_ILLUSTRATION_SLUG]);
+      for (locale of ['en', 'es']) {
+        const base = `${locale === 'es' ? '/es' : ''}${illustration.illustrationPath}/`;
+        const entries = sitemap().map(entry => entry.url);
+        assert.equal(entries.includes(`https://www.camilalonart.com${base}`), books.length > 0);
+        assert(!entries.some(url => url.includes('/childrens-book-illustrations/__empty/')));
+        const rootMeta = localizeMetadata(illustrationLibrary.illustrationMetadata('en'), illustration.illustrationPath, locale);
+        assert.equal(rootMeta.robots.index, books.length > 0);
+        const markup = renderToStaticMarkup(react.createElement(BookCatalog));
+        assert.equal((markup.match(/data-illustration-book=/g) || []).length, books.length);
+        assert.equal(markup.includes('data-illustration-empty'), books.length === 0);
+        for (const book of books) {
+          const metadata = localizeMetadata(illustrationRoute.generateMetadata({ params: { book: book.id } }), `${illustration.illustrationPath}/${book.id}/`, locale);
+          assert(metadata.title.absolute.startsWith(book.title[locale]));
+          assert.equal(metadata.alternates.canonical, `https://www.camilalonart.com${base}${book.id}/`);
+          assert.equal(metadata.robots.index, true);
+          assert(entries.includes(metadata.alternates.canonical));
+          assert.equal(illustrationLibrary.illustrationSchemas(locale, book)[0].associatedMedia.length, book.images.length);
+          const detail = renderToStaticMarkup(react.createElement(BookPage, { project: book }));
+          assert(detail.includes(book.title[locale]));
+          assert.equal((detail.match(/aria-haspopup="dialog"/g) || []).length, book.images.length);
+          assert.equal(detail.includes('Test publisher'), Boolean(book.publisher));
+          assert.equal(detail.includes('https://example.com/book'), Boolean(book.links));
+        }
+      }
+      if (!books.length) {
+        const params = { book: illustration.EMPTY_ILLUSTRATION_SLUG };
+        assert.equal(illustrationRoute.generateMetadata({ params }).robots.index, false);
+        assert.throws(() => illustrationRoute.default({ params }), /NEXT_NOT_FOUND/);
+      }
+      assert.throws(() => illustrationRoute.generateMetadata({ params: { book: 'missing-book' } }), /NEXT_NOT_FOUND/);
+    }
+    locale = 'en';
+    const renderCatalog = (query, category, sort) => {
+      controlledState = [query, category, sort]; stateIndex = 0;
+      return renderToStaticMarkup(react.createElement(BookCatalog));
+    };
+    assert.equal((renderCatalog('Test author', 'all', 'curated').match(/data-illustration-book=/g) || []).length, 1);
+    assert.equal((renderCatalog('', 'characters', 'curated').match(/data-illustration-book=/g) || []).length, 1);
+    assert(!renderCatalog('no-match', 'all', 'curated').includes('data-illustration-book'));
+    const reordered = renderCatalog('', 'all', 'reverse');
+    assert(reordered.indexOf('data-illustration-book="another-book"') < reordered.indexOf('data-illustration-book="test-book"'));
+    controlledState = ['all', bookSource.images[0].src, 'reverse']; stateIndex = 0;
+    const reader = BookGallery({ project: builtBooks[0] }).props.children[2];
+    reader.props.onKeyDown({ key: 'ArrowRight', defaultPrevented: false, preventDefault() {} });
+    assert.equal(controlledState[1], bookSource.images[1].src, 'Reader must follow sorted order and wrap');
+    reader.props.onKeyDown({ key: 'ArrowRight', defaultPrevented: false, preventDefault() {} });
+    assert.equal(controlledState[1], bookSource.images[0].src, 'Rapid reader navigation must use current selection');
+    controlledState = ['pages', null, 'curated']; stateIndex = 0;
+    const pageImages = renderToStaticMarkup(react.createElement(BookGallery, { project: builtBooks[0] }));
+    assert.equal((pageImages.match(/aria-haspopup="dialog"/g) || []).length, 1, 'Section filters must exclude covers');
+  } finally {
+    controlledState = undefined;
+    illustration.illustrationProjects = savedBooks;
+    locale = 'en';
+  }
+  console.log('Illustration books checked: catalog validation, empty/single/multiple routes, metadata, sitemap, optional credits, search, filters, sorting and reader navigation.');
+  const shop = source('data/shopDestinations.ts');
+  const shopTexts = source('data/shopCopy.ts');
+  const shopPages = source('components/shop/ShopPages.tsx');
+  const shopRoute = source('app/(english)/shop/[country]/page.tsx');
+  const originalShops = shop.shopDestinations;
+  const demo = { slug: 'test-country', code: 'TC', name: { en: 'Test country', es: 'País de prueba' }, provider: null };
+  assert.throws(() => shop.validateShopDestinations([]), /at least one/);
+  assert.throws(() => shop.validateShopDestinations([demo, demo]), /duplicate/);
+  assert.throws(() => shop.validateShopDestinations([{ ...demo, slug: '../escape' }]), /slug/);
+  assert.throws(() => shop.validateShopDestinations([{ ...demo, name: { en: '', es: 'País' } }]), /names/);
+  for (const url of ['javascript:alert(1)', 'http://example.com', '/relative', 'https://user:pass@example.com', 'https://www.camilalonart.com/shop/', 'https://localhost/shop/']) {
+    assert.throws(() => shop.validateShopDestinations([{ ...demo, provider: { name: 'Test provider', url } }]));
+  }
+  try {
+    for (const provider of [null, { name: 'Test provider', url: 'https://example.com/my-art?country=TC&collection=prints' }]) {
+      const country = { ...demo, provider };
+      shop.shopDestinations = [country];
+      shop.validateShopDestinations(shop.shopDestinations);
+      assert.equal(shopRoute.generateStaticParams()[0].country, demo.slug, 'Country routes must follow configuration');
+      assert.throws(() => shopRoute.default({ params: { country: 'unknown' } }), /NEXT_NOT_FOUND/);
+      assert.throws(() => shopRoute.generateMetadata({ params: { country: 'unknown' } }), /NEXT_NOT_FOUND/);
+      for (locale of ['en', 'es']) {
+        const path = `/shop/${demo.slug}/`;
+        const prefix = locale === 'es' ? '/es' : '';
+        const copy = shopTexts.shopCopy[locale];
+        const metadata = localizeMetadata(shopRoute.generateMetadata({ params: { country: demo.slug } }), path, locale);
+        assert.equal(metadata.robots.index, !!provider);
+        assert.equal(metadata.alternates.canonical, `https://www.camilalonart.com${prefix}${path}`);
+        assert.equal(sitemap().some(entry => entry.url.endsWith(`${prefix}${path}`)), !!provider);
+        const indexMarkup = renderToStaticMarkup(react.createElement(shopPages.ShopIndex));
+        assert(indexMarkup.includes(`href="${prefix}${path}"`));
+        const countryMarkup = renderToStaticMarkup(react.createElement(shopPages.ShopCountry, { country }));
+        assert(countryMarkup.includes(country.name[locale]));
+        assert.equal(countryMarkup.includes('data-shop-outbound'), !!provider);
+        assert(countryMarkup.includes(provider ? copy.continue : copy.pendingText));
+        assert(!countryMarkup.includes('<form') && !countryMarkup.includes('http-equiv="refresh"'));
+        if (provider) {
+          assert(countryMarkup.includes('href="https://example.com/my-art?country=TC&amp;collection=prints"'));
+          assert(countryMarkup.includes(copy.externalNote));
+        }
+      }
+    }
+  } finally {
+    shop.shopDestinations = originalShops;
+    locale = 'en';
+  }
+  console.log('Shop checked: country configuration, invalid URLs, pending/active links, bilingual pages, static routes, metadata and sitemap.');
 }
 
 checkEventSource();
@@ -219,11 +501,13 @@ function readStaticData(name) {
   const exports = {};
   runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-  }).outputText, { exports }, { filename: file });
+  }).outputText, { exports, URL }, { filename: file });
   return exports;
 }
 const eventContent = readStaticData('eventPhotography.ts').eventPhotography;
+const illustrationInput = readStaticData('illustrationBooks.ts').illustrationBooks;
 const { homeAppearance, homePalettes } = readStaticData('homePalettes.ts');
+const { shopDestinations } = readStaticData('shopDestinations.ts');
 const everydayCollections = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'src', 'data', 'everydayPhotography.generated.json'), 'utf8')).collections;
 
 function check(condition, message) {
@@ -457,6 +741,25 @@ for (const prefix of ['', 'es/']) {
     `Homepage header must retain direct contact and engineering destinations: ${prefix}`);
   check(!home.includes('id="about"') && !home.includes('href="#about"'), `Homepage should not render the former biography section: ${prefix}`);
   const personalWork = home.match(/<section\b[^>]*id="personal-work"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+  check(personalWork.includes(`href="/${prefix}shop/"`) && personalWork.includes('data-discipline="shop"'),
+    `Section 04 must expose the art shop: ${prefix}`);
+  const shopIndex = fs.readFileSync(path.join(root, prefix, 'shop/index.html'), 'utf8');
+  check((shopIndex.match(/data-shop-country=/g) || []).length === shopDestinations.length, `Shop must list configured countries: ${prefix}`);
+  check(/<meta name="robots" content="[^"]*noindex/.test(shopIndex) === !shopDestinations.some(country => country.provider),
+    `Incorrect shop indexing: ${prefix}`);
+  for (const country of shopDestinations) {
+    const route = `${prefix}shop/${country.slug}/`;
+    const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+    check(shopIndex.includes(`href="/${route}"`), `Missing country link: ${route}`);
+    check(html.includes(`data-shop-destination="${country.slug}"`), `Wrong country destination: ${route}`);
+    check(html.includes(`<html lang="${prefix ? 'es' : 'en'}"`), `Wrong shop language: ${route}`);
+    check(decode(html).includes(country.name[prefix ? 'es' : 'en']), `Missing localized country: ${route}`);
+    check(html.includes(`<link rel="canonical" href="${origin}/${route}"`), `Wrong shop canonical: ${route}`);
+    check((html.match(/<h1[\s>]/g) || []).length === 1, `Expected one country heading: ${route}`);
+    check(html.includes('data-shop-outbound') === !!country.provider, `Incorrect country link availability: ${route}`);
+    check(/<meta name="robots" content="[^"]*noindex/.test(html) === !country.provider, `Incorrect country indexing: ${route}`);
+    check(urls.includes(`${origin}/${route}`) === !!country.provider, `Incorrect country sitemap policy: ${route}`);
+  }
   const artOrder = ['art', 'art-experiences', 'wildlife', 'everyday']
     .map(id => personalWork.indexOf(`data-discipline="${id}"`));
   check(artOrder.every((position, index) => position >= 0 && (!index || position > artOrder[index - 1])),
@@ -474,6 +777,26 @@ for (const prefix of ['', 'es/']) {
     `Children's illustration page needs one heading: ${prefix}`);
   check(illustration.includes('aria-controls="illustration-navigation"'),
     `Children's illustration page needs mobile navigation: ${prefix}`);
+  check(illustration.includes('id="illustration-process"') && illustration.includes('id="illustration-contact"'),
+    `Illustration section must include process and contact: ${prefix}`);
+  check((illustration.match(/data-illustration-book=/g) || []).length === illustrationInput.length,
+    `Illustration catalog must match the real books: ${prefix}`);
+  check(illustration.includes('"@type":"CollectionPage"'), `Missing illustration catalog schema: ${prefix}`);
+  check(illustration.includes('data-illustration-empty') === !illustrationInput.length,
+    `Illustration empty state must match its catalog: ${prefix}`);
+  check(/<meta name="robots" content="[^"]*noindex/.test(illustration) === !illustrationInput.length,
+    `Incorrect illustration indexing policy: ${prefix}`);
+  check(!urls.some(url => url.includes('/childrens-book-illustrations/__empty/')), 'Empty book sentinel must stay out of sitemap');
+  for (const book of illustrationInput) {
+    const route = `${prefix}my-art/childrens-book-illustrations/${book.id}/`;
+    const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+    check((html.match(/<h1[\s>]/g) || []).length === 1 && html.includes('"@type":"CreativeWork"'),
+      `Book page must have one heading and real structured data: ${route}`);
+    check((html.match(/aria-haspopup="dialog"/g) || []).length === book.images.length,
+      `Book gallery must include every configured illustration: ${route}`);
+    check(urls.includes(`${origin}/${route}`), `Book missing from sitemap: ${route}`);
+    check(illustration.includes(`href="/${route}"`), `Book missing from catalog: ${route}`);
+  }
   check(personalWork.includes(prefix ? 'Colección en preparación' : 'Collection in preparation') === !everydayCollections.length,
     `Everyday homepage status must match published collections: ${prefix}`);
   const everydayBase = `${prefix}my-art/everyday-photography/`;
@@ -543,10 +866,19 @@ for (const prefix of ['', 'es/']) {
   check(eventGallery.includes('"@type":"CollectionPage"'), `Missing event gallery schema: ${prefix}`);
   check(eventLanding.includes('id="event-contact"'), `Missing event inquiry section: ${prefix}`);
   check(/<button[^>]*aria-haspopup="dialog"/.test(eventLanding), `Missing event email chooser: ${prefix}`);
-  check(eventLanding.includes('<details>'), `Missing event FAQ: ${prefix}`);
+  check(eventLanding.includes('data-event-hero') && eventLanding.includes('data-event-planning'), `Missing event portfolio hero or compact planning details: ${prefix}`);
+  check(eventLanding.includes('data-event-coverage="conferences"'), `Event coverage must include talks and conferences: ${prefix}`);
+  check(eventLanding.includes(prefix ? 'Charlas y conferencias' : 'Talks &amp; conferences'), `Missing localized conference coverage: ${prefix}`);
   check(eventGallery.includes('<select'), `Missing event category filter: ${prefix}`);
   check((eventGallery.match(/data-event-slug=/g) || []).length === eventContent.events.length, `Event gallery does not match data: ${prefix}`);
-  check((eventLanding.match(/data-event-slug=/g) || []).length === Math.min(eventContent.featuredCount, eventContent.events.length), `Featured event count does not match data: ${prefix}`);
+  const publishedEvents = eventContent.events.filter(event => !event.isSample);
+  const sampleEvents = eventContent.events.filter(event => event.isSample);
+  check((eventLanding.match(/data-event-slug=/g) || []).length === Math.min(eventContent.featuredCount, publishedEvents.length) + sampleEvents.length, `Featured event count does not match data: ${prefix}`);
+  for (const html of [eventLanding, eventGallery]) {
+    const publishedMarkup = html.split('<details')[0];
+    check(sampleEvents.every(event => !publishedMarkup.includes(`data-event-slug="${event.slug}"`)), `Sample event cards must not appear in the published portfolio: ${prefix}`);
+    check(!/<details[^>]*data-event-samples[^>]*\bopen(?:=|\s|>)/.test(html), `Sample previews must start collapsed: ${prefix}`);
+  }
   for (const [suffix, html] of [['', eventLanding], ['gallery/', eventGallery]]) {
     const url = `${origin}/${eventBase}${suffix}`;
     const published = eventContent.events.some(event => !event.isSample);
@@ -588,7 +920,7 @@ for (const prefix of ['', 'es/']) {
     ['photography/pets', 'pets'], ['photography/family-maternity', 'family'],
     ['photography/headshots', 'headshots'], ['photography/wedding-couples', 'wedding'],
     ['art-experiences', 'experiences'], ['art/contact', 'collector'],
-    ['creative-services/ux-ui-design', 'ux'], ['my-art/wildlife-photography', 'wildlife'],
+    ['creative-services/ux-ui-design', 'ux'],
   ]) {
     const html = fs.readFileSync(path.join(root, prefix, route, 'index.html'), 'utf8');
     if (guide !== 'wedding') {
@@ -636,6 +968,28 @@ for (const prefix of ['', 'es/']) {
         invitation.includes(`href="/${prefix}art-experiences/events/"`) && (invitation.match(/<details\b/g) || []).length === 2,
         `Private gathering must preserve inquiry, events and questions: ${prefix}`);
     }
+  }
+  for (const suffix of ['', 'gallery/']) {
+    const wildlifeRoute = `${prefix}my-art/wildlife-photography/${suffix}`;
+    const wildlifeHtml = fs.readFileSync(path.join(root, wildlifeRoute, 'index.html'), 'utf8');
+    check(wildlifeHtml.includes('data-wildlife-portfolio') && wildlifeHtml.includes('"@type":"ImageGallery"'),
+      `Wildlife must render a personal photo portfolio and gallery schema: ${wildlifeRoute}`);
+    check((wildlifeHtml.match(/data-wildlife-photo="/g) || []).length === Math.min(48, JSON.parse(fs.readFileSync(path.join(__dirname, '../src/data/wildlifeImages.json'), 'utf8')).length),
+      `Wildlife must prerender the first page of real photos: ${wildlifeRoute}`);
+    check(!wildlifeHtml.includes('service-guide-wildlife'), `Wildlife must not restore the former service-style guide: ${wildlifeRoute}`);
+    check(wildlifeHtml.includes(prefix ? 'Sin clasificar' : 'Unsorted') && wildlifeHtml.includes(prefix ? 'Insectos' : 'Insects'),
+      `Wildlife must expose bilingual collection filters: ${wildlifeRoute}`);
+    check(wildlifeHtml.includes('data-gallery-sort'), `Wildlife must expose sorting: ${wildlifeRoute}`);
+  }
+  for (const route of [
+    'photography/pets/gallery/', 'photography/wedding-couples/gallery/',
+    'photography/headshots/gallery/', 'photography/family-maternity/gallery/',
+    'art-experiences/you-and-i-gallery/',
+  ]) {
+    const html = fs.readFileSync(path.join(root, prefix, route, 'index.html'), 'utf8');
+    check(html.includes('data-gallery-sort') && html.includes('value="filename-asc"'),
+      `Photo gallery must offer natural filename sorting: ${prefix}${route}`);
+    check(html.includes(prefix ? 'Ordenar por' : 'Sort by'), `Sort label must be localized: ${prefix}${route}`);
   }
 }
 check(/src[Ss]et="[^"]*\/responsive-images\//.test(homepage), 'Homepage must serve responsive image candidates.');

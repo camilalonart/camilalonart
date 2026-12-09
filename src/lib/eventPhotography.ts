@@ -101,7 +101,7 @@ export function eventPhotographySchemas(locale: Locale, slug?: string, gallery =
     inLanguage: locale,
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: eventPhotography.events.map((story, index) => ({
+      itemListElement: eventPhotography.events.filter(story => !story.isSample).map((story, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         name: story.title[locale],

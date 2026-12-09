@@ -24,8 +24,10 @@ export default function RootLayoutClient({
     || /^\/creative-services(?:\/(?:brand-identity|brand-content|ux-ui-design)(?:\/.*)?)?$/.test(path)
     || /^\/art(?:\/|$)/.test(path)
     || /^\/art-experiences(?:\/|$)/.test(path)
+    || /^\/shop(?:\/|$)/.test(path)
     || /^\/photography\/events(?:\/|$)/.test(path)
     || /^\/my-art\/everyday-photography(?:\/|$)/.test(path)
+    || /^\/my-art\/wildlife-photography(?:\/|$)/.test(path)
     || /^\/my-art\/childrens-book-illustrations(?:\/|$)/.test(path)
     || /^\/photography\/(pets|wedding-couples|headshots|family-maternity)$/.test(path);
 

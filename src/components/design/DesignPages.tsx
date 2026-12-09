@@ -164,17 +164,26 @@ const DirectoryContact = styled(Contact)`
 `;
 
 const Studio = styled(Page)<{ $content: boolean }>`
-  background: ${({ $content }) => $content ? '#fff4ec' : '#faf6ed'};
-  color: ${({ $content }) => $content ? '#502a2f' : '#352147'};
+  background: ${({ $content }) => $content ? '#f5f4ed' : '#faf6ed'};
+  color: ${({ $content }) => $content ? '#203d37' : '#352147'};
   h1, h2 { font-family: ${({ $content }) => $content ? 'var(--font-poppins), sans-serif' : 'var(--font-cormorant), serif'}; }
   h1 { font-size: clamp(3.25rem, 7vw, 7rem); }
   h2 { font-size: clamp(2.3rem, 4.5vw, 4rem); }
-  section { border-color: ${({ $content }) => $content ? '#d9b8a9' : '#cfc3d5'}; }
+  section { border-color: ${({ $content }) => $content ? '#c6d0c4' : '#cfc3d5'}; }
   #design-contact {
-    background: ${({ $content }) => $content ? '#a93443' : '#3f2368'};
+    background: ${({ $content }) => $content ? '#203d37' : '#3f2368'};
     color: #fff;
-    .email-action { background: ${({ $content }) => $content ? '#e6f58a' : '#eadbff'}; }
+    .email-action { background: ${({ $content }) => $content ? '#dfd7f0' : '#eadbff'}; }
+    .email-action:hover { background: ${({ $content }) => $content ? '#f0ebf9' : '#d7f76f'}; }
   }
+`;
+const ContentFooter = styled(PhotographyContactFooter)`
+  background: #e2e8de;
+  border-top: 1px solid #c6d0c4;
+  padding-block: 2rem;
+  ul { width: min(1280px, calc(100% - 2.5rem)); margin: 0 auto; padding: 0; }
+  a { color: #203d37; font-size: .8rem; }
+  a:hover { color: #416258; }
 `;
 const BrandHero = styled.div`
   display: grid;
@@ -187,22 +196,24 @@ const BrandHero = styled.div`
   @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); > div:last-child { max-width: 560px; width: calc(100% - 2rem); } }
 `;
 const ContentHero = styled.div`
-  background: #ff967e;
+  background: #dce5d8;
   border-radius: 0 0 44px 44px;
   padding: clamp(2rem, 6vw, 5rem);
   margin-bottom: 3rem;
   header { text-align: center; padding-top: 1rem; margin: auto; max-width: 1000px; }
-  header > p { margin-inline: auto; color: #502a2f !important; }
+  header > p { margin-inline: auto; color: #203d37 !important; }
   h1 { font-weight: 600; font-size: clamp(2.7rem, 6.5vw, 6rem); line-height: 1.12; }
   .content-study { width: min(480px, 100%); margin: -1rem auto 0; transform: rotate(3deg); }
+  .content-study [data-design-visual="content"] { background: #dfd7f0; color: #203d37; }
+  .content-study .frame { border-color: #203d37; }
 `;
 const ServiceList = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 2rem;
-  > div { border-radius: 24px; padding: 2rem; background: #f6dfd1; }
-  > div:nth-child(2), > div:nth-child(3) { background: #e8efba; }
+  > div { border-radius: 24px; padding: 2rem; background: #e2e8de; }
+  > div:nth-child(2), > div:nth-child(3) { background: #e6dff0; }
   h3 { font-family: var(--font-poppins), sans-serif; font-size: clamp(1.2rem, 2vw, 1.65rem); }
   @media (max-width: 650px) { grid-template-columns: minmax(0, 1fr); }
 `;
@@ -345,6 +356,7 @@ export function DesignServicePage({ serviceId }: { serviceId: 'branding' | 'cont
           <Action href="/creative-services/">{copy.allServices}</Action>
         </Section>
       </Inner>
+      {serviceId === 'content' && <ContentFooter />}
     </Studio>
   );
 }

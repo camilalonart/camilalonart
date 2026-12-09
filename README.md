@@ -3,6 +3,37 @@
 Sitio web portafolio construido con Next.js 14, TypeScript y Styled Components.
 Alojado en GitHub Pages en [camilalonart.com](https://www.camilalonart.com).
 
+## Tienda por pais
+
+La tarjeta **Prints y objetos con arte** en `04 / Art & experiences` abre
+`/shop/` (o `/es/shop/`). El visitante elige el pais de entrega y llega a
+`/shop/<slug>/`, donde puede continuar a su proveedor externo. No hay carrito,
+pagos, geolocalizacion ni pedidos de impresion en esta web.
+
+**Un solo archivo para mantener los destinos:** `src/data/shopDestinations.ts`.
+Cada pais tiene `slug` (URL estable), `code`, `name.en`, `name.es` y `provider`.
+
+- `provider: null`: muestra **Proximamente**, sin enlace externo ni compras.
+- Para activar un pais, reemplaza `null` por
+  `{ name: 'Nombre del proveedor', url: 'https://tu-tienda-real.example/coleccion' }`
+  usando la URL real de TU tienda o coleccion, no la portada generica del proveedor.
+- Para cambiar de proveedor, edita solo `name` y `url`. Para pausar, vuelve a `null`.
+- Para agregar un pais, agrega una entrada con slug y codigo unicos, nombres EN/ES
+  y proveedor. La lista, las paginas en ambos idiomas y los metadatos se generan
+  automaticamente. No cambies un slug publicado al reemplazar el proveedor.
+
+Ejecuta `npm run build` para actualizar la exportacion local; publica por el
+proceso habitual solo cuando quieras hacer visibles los cambios. Los enlaces
+deben ser HTTPS externos, sin credenciales; una configuracion invalida detiene
+el build. Los paises pendientes no se indexan ni se incluyen en el sitemap.
+El visitante ve el nombre y dominio del proveedor antes de salir mediante un
+boton; no hay redireccion automatica ni URLs tomadas de parametros de consulta.
+Verifica cobertura, catalogo, precios, impuestos, envios y devoluciones con cada
+proveedor antes de activar su enlace. No guardes claves API aqui: el archivo es publico.
+
+Los textos y las instrucciones de compra estan en `src/data/shopCopy.ts`.
+Las imagenes actuales son obras de referencia, no mockups ni productos ya disponibles.
+
 ## Imagenes adaptativas
 
 `npm run dev` y `npm run build` generan automaticamente versiones WebP de hasta
@@ -87,6 +118,21 @@ La portada (`hero`), los textos, FAQ, pasos, asunto de correo y numero de histor
 destacadas (`featuredCount`) tambien viven en ese archivo. El orden de `events`
 define el orden de las historias; la galeria muestra todas.
 
+La sección cubre **charlas y conferencias**, **celebraciones**, **encuentros y
+comunidad**, y **arte y cultura**. Usa `conferences`, `celebrations`,
+`brand-community` o `creative` como categoría. Los identificadores anteriores se
+conservan para no romper galerías existentes.
+
+La portada es fotográfica, con navegación transparente sobre la imagen y un
+archivo filtrable de eventos. `featuredCount` limita las galerías reales después
+de filtrar y ordenar. Los ejemplos (`isSample: true`) quedan en un panel cerrado,
+separados del portafolio, y no forman parte del listado estructurado de trabajos
+publicados. Un evento real no enlaza a un ejemplo como su siguiente galería.
+La planificación y las preguntas están plegadas para dar prioridad al portafolio.
+Actualiza también `copy.en.heroCaption` y `copy.es.heroCaption` cuando cambies la
+foto de portada; no presentes las imágenes de encuentros creativos como
+fotografías de conferencias o clientes distintos.
+
 Cada registro genera `/photography/events/<slug>/` y su version `/es/`.
 Los ejemplos usan fotos existentes del sitio, estan identificados como ejemplos
 y no se incluyen en el sitemap. La seccion y su galeria se indexan cuando hay al
@@ -95,6 +141,78 @@ ni control de acceso**: no agregues fotos que no tengas permiso de publicar.
 
 El contacto abre un borrador en Gmail o en la aplicacion de correo, y permite
 copiar la direccion. No envia mensajes ni confirma reservas automaticamente.
+
+## Wildlife: galería personal y subcolecciones
+
+`/my-art/wildlife-photography/` muestra la galería directamente. El enlace anterior
+`/my-art/wildlife-photography/gallery/` sigue funcionando con las mismas fotos,
+filtros y visor. Ambas páginas tienen versión en español.
+
+Las fotos se guardan en `public/images/wildlife/gallery/`. El catálogo editable
+es **`src/data/wildlifeCatalog.json`**; no hace falta modificar componentes.
+
+1. Añade fotos WebP a esa carpeta y ejecuta
+   `node scripts/generateImageList.js --only=wildlife` para actualizar la lista.
+2. En `collections`, agrega subcolecciones con un `id` único y título `en`/`es`.
+   Ya existen `birds`, `insects`, `mammals` y `other`. `all` y `unclassified` están
+   reservados para los filtros de todas las fotos y sin clasificar.
+3. En `photos`, usa el **nombre exacto del archivo WebP**, incluida su extensión.
+   Una foto puede pertenecer a varias colecciones sin duplicar el archivo:
+
+   ```json
+   "2M7A1626.webp": {
+     "collections": ["insects"],
+     "animal": { "en": "Butterfly", "es": "Mariposa" },
+     "alt": {
+       "en": "Orange and black butterfly on a green leaf",
+       "es": "Mariposa naranja y negra sobre una hoja verde"
+     }
+   }
+   ```
+
+4. Campos opcionales: `title`, `animal`, `location`, `caption` y `alt` son objetos
+   con texto `en` y `es`; `camera` y `lens` son textos con el modelo real del equipo.
+   `date` es la fecha real de captura en formato `YYYY-MM-DD`; también es opcional.
+   Omite cualquier dato que no conozcas: no uses cadenas vacías ni valores inventados.
+   El visor solo muestra los campos presentes. El lugar puede ser general;
+   evita publicar ubicaciones precisas de fauna sensible.
+5. Si una foto no tiene entrada o no tiene `collections`, sigue visible en
+   **Todas** y **Sin clasificar**. Solo se clasificó una primera selección
+   revisada visualmente; no se adivinaron cámara, lente ni ubicación.
+6. Al borrar o renombrar una foto, actualiza también su entrada y regenera la lista.
+   Los nombres inexistentes, colecciones inválidas y campos mal escritos hacen
+   fallar la compilación con un mensaje.
+7. Ejecuta `npm run build` y `npm run check:site`, revisa localmente y publica
+   cuando estés lista.
+
+El catálogo es público al desplegar, igual que las fotos. No contiene un sistema
+de borradores privados. Los antiguos ejemplos de `photoDetails.json`, con nombres
+JPG y descripciones no verificadas, **no se utilizan**.
+
+## Ordenar las galerías
+
+El selector **Ordenar por / Sort by** conserva el orden original por defecto.
+Permite invertirlo y ordenar por nombre de archivo, título, pie de foto, fecha, año, lugar,
+animal, cámara, lente, colección, técnica o proporción de imagen, según los datos
+reales de cada galería. Las opciones aparecen solo si sirven para comparar:
+un campo ausente en todas las fotos o idéntico en todas no genera una opción.
+Las galerías de una sola imagen no necesitan selector.
+
+Los valores desconocidos quedan al final en ambas direcciones; los empates
+conservan el orden original. El nombre del archivo usa orden natural (2 antes
+que 10), no se interpreta como fecha. No se usa la fecha de modificación ni se
+inventa EXIF. Ordenar no modifica archivos ni catálogos: es una elección temporal
+del visitante, compatible con filtros, paginación y navegación del visor.
+
+En Wildlife, completa los campos opcionales de `wildlifeCatalog.json` para
+habilitar las opciones correspondientes. En fotografía cotidiana y Diseño,
+fecha y lugar pertenecen a la colección o proyecto, no se atribuyen a cada foto.
+Las proporciones se obtienen de las dimensiones reales de las imágenes.
+La galería general de pinturas conserva sus opciones existentes de año y colección.
+
+Para nuevas galerías, reutiliza `GallerySorting.tsx` con un adaptador explícito
+a `GallerySortMetadata`; no uses textos alternativos genéricos como títulos.
+Cada sección conserva su propia paleta y tipografía.
 
 ## Fotografía cotidiana: colecciones automáticas
 
@@ -400,25 +518,88 @@ La publicación cambia solo después de recompilar y desplegar.
 
 ## Ilustración de libros infantiles
 
-La página `/my-art/childrens-book-illustrations/` (y su versión `/es/`) se mantiene
-en **`src/data/childrensIllustration.ts`**. Para publicar trabajo real:
+La sección `/my-art/childrens-book-illustrations/` y su versión `/es/` incluyen
+portada, catálogo con búsqueda/filtros/orden, proceso, preguntas y contacto.
+Cada libro o proyecto tiene su propia URL, ficha, galería ampliable y navegación.
+El catálogo real se edita en **`src/data/illustrationBooks.ts`**; los textos de la
+sección están en `childrensIllustration.ts` e `illustrationBookCopy.ts`.
+
+Para añadir un libro sin cambiar el diseño:
 
 1. Guarda imágenes WebP autorizadas en `public/images/illustration/<proyecto>/`.
-2. Agrega un registro a `illustrationProjects` con `id`, `title`, `description` y
-   `role`; estos tres últimos son objetos `{ "en": "...", "es": "..." }`.
+2. Agrega un registro a `illustrationBooks` con `id`, `category`, `title`,
+   `description`, `role`, `kind` e `images`. `title`, `description` y `role`
+   son objetos `{ en: "...", es: "..." }`.
 3. Define `kind` como `personal` o `commissioned`, según corresponda. No presentes
    estudios personales como encargos de clientes.
 4. Agrega al menos una entrada en `images`: `src` con la ruta
-   `/images/illustration/<proyecto>/<imagen>.webp`, `alt` bilingüe y las dimensiones
-   reales `width` y `height`. `caption` bilingüe es opcional.
-5. Puedes incluir `year` (número) y `credits` bilingüe cuando sean reales.
-6. Actualiza `illustrationSeo` en ambos idiomas al publicar el primer trabajo:
-   no dejes el texto de portafolio en preparación. Recompila y vuelve a publicar.
+   `/images/illustration/<proyecto>/<imagen>.webp` y `alt` descriptivo bilingüe.
+   Las dimensiones reales se obtienen del manifiesto de imágenes, no se escriben
+   a mano. `caption` es opcional y bilingüe.
+5. Ejecuta `npm run build` (regenera imágenes y rutas) y `npm run check:site`.
+   Revisa localmente antes de autorizar un despliegue. No hay que registrar rutas
+   en español, sitemap, metadatos ni tarjetas manualmente.
 
-Mientras `illustrationProjects` esté vacío, la página muestra un estado honesto
-de preparación y queda `noindex`. No agregues proyectos, libros ni clientes de
-ejemplo, ni imágenes ajenas o sin permiso. Todo archivo en `public/` es público;
-prepara material confidencial fuera del repositorio.
+Plantilla para un libro real; sustituye todos los textos y rutas indicados antes
+de añadirla al array. No se incluye ningún libro ficticio en el catálogo:
+
+```typescript
+{
+  id: 'id-de-tu-libro',
+  category: 'picture-book',
+  kind: 'personal',
+  title: { en: 'REAL ENGLISH TITLE', es: 'TÍTULO REAL' },
+  description: { en: 'REAL PROJECT DESCRIPTION', es: 'DESCRIPCIÓN REAL DEL PROYECTO' },
+  role: { en: 'YOUR ACTUAL ROLE', es: 'TU ROL REAL' },
+  cover: '/images/illustration/id-de-tu-libro/cover.webp',
+  images: [
+    {
+      src: '/images/illustration/id-de-tu-libro/cover.webp',
+      section: 'cover',
+      alt: { en: 'DESCRIBE THE REAL COVER', es: 'DESCRIBE LA PORTADA REAL' },
+    },
+    {
+      src: '/images/illustration/id-de-tu-libro/spread-01.webp',
+      section: 'pages',
+      alt: { en: 'DESCRIBE THE REAL SPREAD', es: 'DESCRIBE LA DOBLE PÁGINA REAL' },
+    },
+  ],
+}
+```
+
+`id` es único y estable, en minúsculas con guiones; no uses `all`, `gallery`,
+`index` ni `__empty`. Genera `/my-art/childrens-book-illustrations/<id>/` y
+`/es/my-art/childrens-book-illustrations/<id>/`.
+
+- `category`: `picture-book` (libro álbum), `illustrated-story` (historia ilustrada)
+  o `characters` (personajes). Los filtros solo muestran categorías presentes.
+- `cover`: opcional; debe ser una imagen del mismo registro. Si lo omites, se usa
+  la primera imagen.
+- `images[].section`: `cover`, `pages`, `characters` o `process`. El valor
+  predeterminado es `pages`; los filtros permiten separar portada, interiores,
+  personajes y bocetos. El orden del array es el orden de lectura inicial.
+- `author`, `publisher`: nombres reales; no se atribuye autoría por defecto.
+- `year`: año real, `ageRange`: lectores/edades en ambos idiomas,
+  `languages`: lista de nombres de idiomas.
+- `synopsis`, `credits`, `rights`: textos opcionales bilingües. Se ocultan si no
+  existen. Usa `rights` para los créditos o permisos que corresponda mostrar.
+- `links`: lista opcional de `{ label: { en, es }, url }` para editorial, librería
+  o información del libro. Solo se aceptan URLs HTTPS sin credenciales.
+
+El catálogo conserva el orden del array; el visitante puede buscar, filtrar y
+ordenar según los metadatos disponibles. El visor sigue el orden visible y
+conserva la ilustración abierta al cambiar de idioma.
+
+Mientras `illustrationBooks` esté vacío, la página muestra un estado honesto de
+preparación y queda `noindex`; el placeholder técnico `__empty` devuelve contenido
+de no encontrado y no entra en el sitemap. Al añadir libros reales, se activan
+automáticamente sus metadatos y enlaces públicos. Datos inválidos, imágenes sin
+dimensiones, rutas repetidas o enlaces inseguros interrumpen la compilación.
+
+**No es un sistema de borradores privados:** todo registro añadido está listo
+para mostrarse en el siguiente despliegue y todo archivo en `public/` es público.
+No agregues libros/clientes ficticios ni material sin permiso. Prepara manuscritos,
+contratos y obras confidenciales fuera del repositorio.
 
 ## Publicacion segura
 

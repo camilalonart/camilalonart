@@ -6,6 +6,7 @@ import ImageModal from '@/components/ImageModal';
 import SecureImage from '@/components/SecureImage';
 import { eventPhotography, type EventPhoto } from '@/data/eventPhotography';
 import { useTranslation } from '@/i18n/TranslationContext';
+import { GallerySortControl, photoSortMetadata, useGallerySort } from '@/components/GallerySorting';
 
 const PhotoGrid = styled.div`
   display: grid;
@@ -40,13 +41,21 @@ export default function EventPhotos({ photos }: { photos: EventPhoto[] }) {
   const copy = eventPhotography.copy[locale];
   const [selected, setSelected] = useState<number | null>(null);
   const current = selected === null ? null : photos[selected];
+  const sorting = useGallerySort(photos.map((photo, sourceIndex) => ({ photo, sourceIndex })),
+    ({ photo }) => photoSortMetadata(photo.src));
+  const movePhoto = (direction: number) => setSelected(sourceIndex => {
+    if (sourceIndex === null) return null;
+    const position = sorting.items.findIndex(item => item.sourceIndex === sourceIndex);
+    return sorting.items[(position + direction + sorting.items.length) % sorting.items.length].sourceIndex;
+  });
 
   return (
     <>
+      <GallerySortControl {...sorting} />
       <PhotoGrid>
-        {photos.map((photo, index) => (
+        {sorting.items.map(({ photo, sourceIndex }, index) => (
           <Photograph key={photo.src} type="button" aria-haspopup="dialog"
-            aria-label={`${copy.enlarge} ${index + 1}: ${photo.alt[locale]}`} onClick={() => setSelected(index)}>
+            aria-label={`${copy.enlarge} ${index + 1}: ${photo.alt[locale]}`} onClick={() => setSelected(sourceIndex)}>
             <SecureImage src={photo.src} alt={photo.alt[locale]} fill priority={index === 0}
               sizes={index === 0 ? '(max-width: 1280px) 90vw, 1152px' : '(max-width: 600px) 90vw, (max-width: 1280px) 44vw, 560px'}
               style={{ objectPosition: photo.position || 'center' }} />
@@ -56,8 +65,8 @@ export default function EventPhotos({ photos }: { photos: EventPhoto[] }) {
       {current && selected !== null && (
         <div onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}>
           <ImageModal isOpen onClose={() => setSelected(null)} src={current.src} alt={current.alt[locale]}
-            onPrevious={photos.length > 1 ? () => setSelected(index => index === null ? null : (index - 1 + photos.length) % photos.length) : undefined}
-            onNext={photos.length > 1 ? () => setSelected(index => index === null ? null : (index + 1) % photos.length) : undefined} />
+            onPrevious={photos.length > 1 ? () => movePhoto(-1) : undefined}
+            onNext={photos.length > 1 ? () => movePhoto(1) : undefined} />
         </div>
       )}
     </>

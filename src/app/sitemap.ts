@@ -5,9 +5,10 @@ import { eventPhotography, hasPublishedEventStories } from '@/data/eventPhotogra
 import { canonicalUrl } from '@/lib/seo';
 import { localizedPath } from '@/i18n/routing';
 import { everydayCollections } from '@/data/everydayPhotography';
-import { illustrationPath, illustrationProjects } from '@/data/childrensIllustration';
+import { illustrationPath, illustrationProjects, illustrationProjectPath } from '@/data/childrensIllustration';
 import { designProjects, designProjectPath, designGalleryPath, projectsForCategory } from '@/data/designProjects';
 import { designServices } from '@/data/designServices';
+import { shopDestinations, shopCountryPath } from '@/data/shopDestinations';
 
 export const dynamic = 'force-static';
 
@@ -44,7 +45,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/photography/',
   ];
   const allCollections = [...data.collections, ...data.earlyFirstPaintings];
+  const availableShops = shopDestinations.filter(country => country.provider);
+  if (availableShops.length) paths.push('/shop/', ...availableShops.map(country => shopCountryPath(country.slug)));
   if (illustrationProjects.length) paths.push(`${illustrationPath}/`);
+  paths.push(...illustrationProjects.map(project => illustrationProjectPath(project.id)));
   for (const service of designServices) {
     if (projectsForCategory(service.id).length) paths.push(designGalleryPath(service.id));
   }

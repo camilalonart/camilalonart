@@ -35,29 +35,34 @@ import { generateMetadata as metadata24 } from '@/app/(english)/creative-service
 import { generateStaticParams as params24 } from '@/app/(english)/creative-services/ux-ui-design/projects/[slug]/page';
 import { metadata as metadata25 } from '@/app/(english)/creative-services/ux-ui-design/projects/page';
 import { metadata as metadata26 } from '@/app/(english)/my-art/blog/layout';
-import { metadata as metadata27 } from '@/app/(english)/my-art/childrens-book-illustrations/layout';
-import { metadata as metadata28 } from '@/app/(english)/my-art/digital-art/layout';
-import { generateMetadata as metadata29 } from '@/app/(english)/my-art/everyday-photography/[slug]/page';
-import { generateStaticParams as params29 } from '@/app/(english)/my-art/everyday-photography/[slug]/page';
-import { metadata as metadata30 } from '@/app/(english)/my-art/everyday-photography/layout';
-import { metadata as metadata31 } from '@/app/(english)/my-art/traditional-art/layout';
-import { metadata as metadata32 } from '@/app/(english)/my-art/wildlife-photography/gallery/layout';
-import { metadata as metadata33 } from '@/app/(english)/my-art/wildlife-photography/layout';
-import { generateMetadata as metadata35 } from '@/app/(english)/photography/events/[slug]/page';
-import { generateStaticParams as params35 } from '@/app/(english)/photography/events/[slug]/page';
-import { metadata as metadata36 } from '@/app/(english)/photography/events/gallery/page';
-import { metadata as metadata37 } from '@/app/(english)/photography/events/page';
-import { metadata as metadata38 } from '@/app/(english)/photography/family-maternity/gallery/page';
-import { metadata as metadata39 } from '@/app/(english)/photography/family-maternity/layout';
-import { metadata as metadata40 } from '@/app/(english)/photography/headshots/gallery/page';
-import { metadata as metadata41 } from '@/app/(english)/photography/headshots/page';
-import { metadata as metadata42 } from '@/app/(english)/photography/page';
-import { metadata as metadata43 } from '@/app/(english)/photography/pets/gallery/page';
-import { metadata as metadata44 } from '@/app/(english)/photography/pets/layout';
-import { metadata as metadata45 } from '@/app/(english)/photography/wedding-couples/gallery/page';
-import { metadata as metadata46 } from '@/app/(english)/photography/wedding-couples/layout';
-import { metadata as metadata47 } from '@/app/(english)/portfolio/layout';
-import { metadata as metadata48 } from '@/app/(english)/tech/courses/layout';
+import { generateMetadata as metadata27 } from '@/app/(english)/my-art/childrens-book-illustrations/[book]/page';
+import { generateStaticParams as params27 } from '@/app/(english)/my-art/childrens-book-illustrations/[book]/page';
+import { metadata as metadata28 } from '@/app/(english)/my-art/childrens-book-illustrations/layout';
+import { metadata as metadata29 } from '@/app/(english)/my-art/digital-art/layout';
+import { generateMetadata as metadata30 } from '@/app/(english)/my-art/everyday-photography/[slug]/page';
+import { generateStaticParams as params30 } from '@/app/(english)/my-art/everyday-photography/[slug]/page';
+import { metadata as metadata31 } from '@/app/(english)/my-art/everyday-photography/layout';
+import { metadata as metadata32 } from '@/app/(english)/my-art/traditional-art/layout';
+import { metadata as metadata33 } from '@/app/(english)/my-art/wildlife-photography/gallery/layout';
+import { metadata as metadata34 } from '@/app/(english)/my-art/wildlife-photography/layout';
+import { generateMetadata as metadata36 } from '@/app/(english)/photography/events/[slug]/page';
+import { generateStaticParams as params36 } from '@/app/(english)/photography/events/[slug]/page';
+import { metadata as metadata37 } from '@/app/(english)/photography/events/gallery/page';
+import { metadata as metadata38 } from '@/app/(english)/photography/events/page';
+import { metadata as metadata39 } from '@/app/(english)/photography/family-maternity/gallery/page';
+import { metadata as metadata40 } from '@/app/(english)/photography/family-maternity/layout';
+import { metadata as metadata41 } from '@/app/(english)/photography/headshots/gallery/page';
+import { metadata as metadata42 } from '@/app/(english)/photography/headshots/page';
+import { metadata as metadata43 } from '@/app/(english)/photography/page';
+import { metadata as metadata44 } from '@/app/(english)/photography/pets/gallery/page';
+import { metadata as metadata45 } from '@/app/(english)/photography/pets/layout';
+import { metadata as metadata46 } from '@/app/(english)/photography/wedding-couples/gallery/page';
+import { metadata as metadata47 } from '@/app/(english)/photography/wedding-couples/layout';
+import { metadata as metadata48 } from '@/app/(english)/portfolio/layout';
+import { generateMetadata as metadata49 } from '@/app/(english)/shop/[country]/page';
+import { generateStaticParams as params49 } from '@/app/(english)/shop/[country]/page';
+import { metadata as metadata50 } from '@/app/(english)/shop/page';
+import { metadata as metadata51 } from '@/app/(english)/tech/courses/layout';
 
 type MetadataResolver = (props: { params: Record<string, string> }) => Metadata | Promise<Metadata>;
 export interface RouteSource {
@@ -93,26 +98,29 @@ export const routeSources: RouteSource[] = [
   { pattern: "/creative-services/ux-ui-design/projects/[slug]", metadata: ({ params }) => metadata24({ params: { slug: params["slug"] } }), params: params24 },
   { pattern: "/creative-services/ux-ui-design/projects", metadata: () => metadata25, params: undefined },
   { pattern: "/my-art/blog", metadata: () => metadata26, params: undefined },
-  { pattern: "/my-art/childrens-book-illustrations", metadata: () => metadata27, params: undefined },
-  { pattern: "/my-art/digital-art", metadata: () => metadata28, params: undefined },
-  { pattern: "/my-art/everyday-photography/[slug]", metadata: ({ params }) => metadata29({ params: { slug: params["slug"] } }), params: params29 },
-  { pattern: "/my-art/everyday-photography", metadata: () => metadata30, params: undefined },
-  { pattern: "/my-art/traditional-art", metadata: () => metadata31, params: undefined },
-  { pattern: "/my-art/wildlife-photography/gallery", metadata: () => metadata32, params: undefined },
-  { pattern: "/my-art/wildlife-photography", metadata: () => metadata33, params: undefined },
+  { pattern: "/my-art/childrens-book-illustrations/[book]", metadata: ({ params }) => metadata27({ params: { book: params["book"] } }), params: params27 },
+  { pattern: "/my-art/childrens-book-illustrations", metadata: () => metadata28, params: undefined },
+  { pattern: "/my-art/digital-art", metadata: () => metadata29, params: undefined },
+  { pattern: "/my-art/everyday-photography/[slug]", metadata: ({ params }) => metadata30({ params: { slug: params["slug"] } }), params: params30 },
+  { pattern: "/my-art/everyday-photography", metadata: () => metadata31, params: undefined },
+  { pattern: "/my-art/traditional-art", metadata: () => metadata32, params: undefined },
+  { pattern: "/my-art/wildlife-photography/gallery", metadata: () => metadata33, params: undefined },
+  { pattern: "/my-art/wildlife-photography", metadata: () => metadata34, params: undefined },
   { pattern: "/", metadata: () => baseMetadata, params: undefined },
-  { pattern: "/photography/events/[slug]", metadata: ({ params }) => metadata35({ params: { slug: params["slug"] } }), params: params35 },
-  { pattern: "/photography/events/gallery", metadata: () => metadata36, params: undefined },
-  { pattern: "/photography/events", metadata: () => metadata37, params: undefined },
-  { pattern: "/photography/family-maternity/gallery", metadata: () => metadata38, params: undefined },
-  { pattern: "/photography/family-maternity", metadata: () => metadata39, params: undefined },
-  { pattern: "/photography/headshots/gallery", metadata: () => metadata40, params: undefined },
-  { pattern: "/photography/headshots", metadata: () => metadata41, params: undefined },
-  { pattern: "/photography", metadata: () => metadata42, params: undefined },
-  { pattern: "/photography/pets/gallery", metadata: () => metadata43, params: undefined },
-  { pattern: "/photography/pets", metadata: () => metadata44, params: undefined },
-  { pattern: "/photography/wedding-couples/gallery", metadata: () => metadata45, params: undefined },
-  { pattern: "/photography/wedding-couples", metadata: () => metadata46, params: undefined },
-  { pattern: "/portfolio", metadata: () => metadata47, params: undefined },
-  { pattern: "/tech/courses", metadata: () => metadata48, params: undefined },
+  { pattern: "/photography/events/[slug]", metadata: ({ params }) => metadata36({ params: { slug: params["slug"] } }), params: params36 },
+  { pattern: "/photography/events/gallery", metadata: () => metadata37, params: undefined },
+  { pattern: "/photography/events", metadata: () => metadata38, params: undefined },
+  { pattern: "/photography/family-maternity/gallery", metadata: () => metadata39, params: undefined },
+  { pattern: "/photography/family-maternity", metadata: () => metadata40, params: undefined },
+  { pattern: "/photography/headshots/gallery", metadata: () => metadata41, params: undefined },
+  { pattern: "/photography/headshots", metadata: () => metadata42, params: undefined },
+  { pattern: "/photography", metadata: () => metadata43, params: undefined },
+  { pattern: "/photography/pets/gallery", metadata: () => metadata44, params: undefined },
+  { pattern: "/photography/pets", metadata: () => metadata45, params: undefined },
+  { pattern: "/photography/wedding-couples/gallery", metadata: () => metadata46, params: undefined },
+  { pattern: "/photography/wedding-couples", metadata: () => metadata47, params: undefined },
+  { pattern: "/portfolio", metadata: () => metadata48, params: undefined },
+  { pattern: "/shop/[country]", metadata: ({ params }) => metadata49({ params: { country: params["country"] } }), params: params49 },
+  { pattern: "/shop", metadata: () => metadata50, params: undefined },
+  { pattern: "/tech/courses", metadata: () => metadata51, params: undefined },
 ];

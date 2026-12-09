@@ -39,6 +39,7 @@ Owner decisions:
 - Apply site changes directly. Do not add feature flags, flights or kill switches.
 - Preserve the original wedding-page design: connected process bubbles, photo strips, gold-star testimonial, rounded service cards and centered inquiry form. Do not replace it with a burgundy editorial redesign.
 - Preserve the approved editorial design cards in both the directory and homepage: sage Branding with "Aa." and swatches, a terracotta typography poster for Content, and a simple blue UX/UI illustration inspired by Alfred (desktop route and mobile car screen, not an actual project screenshot). Keep flat square panels, not rounded floating illustrations or project photographs.
+- Wildlife is a personal photo gallery, not a service landing page. Use `src/data/wildlifeCatalog.json` for subcollections and optional animal/location/camera/lens details; never invent missing metadata or reuse the old JPG-era sample descriptions.
 
 ## Per-section design identity
 

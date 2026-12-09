@@ -7,6 +7,8 @@ import { useTranslation } from '@/i18n/TranslationContext';
 import { designCopy, designServices, type DesignServiceId } from '@/data/designServices';
 import { designCategoryPath, designGalleryPath, designProjectPath, projectsForCategory, type DesignProject } from '@/data/designProjects';
 import DesignNav from './DesignNav';
+import { SortableGallery } from '@/components/GallerySorting';
+import { galleryFilename } from '@/utils/gallerySorting';
 
 const Frame = styled.div<{ $category: DesignServiceId }>`
   min-height: 100vh;
@@ -69,8 +71,10 @@ export function DesignProjectCards({ category, limit, excludeSlugs = [] }: { cat
   const projects = projectsForCategory(category).filter(project => !excludeSlugs.includes(project.slug)).slice(0, limit);
   if (!projects.length) return <Empty data-design-empty={category}><h3>{copy.emptyHeading}</h3><p>{copy.emptyText}</p></Empty>;
   return (
-    <Grid>
-      {projects.map(project => (
+    <SortableGallery items={projects} dark={category === 'ux'} getMetadata={project => ({
+      title: project.title[locale], date: project.date, location: project.location?.[locale],
+    })}>{sorted => <Grid>
+      {sorted.map(project => (
         <Card href={designProjectPath(project)} key={project.slug}>
           <div className="cover"><SecureImage src={project.cover.src} alt={project.cover.alt[locale]} fill
             sizes="(max-width: 650px) calc(100vw - 40px), (max-width: 1240px) 46vw, 580px" /></div>
@@ -79,7 +83,7 @@ export function DesignProjectCards({ category, limit, excludeSlugs = [] }: { cat
           <span className="action">{copy.viewProject} <span aria-hidden="true">&nbsp;↗</span></span>
         </Card>
       ))}
-    </Grid>
+    </Grid>}</SortableGallery>
   );
 }
 
@@ -116,8 +120,10 @@ export function DesignProjectDetail({ project }: { project: DesignProject }) {
           {project.location && <p>{project.location[locale]}</p>}
           {project.date && <time dateTime={project.date}>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${project.date}T12:00:00Z`))}</time>}
         </header>
-        <Gallery>
-          {project.photos.map((photo, index) => (
+        <SortableGallery items={project.photos} dark={project.category === 'ux'} getMetadata={photo => ({
+          filename: galleryFilename(photo.src), caption: photo.caption?.[locale], width: photo.width, height: photo.height,
+        })}>{photos => <Gallery>
+          {photos.map((photo, index) => (
             <figure key={photo.src}>
               <div className="image" style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
                 <SecureImage src={photo.src} alt={photo.alt[locale]} fill objectFit="contain" priority={index === 0}
@@ -126,7 +132,7 @@ export function DesignProjectDetail({ project }: { project: DesignProject }) {
               {photo.caption && <figcaption>{photo.caption[locale]}</figcaption>}
             </figure>
           ))}
-        </Gallery>
+        </Gallery>}</SortableGallery>
         <Link href={designGalleryPath(project.category)}>← {copy.backToProjects}</Link>
       </Inner>
     </Frame>
