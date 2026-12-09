@@ -13,7 +13,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 const Nav = styled.nav<{ $dark: boolean }>`
   position: relative;
   z-index: 300;
-  background: ${({ $dark }) => $dark ? '#0a0a0a' : '#f4f4f0'};
+  background: transparent;
   color: ${({ $dark }) => $dark ? '#fafafa' : '#171717'};
   font: 500 0.75rem/1.5 var(--font-montserrat), sans-serif;
   letter-spacing: normal;

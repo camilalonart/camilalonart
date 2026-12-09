@@ -35,15 +35,17 @@ node scripts/generate-updated-portfolio.js # Group missing images by folder
 `camilalonart.com` is a hub that links to distinct sub-experiences, each with its own visual identity. The homepage is a portal — each section is a different aesthetic world. Each section page defines its own local palette constants; do not apply the global `theme` uniformly.
 
 Owner decisions:
-- Every homepage section tile is a black-and-white photograph with its title overlaid. `npm run check:site` fails if a change removes this design.
+- Homepage photography/art tiles are black-and-white photographs with their titles overlaid. The Design section instead reuses the three approved colourful directory illustrations. `npm run check:site` protects both designs.
 - Apply site changes directly. Do not add feature flags, flights or kill switches.
+- Preserve the original wedding-page design: connected process bubbles, photo strips, gold-star testimonial, rounded service cards and centered inquiry form. Do not replace it with a burgundy editorial redesign.
+- Preserve the approved editorial design cards in both the directory and homepage: sage Branding with "Aa." and swatches, a terracotta typography poster for Content, and a simple blue UX/UI illustration inspired by Alfred (desktop route and mobile car screen, not an actual project screenshot). Keep flat square panels, not rounded floating illustrations or project photographs.
 
 ## Per-section design identity
 
 | Section | Palette | Typography | Feel |
 |---|---|---|---|
 | Baby/Family/Maternity | Sage green + warm cream | Cormorant, light | Soft, nurturing |
-| Weddings/Couples | Burgundy + champagne | Cormorant, wide spacing | Romantic, timeless |
+| Weddings/Couples | Warm neutrals, taupe + ivory; gold details | Original typography and spacing | Romantic, photographic |
 | Headshots | Charcoal + white | Montserrat | Sharp, professional |
 | Pets | Terracotta + sand | Poppins | Warm, playful |
 | Traditional Art | `#080808` + gold `#C8A87A` | Cormorant, thin | Museum/gallery |

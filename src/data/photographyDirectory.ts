@@ -195,7 +195,7 @@ export const photographyDirectoryServices: readonly PhotographyDirectoryService[
     id: 'family-maternity',
     image: '/images/family/baby/A7T03164.webp',
     imagePosition: 'center',
-    accent: '#45573E',
+    accent: '#695747',
   },
   {
     id: 'headshots',

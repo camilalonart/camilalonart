@@ -15,10 +15,10 @@ import { useTranslation } from '@/i18n/TranslationContext';
 
 const Page = styled.div`
   --directory-paper: #f6f3eb;
-  --directory-ink: #23372f;
-  --directory-muted: #526259;
-  --directory-line: #ccd4c4;
-  --directory-accent: #d8ed95;
+  --directory-ink: #302c29;
+  --directory-muted: #655d55;
+  --directory-line: #d6cec3;
+  --directory-accent: #e4d4c2;
   background: var(--directory-paper);
   color: var(--directory-ink);
   font: 400 1rem/1.7 var(--font-montserrat), sans-serif;
@@ -162,9 +162,9 @@ const ServiceCard = styled.article<{ $accent: string }>`
   padding: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid var(--directory-line);
   border-radius: 4px 32px 4px 4px;
-  background: #edf0e4;
+  background: #efe7dc;
   &:nth-child(2n) { background: #f0e7df; border-radius: 32px 4px 4px 4px; }
-  &:nth-child(3n) { background: #e4ebee; }
+  &:nth-child(3n) { background: #ece8e2; }
 
   h3 {
     font: 500 clamp(2.3rem, 4vw, 3.5rem)/1.05 var(--font-cormorant), serif;

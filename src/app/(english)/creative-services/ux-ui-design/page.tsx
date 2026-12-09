@@ -51,7 +51,7 @@ const fadeIn = keyframes`
 // ── HERO ──────────────────────────────────────────────────────────────────────
 const Hero = styled.section`
   background: ${C.dark};
-  min-height: calc(100svh - 80px);
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -639,11 +639,9 @@ export default function UXUIDesignPage() {
 
   return (
     <>
-      {/* ── NAV ─────────────────────────────────────────────── */}
-      <DesignNav dark />
-
       {/* ── HERO ────────────────────────────────────────────── */}
       <Hero>
+        <DesignNav dark />
         <HeroContent>
           <HeroLabel>
             <Dot />

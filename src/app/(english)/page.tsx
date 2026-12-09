@@ -17,6 +17,7 @@ import { useMobileNavigation } from '@/hooks/useMobileNavigation';
 import HomePaletteSelector, { useHomePalette } from '@/components/home/HomePaletteSelector';
 import { homeAppearance, homePaletteStyle } from '@/data/homePalettes';
 import { designServices } from '@/data/designServices';
+import DesignVisual from '@/components/design/DesignVisual';
 
 const previews: Record<string, { src: string; position?: string }> = {
   wedding: { src: '/images/wedding/A7T00021.webp', position: 'center 40%' },
@@ -105,8 +106,12 @@ const Page = styled.div`
 `;
 
 const Container = styled.div`
-  width: min(1280px, calc(100% - 6rem));
+  width: calc(100% - 6rem);
   margin-inline: auto;
+
+  @media (min-width: 1201px) {
+    width: calc(100% - 9rem);
+  }
 
   @media (max-width: 760px) {
     width: calc(100% - 2.5rem);
@@ -304,7 +309,6 @@ const ImageTile = styled(Link)`
   background: #171717;
   color: #fff;
   text-decoration: none;
-  border-bottom: 3px solid var(--section-accent);
 
   .tile-image {
     position: absolute;
@@ -406,11 +410,27 @@ const Card = styled(ImageTile)`
 `;
 
 const DesignLinks = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
   margin-bottom: 0.75rem;
-  a { color: var(--section-accent); }
+  > a { display: block; min-width: 0; color: var(--ink); text-decoration: none; }
+  .design-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 48px;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  a:hover .design-label, a:focus-visible .design-label {
+    color: var(--section-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 `;
 
 const HomeContactFooter = styled(PhotographyContactFooter)`
@@ -467,8 +487,8 @@ export default function HomePage() {
             style={{ objectPosition: preview.position }}
             showWatermark={false}
             sizes={section.id === 'wedding' || section.id === 'pets' || artIds.includes(section.id)
-              ? '(max-width: 560px) calc(100vw - 40px), (max-width: 1376px) 46vw, 630px'
-              : '(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1376px) 30vw, 414px'}
+              ? '(max-width: 560px) calc(100vw - 40px), (max-width: 1200px) 46vw, calc(50vw - 82px)'
+              : '(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1200px) 30vw, calc(33.333vw - 61.333px)'}
           />
         </div>
         <div className="tile-copy">
@@ -496,12 +516,12 @@ export default function HomePage() {
           <Brand href="/" aria-label={t('homepage.homeLabel')}>camilalonart<span aria-hidden="true">.</span></Brand>
           <Navigation id="home-navigation-links" $open={mobileNavigation.open}
             aria-label={t('homepage.navigation')} onClick={mobileNavigation.close}>
-            <a href="#contact">{t('nav.contact')}</a>
-            <a href="#art-portfolio">{t('homepage.artPortfolioAction')}</a>
-            <a href="#work-with-me">{t('homepage.servicesNav')}</a>
-            <a href="#personal-work">{t('homepage.workNav')}</a>
-            <a href="#engineering">{t('homepage.engineeringNav')}</a>
-            <a href="#design">{t('homepage.designNav')}</a>
+            <a href={`mailto:${SITE_CONFIG.contact.email}`}>{t('nav.contact')}</a>
+            <Link href="/art/">{t('homepage.artPortfolioAction')}</Link>
+            <Link href="/photography/">{t('homepage.servicesNav')}</Link>
+            <Link href="/art-experiences/">{t('homepage.workNav')}</Link>
+            <a href={SITE_CONFIG.social.linkedin}>{t('homepage.engineeringNav')}</a>
+            <Link href="/creative-services/">{t('homepage.designNav')}</Link>
           </Navigation>
           <HeaderControls>
             <Languages role="group" aria-label={t('homepage.language')}>
@@ -536,7 +556,7 @@ export default function HomePage() {
                 objectFit="cover"
                 style={{ objectPosition: 'center 35%' }}
                 showWatermark={false}
-                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) 42vw, 568px"
+                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) 42vw, 48vw"
               />
             </div>
           </Portrait>
@@ -561,7 +581,7 @@ export default function HomePage() {
                 objectFit="cover"
                 style={{ objectPosition: previews.art.position }}
                 showWatermark={false}
-                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1376px) calc(100vw - 96px), 1280px"
+                sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1200px) calc(100vw - 96px), calc(100vw - 144px)"
               />
             </div>
             <div className="tile-copy">
@@ -599,7 +619,7 @@ export default function HomePage() {
                     fill
                     objectFit="cover"
                     showWatermark={false}
-                    sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1376px) 46vw, 630px"
+                    sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 1000px) 90vw, (max-width: 1200px) 46vw, calc(50vw - 82px)"
                   />
                 </div>
                 <div className="tile-copy">
@@ -626,9 +646,10 @@ export default function HomePage() {
           </SectionHeading>
           <DesignLinks>
             {designServices.map(service => (
-              <TextLink as={Link} key={service.id} href={service.href}>
-                {service.title[locale]} <span aria-hidden="true">↗</span>
-              </TextLink>
+              <Link key={service.id} href={service.href}>
+                <DesignVisual id={service.id} />
+                <span className="design-label">{service.title[locale]} <span aria-hidden="true">↗</span></span>
+              </Link>
             ))}
           </DesignLinks>
           <TextLink as={Link} href={design?.href ?? '/creative-services/'}>{t('homepage.designLink')} <span aria-hidden="true">↗</span></TextLink>

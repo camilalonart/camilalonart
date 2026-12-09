@@ -148,6 +148,19 @@ export const homePalettes = [
     },
   },
   {
+    id: 'noir',
+    name: { en: 'Black & pigment', es: 'Negro y pigmento' },
+    backgroundName: { en: 'Black background', es: 'Fondo negro' },
+    sourceUrl: null,
+    swatches: ['#111111', '#f3eee7', '#d99a86', '#c9b477', '#91b6a0'],
+    scheme: 'dark',
+    colors: {
+      accent: '#d99a86', 'accent-hover': '#e5b3a3', 'on-accent': '#111111',
+      secondary: '#c9b477', tertiary: '#91b6a0', ink: '#f3eee7', muted: '#c0bab3',
+      line: '#595550', surface: '#252525', background: '#111111', 'field-border': '#8d8780',
+    },
+  },
+  {
     id: 'neon',
     name: { en: 'Neon after dark', es: 'Noche neón' },
     backgroundName: { en: 'Black background', es: 'Fondo negro' },
@@ -192,7 +205,7 @@ export type HomePaletteId = typeof homePalettes[number]['id'];
 
 // Presentation preferences only: the palettes remain available when the control is hidden.
 export const homeAppearance: { defaultPalette: HomePaletteId; showPaletteSelector: boolean } = {
-  defaultPalette: 'neon',
+  defaultPalette: 'noir',
   showPaletteSelector: false,
 };
 

@@ -410,7 +410,20 @@ for (const prefix of ['', 'es/']) {
   check(!engineeringSection.includes(prefix ? 'Mi trabajo en software' : 'My work in software'),
     `Engineering section must not restore the removed biography: ${prefix}`);
   const designDirectory = fs.readFileSync(path.join(root, prefix, 'creative-services/index.html'), 'utf8');
+  const designFooter = designDirectory.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
+  check(designFooter.includes('mailto:bycamilalonart@gmail.com') && designFooter.includes('Instagram') && designFooter.includes('LinkedIn'),
+    `Design directory must retain its contact and social footer: ${prefix}`);
   check((designDirectory.match(/data-design-service="/g) || []).length === 3, `Design directory must have exactly three services: ${prefix}`);
+  for (const visual of ['branding', 'content', 'ux']) {
+    const illustration = designDirectory.match(new RegExp(`<div\\b[^>]*data-design-visual="${visual}"[^>]*>([\\s\\S]*?)<\\/div>`))?.[1] || '';
+    const expected = visual === 'branding' ? 'Aa.' : visual === 'content'
+      ? (prefix ? 'Tu historia, en foco.' : 'Your story, in focus.') : 'data-design-motif="alfred-inspired"';
+    check(illustration.includes(expected) && !illustration.includes('<img'),
+      `Design directory must retain its editorial ${visual} card, not a project photograph: ${prefix}`);
+    const homeIllustration = designSection.match(new RegExp(`<div\\b[^>]*data-design-visual="${visual}"[^>]*>([\\s\\S]*?)<\\/div>`))?.[1] || '';
+    check(homeIllustration.includes(expected) && homeIllustration === illustration,
+      `Homepage design must reuse the directory's ${visual} illustration: ${prefix}`);
+  }
   for (const service of ['', 'brand-identity/', 'brand-content/', 'ux-ui-design/']) {
     const route = `${prefix}creative-services/${service}`;
     const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
@@ -425,10 +438,23 @@ for (const prefix of ['', 'es/']) {
       check(html.includes('id="design-contact"') && html.includes('mailto:bycamilalonart@gmail.com?subject='),
         `Missing design contact destination: ${route}`);
     }
+    if (service === 'brand-identity/' || service === 'brand-content/') {
+      const related = html.match(/<section\b[^>]*data-design-related[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+      check((related.match(/data-design-visual="/g) || []).length === 2 && related.includes(`href="/${prefix}creative-services/"`),
+        `Design service must end with two illustrated related destinations and a directory link: ${route}`);
+    }
   }
   for (const section of ['design', 'engineering']) {
-    check(home.includes(`id="${section}"`) && home.includes(`href="#${section}"`), `Missing independent ${section} section/navigation: ${prefix}`);
+    check(home.includes(`id="${section}"`), `Missing independent ${section} section: ${prefix}`);
   }
+  const homeNav = home.match(/<nav\b[^>]*id="home-navigation-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
+  check(!/href="#/.test(homeNav), `Homepage header must open destinations instead of page sections: ${prefix}`);
+  for (const destination of ['art', 'photography', 'art-experiences', 'creative-services']) {
+    check(homeNav.includes(`href="/${prefix}${destination}/"`), `Missing homepage header destination ${destination}: ${prefix}`);
+  }
+  check(homeNav.includes(prefix ? '>Fotografía<' : '>Photography<'), `Homepage header must use the Photography label: ${prefix}`);
+  check(homeNav.includes('href="mailto:bycamilalonart@gmail.com"') && homeNav.includes('href="https://linkedin.com/in/camilalonart"'),
+    `Homepage header must retain direct contact and engineering destinations: ${prefix}`);
   check(!home.includes('id="about"') && !home.includes('href="#about"'), `Homepage should not render the former biography section: ${prefix}`);
   const personalWork = home.match(/<section\b[^>]*id="personal-work"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
   const artOrder = ['art', 'art-experiences', 'wildlife', 'everyday']
@@ -565,15 +591,50 @@ for (const prefix of ['', 'es/']) {
     ['creative-services/ux-ui-design', 'ux'], ['my-art/wildlife-photography', 'wildlife'],
   ]) {
     const html = fs.readFileSync(path.join(root, prefix, route, 'index.html'), 'utf8');
-    check(html.includes(`id="service-guide-${guide}"`), `Missing service guide: ${prefix}${route}`);
+    if (guide !== 'wedding') {
+      check(html.includes(`id="service-guide-${guide}"`), `Missing service guide: ${prefix}${route}`);
+    }
     if (route.startsWith('photography/')) {
       const nav = html.match(/<nav\b[^>]*data-home-navigation[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
       check(nav.includes(`href="/${prefix}"`), `Missing minimal return-home navigation: ${prefix}${route}`);
       check((nav.match(/<a\b/g) || []).length === 1, `Standalone header should only link home: ${prefix}${route}`);
     }
     if (guide === 'wedding') {
-      check(html.includes('href="#wedding-inquiry"'), `Wedding invitation must lead to the inquiry: ${prefix}`);
-      check(!html.includes('id="service-guide-wedding-step-'), `Wedding invitation must not render generic numbered steps: ${prefix}`);
+      check(!html.includes('id="service-guide-wedding'), `Wedding page must not restore the removed invitation block: ${prefix}`);
+      check(html.includes('id="wedding-inquiry"'), `Wedding page must retain its inquiry form: ${prefix}`);
+      check(html.includes(`href="/${prefix}photography/wedding-couples/gallery/"`), `Wedding page must retain its gallery link: ${prefix}`);
+      const process = html.match(/<section\b[^>]*data-wedding-process[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+      check((process.match(/<li\b/g) || []).length === 5 && process.includes('<ol'),
+        `Wedding process must retain its five connected steps: ${prefix}`);
+      check(!process.includes('<details') && !process.includes('<summary'),
+        `Wedding process must show every step instead of an accordion: ${prefix}`);
+      check(process.includes(prefix ? 'Nuestro Proceso' : 'Our Process'),
+        `Wedding process must retain its original heading: ${prefix}`);
+      const testimonial = html.match(/<section\b[^>]*data-wedding-testimonial[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+      check(testimonial.includes('class="stars"') && testimonial.includes('class="quote"') && testimonial.includes('A7T09940'),
+        `Wedding testimonial must retain its stars, review and original photograph: ${prefix}`);
+      check(/\.stars\{[^}]*color:#FFD700;[^}]*font-size:1\.5rem/i.test(html),
+        `Wedding testimonial must retain its original gold stars: ${prefix}`);
+      check(!/#(?:542936|351b25|745b60)\b/i.test(html),
+        `Wedding page must not restore the rejected burgundy palette: ${prefix}`);
+      check(['A7T00021', 'A7T01233Crop', 'A7T09955'].every(image => html.includes(image)) && html.includes('data-wedding-intro-photos'),
+        `Wedding page must retain its original three-photo introduction: ${prefix}`);
+    }
+    if (guide === 'family') {
+      const familyGuide = html.match(/<section\b[^>]*data-family-guide[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+      check(familyGuide.includes('class="family-photo"') && (familyGuide.match(/<svg\b/g) || []).length === 3,
+        `Family guide must retain its photo and three illustrated cards: ${prefix}`);
+      check((familyGuide.match(/<details\b/g) || []).length === 2 && familyGuide.includes('mailto:') &&
+        familyGuide.includes(`href="/${prefix}photography/family-maternity/gallery`),
+        `Family guide must retain questions, inquiry and localized gallery link: ${prefix}`);
+    }
+    if (guide === 'experiences') {
+      const invitation = html.match(/<section\b[^>]*data-private-gathering[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+      check((invitation.match(/<article\b/g) || []).length === 3 && !invitation.includes('<ol'),
+        `Private gathering must use three illustrated notes instead of numbered steps: ${prefix}`);
+      check(invitation.includes('mailto:') && invitation.includes(`href="/${prefix}art-experiences/#upcoming"`) &&
+        invitation.includes(`href="/${prefix}art-experiences/events/"`) && (invitation.match(/<details\b/g) || []).length === 2,
+        `Private gathering must preserve inquiry, events and questions: ${prefix}`);
     }
   }
 }

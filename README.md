@@ -33,11 +33,12 @@ contenido, enlaces y metadatos sin perder el idioma ni los datos de formularios.
 
 ## Paletas de la portada
 
-La portada usa **Noche neón con fondo negro**. El selector está oculto, pero su
-código y las doce paletas se conservan para futuros ajustes.
+La portada usa **Negro y pigmento**: fondo negro, texto marfil y acentos de
+terracota suave, ocre y salvia, con contraste sin neón. El selector está oculto,
+pero su código y las trece paletas se conservan para futuros ajustes.
 
 Al activarlo, el selector **Elige una paleta para probar / Choose a palette to try**, justo
-debajo del menú de la portada, muestra doce tarjetas con muestras de color y el
+debajo del menú de la portada, muestra trece tarjetas con muestras de color y el
 fondo de cada opción. Cambian el fondo completo, los paneles y los botones, no
 solo las letras. Solo afecta la portada; las fotos siguen en blanco y negro y
 cada sección conserva su identidad.
@@ -47,12 +48,12 @@ Caribe, Guayaba/océano, Mango/laguna y Caribe profundo usan distintos fondos de
 Amanecer papaya, Menta/mandarina y Mar/cítricos usan
 [esta otra combinación](https://coolors.co/palette/ff9f1c-ffbf69-ffffff-cbf3f0-2ec4b6).
 Son variantes de dos combinaciones, no siete paletas originales diferentes.
-Blanco/negro/frambuesa, Lila pop, Noche neón, Terracota/lino y Medianoche/champaña
+Blanco/negro/frambuesa, Lila pop, Negro y pigmento, Noche neón, Terracota/lino y Medianoche/champaña
 son propuestas propias, sin atribución a Coolors. El selector enlaza la fuente
 cuando corresponde. Los tonos del texto se ajustan para mantener el contraste;
 las muestras conservan los colores originales de cada combinación.
 
-En `src/data/homePalettes.ts`, `homeAppearance.defaultPalette` está en `'neon'` y
+En `src/data/homePalettes.ts`, `homeAppearance.defaultPalette` está en `'noir'` y
 `homeAppearance.showPaletteSelector` en `false`. Mientras esté oculto, siempre se
 usa la paleta configurada, ignorando elecciones antiguas guardadas en el
 navegador. Para volver a probar opciones, cambia `showPaletteSelector` a `true`;

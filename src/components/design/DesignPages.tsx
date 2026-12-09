@@ -9,10 +9,11 @@ import DesignNav from './DesignNav';
 import ServiceVisual from './DesignVisual';
 import { DesignProjectCards } from './DesignProjects';
 import { designGalleryPath } from '@/data/designProjects';
+import PhotographyContactFooter from '@/components/photography/PhotographyContactFooter';
 
 const Page = styled.div`
   min-height: 100vh;
-  background: #fcfcfe;
+  background: #f4f4f0;
   color: #171717;
   font: 400 1rem/1.75 var(--font-montserrat), sans-serif;
   letter-spacing: normal;
@@ -29,6 +30,20 @@ const Page = styled.div`
 const Inner = styled.div`
   width: min(1280px, calc(100% - 2.5rem));
   margin-inline: auto;
+`;
+
+const DirectoryPage = styled(Page)`
+  display: flow-root;
+`;
+
+const DirectoryFooter = styled(PhotographyContactFooter)`
+  background: #e4b9a9;
+  color: #171717;
+  border-top: 1px solid #c59b8c;
+  padding-block: 2rem;
+  ul { width: min(1280px, calc(100% - 2.5rem)); margin: 0 auto; padding: 0; }
+  a { color: #493b34; font-size: 0.8rem; }
+  a:hover { color: #171717; }
 `;
 
 const Hero = styled.header`
@@ -74,14 +89,23 @@ const Grid = styled.div`
 `;
 
 const Card = styled.article`
-  border-radius: 28px;
-  padding: .65rem .65rem 1.5rem;
-  background: #fff;
-  box-shadow: 0 8px 40px #27214a08;
-  h3, p, > a:last-child { margin-inline: .7rem; }
   h3 { margin-top: 1.5rem; }
   p { color: #575751; font-size: 0.9rem; }
   > a:first-child { display: block; }
+`;
+
+const RelatedGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  max-width: 1000px;
+  margin-block: 2rem;
+  > a { display: block; min-width: 0; text-decoration: none; }
+  h3 { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+  h3 span { font: 400 1.25rem var(--font-montserrat), sans-serif; }
+  p { color: #575751; font-size: 0.9rem; max-width: 45ch; }
+  a:hover h3, a:focus-visible h3 { text-decoration: underline; text-underline-offset: 6px; }
+  @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
 const Split = styled.div`
@@ -120,6 +144,23 @@ const Contact = styled.section`
   .email-action:hover { background: #d7f76f; }
   .email-address { display: inline-block; min-height: 44px; overflow-wrap: anywhere; font-size: 0.85rem; text-decoration: underline; }
   small { display: block; color: #d3d3cb; font-size: 0.75rem; }
+`;
+
+const DirectoryContact = styled(Contact)`
+  background: #d9e3cb;
+  color: #171717;
+  border-radius: 0;
+  > p, small { color: #41483b; }
+  .email-action {
+    max-width: 100%;
+    background: #171717;
+    color: #f4f4f0;
+    border: 1px solid #171717;
+    text-decoration: none;
+    line-height: 1.5;
+  }
+  .email-action:hover { background: #41483b; border-color: #41483b; }
+  .email-address { text-underline-offset: 5px; }
 `;
 
 const Studio = styled(Page)<{ $content: boolean }>`
@@ -181,14 +222,15 @@ function DesignContact({ serviceId }: { serviceId?: DesignServiceId }) {
   const service = designServices.find(item => item.id === serviceId);
   const subject = service?.title[locale] ?? copy.contactSubject;
   const body = service?.prompts[locale].map(prompt => `${prompt}:\n`).join('\n') ?? '';
+  const ContactCard = serviceId ? Contact : DirectoryContact;
   return (
-    <Contact id="design-contact" aria-labelledby="design-contact-heading">
+    <ContactCard id="design-contact" aria-labelledby="design-contact-heading">
       <h2 id="design-contact-heading">{copy.contactHeading}</h2>
       <p>{copy.contactIntro}</p>
       <a className="email-action" href={`mailto:${SITE_CONFIG.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}>{copy.contactAction}</a>
       <small>{copy.emailNote}</small>
       <a className="email-address" href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>
-    </Contact>
+    </ContactCard>
   );
 }
 
@@ -196,7 +238,7 @@ export function DesignDirectory() {
   const { locale } = useTranslation();
   const copy = designCopy[locale];
   return (
-    <Page>
+    <DirectoryPage>
       <DesignNav />
       <Inner>
         <Hero>
@@ -222,7 +264,8 @@ export function DesignDirectory() {
         </Section>
         <DesignContact />
       </Inner>
-    </Page>
+      <DirectoryFooter />
+    </DirectoryPage>
   );
 }
 
@@ -290,11 +333,15 @@ export function DesignServicePage({ serviceId }: { serviceId: 'branding' | 'cont
           <ul>{service.prompts[locale].map(prompt => <li key={prompt}>{prompt}</li>)}</ul>
         </Section>
         <DesignContact serviceId={service.id} />
-        <Section aria-labelledby="design-related-heading">
+        <Section aria-labelledby="design-related-heading" data-design-related>
           <h2 id="design-related-heading">{copy.related}</h2>
-          <Grid>{designServices.filter(item => item.id !== serviceId).map(item => (
-            <Action key={item.id} href={item.href}>{item.title[locale]}<span aria-hidden="true">&rarr;</span></Action>
-          ))}</Grid>
+          <RelatedGrid>{designServices.filter(item => item.id !== serviceId).map(item => (
+            <Link key={item.id} href={item.href} aria-labelledby={`related-${item.id}`}>
+              <ServiceVisual id={item.id} />
+              <h3 id={`related-${item.id}`}>{item.title[locale]}<span aria-hidden="true">&rarr;</span></h3>
+              <p>{item.summary[locale]}</p>
+            </Link>
+          ))}</RelatedGrid>
           <Action href="/creative-services/">{copy.allServices}</Action>
         </Section>
       </Inner>

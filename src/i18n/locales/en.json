@@ -106,8 +106,8 @@
     "homeLabel": "Camilalonart · home",
     "navigation": "Homepage navigation",
     "language": "Language",
-    "servicesNav": "Photo sessions",
-    "workNav": "Art & experiences",
+    "servicesNav": "Photography",
+    "workNav": "Art experiences",
     "designNav": "Design",
     "engineeringNav": "Engineering & tech",
     "heroTitle": "Hi, I'm",
@@ -401,7 +401,7 @@
       "title": "Wedding & Couples",
       "description": "Timeless moments of love and connection",
       "hero": {
-        "title": "Elopement & Couples Photography",
+        "title": "Elopements & couples",
         "subtitle": "Vancouver-based photography for elopements, engagements, and love stories.",
         "cta": "Inquire Now"
       },

@@ -106,8 +106,8 @@
     "homeLabel": "Camilalonart · inicio",
     "navigation": "Navegación de inicio",
     "language": "Idioma",
-    "servicesNav": "Sesiones de fotos",
-    "workNav": "Arte y experiencias",
+    "servicesNav": "Fotografía",
+    "workNav": "Experiencias de arte",
     "designNav": "Diseño",
     "engineeringNav": "Ingeniería y tech",
     "heroTitle": "Hola, soy",
@@ -401,7 +401,7 @@
       "title": "Bodas y Parejas",
       "description": "Momentos atemporales de amor y conexión",
       "hero": {
-        "title": "Fotografía de Elopements y Parejas",
+        "title": "Elopements y parejas",
         "subtitle": "Fotógrafa en Vancouver para elopements, compromisos e historias de amor.",
         "cta": "Consultar"
       },

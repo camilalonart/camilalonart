@@ -17,7 +17,7 @@ const ReturnNav = styled.nav<{ $overlay: boolean }>`
   left: 0;
   z-index: 100;
   width: 100%;
-  background: transparent;
+  background: ${({ $overlay }) => $overlay ? 'linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent)' : 'transparent'};
   color: ${({ $overlay }) => $overlay ? '#fffdf8' : '#432c34'};
   font: 400 0.8rem/1.5 var(--font-montserrat), sans-serif;
   letter-spacing: 0;
@@ -44,6 +44,9 @@ const ReturnNav = styled.nav<{ $overlay: boolean }>`
   }
 
   a:hover { color: inherit; text-decoration: underline; }
+  button[aria-controls] > svg {
+    filter: ${({ $overlay }) => $overlay ? 'drop-shadow(0 1px 3px #000)' : 'none'};
+  }
 
   a:focus-visible, button:focus-visible {
     outline: 2px solid currentColor;
