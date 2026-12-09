@@ -1,0 +1,40 @@
+BUILD AND DEPLOY DIAGNOSIS
+Use after .ai/core.txt. Begin read-only. Relevant sources: package.json,
+next.config.js, .github/workflows/deploy.yml, scripts/check-export.cjs and the
+exact failing run/log. DEPLOYMENT.md is context; executable configuration wins.
+
+1. Capture the symptom, URL/locale, expected change, branch/commit and run ID.
+   Confirm git state and remote. Do not assume today's checkout is the commit
+   deployed in the previous conversation. Redact secrets from logs.
+2. Classify the first real failure:
+   dependencies/Node/lockfile -> install step;
+   translation/type/render -> prebuild or Next build;
+   generated images/route params -> generator/export;
+   assertion failure -> check:site;
+   artifact/permissions/environment -> Pages deploy;
+   live 404/stale view -> route artifact/custom domain/cache mapping.
+   Fix the root cause, not the last generic "exit code 1".
+3. Reproduce the smallest relevant command from quality.txt. Restore packages
+   only after a missing-dependency failure or an intended manifest change.
+   Do not clear caches, delete outputs, reinstall everything or rerun a failed
+   deployment without evidence. A genuine new cause gets a focused new step.
+4. GitHub Pages serves static output; do not fix a form by assuming an API route
+   runs there. Check trailing slash, URL case, generated EN/ES path, asset base,
+   canonical host, CNAME/.nojekyll and out contents as relevant to the symptom.
+5. For a live mismatch compare the expected commit/run, built artifact and live
+   response. Distinguish build success, deployment success and observed content.
+   Poll a known run with bounded waits; no endless rebuild/retry loop. If access
+   is missing, report exactly what could not be established.
+
+Publication/rollback
+Show exact change scope, target remote/branch/site and audience before asking for
+approval. Git push to main can deploy automatically; it is not merely backup.
+Inspect staged diff and generated output; never blindly git add everything.
+After an authorized release track that commit's workflow and verify affected
+live routes/locales. Do not describe a pending deployment as published.
+For rollback identify the last known-good commit/artifact and preview a
+non-destructive revert/redeployment. Obtain approval; do not force-push or reset
+other people's work. Preserve diagnostic evidence without private log payloads.
+
+Return the actual stage reached and any unresolved blocker. No speculative
+success claims or statement that a local fix is already live.

@@ -1,0 +1,45 @@
+TARGETED QUALITY AND RESPONSIVE ACCEPTANCE
+Use after .ai/core.txt. This owns the shared validation matrix; other playbooks
+add domain scenarios, not another full checklist. Recheck package.json first.
+
+Choose by change, not habit:
+- Instructions only: inspect references, command names and diff; no site build.
+- Text/dictionaries: npm run check:translations plus affected EN/ES rendering.
+- Types/components/routes/data: local installed TypeScript compiler
+  node node_modules/typescript/bin/tsc --noEmit when applicable; translations
+  for visible text, and build/export for static wiring or runtime changes.
+- Export/metadata/navigation/media pipeline: npm run build followed by
+  npm run check:site. Build includes prebuild locale/responsive generators and
+  postbuild export image optimization. It is not read-only.
+- Public content/release/workflows: node scripts/check-secrets.js plus relevant
+  checks above; the scanner is not a complete security audit.
+- npm run lint exists but inspect configuration before using it. Do not launch
+  an interactive setup or install tooling to make a task look validated.
+
+Only run installed/existing checks. Do not create a new test harness for a small
+content edit. If behavior changes, add focused assertions to the relevant
+existing checks where they can catch the regression. Never weaken a failing
+assertion to hide an unrelated failure. Report baseline failures separately.
+
+Browser pass for UI changes
+Use the existing dev server if appropriate; verify its port/process before
+starting another. Test 360 or 390px mobile, 768px tablet and 1440px desktop in
+both languages, plus 200% zoom and narrow landscape where relevant.
+Inspect horizontal overflow, text wrapping, crop/focal point, sticky headers,
+menu/dialog stacking and touch targets. Exercise keyboard-only navigation,
+visible focus, meaningful labels, Escape/focus return, and reduced motion.
+Check loading/empty/error states, first/last/one-item datasets, long text and
+broken image behavior. Validate contrast rather than judging by screenshot alone.
+Inspect relevant console/network errors without collecting private form values.
+Do not submit production forms or generate real customer traffic as a test.
+
+Performance
+Compare representative image transfer sizes and duplicate requests when changing
+media. Confirm correct sizes, lazy loading, stable dimensions and at most one
+priority LCP image. Profile a reported bottleneck before memoizing or virtualizing.
+Do not install a performance platform or claim performance gains without data.
+
+Completion
+Inspect final diff and generated files; preserve unrelated changes. Record what
+was actually exercised and any unavailable checks in the session. A successful
+build alone proves neither responsive quality nor a successful live deployment.

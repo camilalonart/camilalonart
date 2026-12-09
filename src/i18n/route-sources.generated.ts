@@ -41,6 +41,8 @@ import { metadata as metadata33 } from '@/app/(english)/photography/wedding-coup
 import { metadata as metadata34 } from '@/app/(english)/photography/wedding-couples/layout';
 import { metadata as metadata35 } from '@/app/(english)/portfolio/layout';
 import { metadata as metadata36 } from '@/app/(english)/tech/courses/layout';
+import { metadata as metadata37 } from '@/app/(english)/tech/engineering/page';
+import { metadata as metadata38 } from '@/app/(english)/tech/experience/page';
 
 type MetadataResolver = (props: { params: Record<string, string> }) => Metadata | Promise<Metadata>;
 export interface RouteSource {
@@ -86,4 +88,6 @@ export const routeSources: RouteSource[] = [
   { pattern: "/photography/wedding-couples", metadata: () => metadata34, params: undefined },
   { pattern: "/portfolio", metadata: () => metadata35, params: undefined },
   { pattern: "/tech/courses", metadata: () => metadata36, params: undefined },
+  { pattern: "/tech/engineering", metadata: () => metadata37, params: undefined },
+  { pattern: "/tech/experience", metadata: () => metadata38, params: undefined },
 ];

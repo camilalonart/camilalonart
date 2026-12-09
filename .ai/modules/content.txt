@@ -1,0 +1,43 @@
+CONTENT, PROJECTS, PRODUCTS AND METADATA
+Use after .ai/core.txt. Prefer a data-only edit when the existing renderer can
+represent the requested content. Trace the consumer before adding fields.
+
+Current source map (verify on each relevant task):
+- Paintings/collections: src/data/artPortfolio.ts. Read its current interfaces;
+  collections, earlyFirstPaintings, collaborations and selectedWorks exist.
+  Do not assume an otherProjects field from an old instruction.
+- UX/UI: src/data/uxuiProjects.ts. IDs currently match case-sensitive asset folder
+  names, with imageCount and optional descriptionEn/descriptionEs.
+- Wildlife: trace the page and src/utils/wildlifeUtils.ts before using
+  src/data/wildlifePhotos.ts; filename extensions and actual usage matter.
+- Experiences/events: src/components/artExperiences/data.ts.
+- Courses: inspect src/app/(english)/tech/courses and its localized content.
+- Products/shop/resume: locate the current route and data owner. No product
+  schema, admin uploader, shop or resume service is guaranteed by this toolkit.
+
+Procedure
+1. Assemble only necessary facts: stable ID, category/membership/order, bilingual
+   display text, assets, optional dimensions/date/credits, source and visibility.
+   Ask for missing required facts; leave optional facts absent rather than guess.
+   Never infer species, camera, employer achievements, year, price or rights.
+2. Find duplicates by ID/path and actual record, not by title alone. Preserve
+   existing URLs and references. For bulk input show additions/updates/conflicts
+   before destructive changes; malformed rows must be reported, not skipped.
+3. Edit the canonical typed data and localized counterpart together. Do not
+   force every entity into Painting or Gallery types. When extending a schema,
+   update readers, route params, localization, metadata, filters and checks.
+4. Product proposals should distinguish identity, bilingual copy, asset IDs,
+   country/provider URL, availability, currency and price provenance. Unknown
+   price is not zero; an inactive provider is not a working checkout. Prefer the
+   requested external-store model; do not add payments or order handling.
+5. For media attachments use media.txt. Verify paths/case, unique IDs, selected
+   works links, membership references and counts. Keep editorial text outside
+   generated files. For art, inspect the current materials/localization helpers
+   instead of relying on old command snippets.
+6. Inspect EN/ES listing and detail rendering, missing optional data, empty
+   datasets and direct route access. Regenerate owned outputs only if needed.
+
+Content is public once exported. Resume PDFs, client project screenshots, EXIF,
+contact details and product licensing require a deliberate publication decision.
+An uploader/CMS is a separate feature, not something these instructions install.
+Explain the one data location to edit next time, not a second catalog to maintain.

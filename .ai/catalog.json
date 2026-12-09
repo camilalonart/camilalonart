@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "purpose": "Repository-owned playbooks; Scout adapters and Claude commands reference these files, not copied rules.",
+  "skills": [
+    { "name": "camilalonart-site", "module": null, "trigger": "Route any website task; coordinate only the necessary modules." },
+    { "name": "camilalonart-design", "module": "design.txt", "trigger": "New page, subpage, section, visual identity, look and feel, reusable component." },
+    { "name": "camilalonart-galleries", "module": "galleries.txt", "trigger": "Gallery, collection, lightbox, ordering, filters, multi-collection photos." },
+    { "name": "camilalonart-content", "module": "content.txt", "trigger": "Paintings, projects, products, courses, resume, metadata, bulk content updates." },
+    { "name": "camilalonart-media", "module": "media.txt", "trigger": "Import photos or videos, WebP conversion, responsive assets, media metadata." },
+    { "name": "camilalonart-i18n", "module": "i18n.txt", "trigger": "English/Spanish components, translations, locale routes, language switching." },
+    { "name": "camilalonart-quality", "module": "quality.txt", "trigger": "Responsive behavior, accessibility, performance, regression or release readiness." },
+    { "name": "camilalonart-scripts", "module": "scripts.txt", "trigger": "Create or repair local scripts, generators, repeatable bulk operations." },
+    { "name": "camilalonart-actions", "module": "actions.txt", "trigger": "GitHub Actions, CI, workflow changes, permissions and artifact handling." },
+    { "name": "camilalonart-deploy", "module": "deploy.txt", "trigger": "Build or deploy failure, GitHub Pages, live-site mismatch, release or rollback." },
+    { "name": "camilalonart-privacy", "module": "privacy.txt", "trigger": "Hidden/unlisted page, SEO, sitemap, public-data exposure, resume privacy." },
+    { "name": "camilalonart-forms", "module": "forms.txt", "trigger": "Contact or booking form, external integration, submission validation." }
+  ]
+}

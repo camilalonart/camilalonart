@@ -1,0 +1,34 @@
+ENGLISH AND SPANISH
+Use after .ai/core.txt. Read I18N_README.md only as needed; live helpers/contracts
+are src/i18n/TranslationContext.tsx, routing.ts, navigation.ts, LocalizedLink.tsx,
+route-metadata.ts, seo-es.ts and scripts/generate-locale-routes.cjs.
+
+1. Search for the existing key/domain before adding a namespace. Use paired
+   en.json/es.json or the relevant *-content.en.json/*-content.es.json dictionaries,
+   or the established typed bilingual content fields. Do not duplicate a domain
+   into global dictionaries. Preserve placeholders and value shapes.
+2. Cover buttons, headings, alt/aria text, dialogs, loading/empty/error/success
+   states, form validation, metadata, breadcrumbs and structured data, not just
+   body paragraphs. Avoid sentences assembled from fragments.
+3. Preserve the repository's existing requirement to confirm new translated
+   copy with the user when not supplied/approved. Draft translations can be
+   proposed together; do not invent facts or silently publish unapproved copy.
+   Proper names, identifiers and technical trademarks do not need translation.
+4. Implement once under src/app/(english). npm run generate-locales writes thin
+   Spanish adapters and the route source registry. Do not hand-maintain copies
+   in src/app/(spanish)/es or edit route-sources.generated.ts directly.
+   Share dynamic patterns and generateStaticParams; inspect generated diffs.
+5. Use LocalizedLink, useLocalizedRouter or localizedPath as appropriate.
+   Asset/download URLs, fragments, external links, mailto and tel must not acquire
+   /es prefixes. Preserve query/hash and page state when switching language.
+6. Metadata must use the current route export pattern and seo-es text, reciprocal
+   language links/canonicals and matching html lang. Load privacy.txt for
+   unlisted/noindex routes instead of automatically adding every page to sitemap.
+7. Run npm run check:translations. For route/metadata changes build then check
+   the static export. Exercise fresh EN and ES loads and switching with forms,
+   dialogs, filters or gallery selection active; saved preference must not defeat
+   an explicit URL. Test accented text and longer Spanish labels on mobile.
+
+Never store a translated status string when the state should hold a key. Never
+persist form contents merely to retain state across a language switch. Missing
+keys or fallback-English output are failures, not acceptable bilingual coverage.

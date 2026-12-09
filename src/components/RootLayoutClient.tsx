@@ -23,6 +23,7 @@ export default function RootLayoutClient({
     || path === '/photography'
     || /^\/art(?:\/|$)/.test(path)
     || /^\/art-experiences(?:\/|$)/.test(path)
+    || /^\/tech\/(engineering|experience|courses)$/.test(path)
     || /^\/photography\/(pets|wedding-couples|headshots|family-maternity)$/.test(path);
 
   return (

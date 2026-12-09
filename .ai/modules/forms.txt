@@ -1,0 +1,31 @@
+FORMS AND EXTERNAL INTEGRATIONS
+Use after .ai/core.txt. Inspect the actual form and submission path, relevant
+hooks/useLocalizedForm.ts, lib/inquiryEmail.ts and next.config.js. Compare current
+provider/configuration with the source, not historical API documentation.
+
+1. Identify the real destination, data collected, required consent, response
+   contract and configured public endpoint. Static GitHub Pages cannot host the
+   repository's server API at runtime. Do not embed service-account credentials
+   or private API keys to work around that constraint.
+2. Reuse existing field/state/validation components. Keep typed fields and status
+   keys, EN/ES labels/errors, associated controls, focusable error summary and
+   accessible loading/submission feedback.
+3. Validate required fields, email/URL formats and bounds. Client validation is
+   UX, not a security boundary; identify provider/server validation separately.
+   Use explicit pending/success/error states, prevent accidental duplicate sends,
+   and retain user input on failure without persisting it in browser storage.
+4. Treat provider errors explicitly. Never show "sent" on timeout, rejected
+   requests, missing configuration or failed parsing. Do not log full form
+   contents or leak provider internals. External URLs must use intended schemes.
+5. Keep private secrets outside the browser bundle. NEXT_PUBLIC settings are
+   public even when supplied through GitHub Secrets. Avoid extra trackers,
+   analytics SDKs or third-party uploads without separate authorization.
+6. Exercise empty/invalid/valid input, unavailable provider, slow request,
+   double-click, keyboard, mobile and locale switch without lost values.
+   Use existing mocks/safe test endpoints where available. Do not submit to
+   production, email the owner or create real bookings as a test without preview
+   and explicit confirmation. State when end-to-end sending remains untested.
+
+Provider/account creation, billing, spam-service configuration and publishing
+new consent text are separate decisions. A working local form is not evidence
+that a production destination is configured.

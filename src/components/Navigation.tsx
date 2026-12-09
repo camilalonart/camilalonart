@@ -320,14 +320,6 @@ export default function Navigation() {
         { title: t('nav.uxUiDesign'), href: '/creative-services/ux-ui-design' },
         { title: t('nav.artClasses'), href: '/creative-services/art-classes' }
       ]
-    },
-    {
-      title: t('nav.tech'),
-      href: '/tech',
-      items: [
-        { title: t('nav.softwareEngineering'), href: '/tech/engineering' },
-        { title: t('nav.techCourses'), href: '/tech/courses' }
-      ]
     }
   ];
 
