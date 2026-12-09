@@ -56,9 +56,12 @@ query parameters and fragments remain intact. The title, metadata and document
 language update to match. Reloading loads the corresponding static locale page.
 
 The explicit URL always controls the language. A saved preference never overrides
-a deep link. At the English homepage, a saved Spanish choice or Spanish browser
-language offers a small optional suggestion; it does not silently redirect.
-Choosing either language saves that preference. No form drafts are stored.
+a deep link. On a first visit, a small non-blocking card in the bottom corner
+offers English and Spanish. Choosing a language caches it under `locale` in
+local storage and hides the card on future visits. Closing the card keeps and
+remembers the current page language. The header language menu remains available.
+If browser storage is blocked, the choice still works for the current visit.
+No form drafts are stored and no automatic language redirects occur.
 
 `LanguageSwitcher` uses language names and EN/ES codes, not national flags.
 Pages with no header language control receive a floating control. Active dialogs

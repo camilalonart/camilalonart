@@ -968,7 +968,7 @@ const data: ArtPortfolioData = {
       id: "otros",
       name: "Otros",
       period: "2023–2025",
-      description: "A collection of works that don't fit neatly into a single series — experiments, gifts, and quiet observations.",
+      description: "A collection of works that don't fit neatly into a single series: experiments, gifts, and quiet observations.",
       descriptionEs: "Una colección de obras que no encajan en una sola serie: experimentos, regalos y observaciones tranquilas.",
       paintings: [
         {

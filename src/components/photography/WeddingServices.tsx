@@ -18,6 +18,7 @@ const Section = styled.section`
   font-weight: 400;
   padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
   scroll-margin-top: 5rem;
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 `;
 
 const Inner = styled.div`
@@ -225,6 +226,7 @@ const Arrow = styled.button`
   line-height: 1;
 
   &:hover:not(:disabled) { background: #eee4de; }
+  &:focus-visible { outline: 2px solid #623b46; outline-offset: 3px; }
   &:disabled { opacity: 0.35; cursor: default; }
 `;
 

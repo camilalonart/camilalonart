@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useId, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 import { theme } from '../styles/theme';
 import { useTranslation } from '../i18n/TranslationContext';
 import { useDialog } from '@/hooks/useDialog';
@@ -7,6 +7,7 @@ import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import { createInquiryMailto } from '@/lib/inquiryEmail';
 import LanguageSwitcher from './LanguageSwitcher';
+import { weddingEditorial } from '@/data/weddingEditorial';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -18,11 +19,6 @@ const shimmer = keyframes`
   100% { background-position: 200% 0; }
 `;
 
-const float = keyframes`
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-`;
-
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
@@ -32,8 +28,9 @@ const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: ${theme.spacing.lg};
+  padding: clamp(12px, 3vw, 24px);
   animation: ${fadeIn} 0.3s ease-out;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 
 const ModalContent = styled.div<{ $embedded?: boolean }>`
@@ -42,13 +39,20 @@ const ModalContent = styled.div<{ $embedded?: boolean }>`
   max-width: ${props => props.$embedded ? '700px' : '600px'};
   width: 100%;
   margin: ${props => props.$embedded ? '0 auto' : '0'};
-  max-height: ${props => props.$embedded ? 'none' : '90vh'};
+  max-height: ${props => props.$embedded ? 'none' : 'calc(100dvh - 24px)'};
   overflow-y: ${props => props.$embedded ? 'visible' : 'auto'};
   position: relative;
   box-shadow: ${props => props.$embedded ? 'none' : '0 40px 80px rgba(0, 0, 0, 0.25)'};
   animation: ${fadeIn} 0.4s ease-out;
   
-  &::-webkit-scrollbar { width: 0; }
+  scrollbar-width: thin;
+  scrollbar-color: #796B5F #FDFBF9;
+  *, *::before, *::after { box-sizing: border-box; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #85634E; outline-offset: 4px; }
+  button, input, select, textarea { font-family: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    &, *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 `;
 
 const CloseButton = styled.button`
@@ -85,7 +89,7 @@ const FormHeader = styled.div`
     font-weight: 300;
     color: #4A4039;
     margin-bottom: 8px;
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-cormorant), serif;
     letter-spacing: 0.02em;
   }
   
@@ -128,6 +132,8 @@ const StepDot = styled.button<{ $active: boolean; $completed: boolean }>`
 
 const Form = styled.form`
   padding: 0 40px 40px;
+  .email-help { color: #69594C; font-size: 0.8rem; line-height: 1.8; margin: 1.25rem 0 0; overflow-wrap: anywhere; }
+  .email-help a { color: #85634E; text-underline-offset: 4px; display: inline-block; padding-block: 0.5rem; }
   
   @media (max-width: ${theme.breakpoints.md}) {
     padding: 0 24px 32px;
@@ -178,6 +184,8 @@ const InputGroup = styled.div`
 
 const Input = styled.input`
   width: 100%;
+  min-width: 0;
+  min-height: 50px;
   padding: 16px 0;
   border: none;
   border-bottom: 1px solid #998776;
@@ -244,7 +252,7 @@ const SelectWrapper = styled.div`
 
 const Select = styled.select`
   width: 100%;
-  padding: 16px 0;
+  padding: 16px 20px 16px 0;
   border: none;
   border-bottom: 1px solid #998776;
   font-size: 1.1rem;
@@ -290,7 +298,7 @@ const PackageCard = styled.button<{ $selected: boolean }>`
     border-color: #C9A050;
     transform: translateY(-2px);
   }
-  
+
   .icon {
     font-size: 1.5rem;
     margin-bottom: 8px;
@@ -311,7 +319,7 @@ const PackageCard = styled.button<{ $selected: boolean }>`
 
 const TwoColumn = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
   
   @media (max-width: ${theme.breakpoints.sm}) {
@@ -368,7 +376,7 @@ const Button = styled.button<{ $primary?: boolean; $loading?: boolean }>`
     cursor: not-allowed;
   }
   
-  ${props => props.$loading && `
+  ${props => props.$loading && css`
     background: linear-gradient(90deg, #C9A050 0%, #D4B76A 50%, #C9A050 100%);
     background-size: 200% 100%;
     animation: ${shimmer} 1.5s infinite;
@@ -385,42 +393,6 @@ const Spinner = styled.div`
   
   @keyframes spin {
     to { transform: rotate(360deg); }
-  }
-`;
-
-const SuccessContent = styled.div`
-  text-align: center;
-  padding: 60px 40px;
-  animation: ${fadeIn} 0.5s ease-out;
-  
-  .icon {
-    width: 80px;
-    height: 80px;
-    background: linear-gradient(135deg, #C9A050, #D4B76A);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 24px;
-    font-size: 2rem;
-    color: white;
-    animation: ${float} 2s ease-in-out infinite;
-  }
-  
-  h3 {
-    font-size: clamp(1.3rem, 3vw, 1.8rem);
-    color: #4A4039;
-    margin-bottom: 12px;
-    font-family: 'Playfair Display', serif;
-    font-weight: 400;
-  }
-  
-  p {
-    color: #69594C;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    max-width: 400px;
-    margin: 0 auto 32px;
   }
 `;
 
@@ -456,7 +428,8 @@ interface WeddingInquiryFormProps {
 }
 
 export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, embedded = false }: WeddingInquiryFormProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const editorial = weddingEditorial[locale];
   const id = useId();
   const dialogRef = useDialog(!embedded && isOpen, onClose);
   const { formRef, validate, onInput, onInvalid, onReset, resetValidation, summaryProps } = useLocalizedForm();
@@ -486,6 +459,17 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorKey, setErrorKey] = useState('');
+  const emailOnly = !FORMSPREE_ID && !WEDDING_SCRIPT_URL;
+  const emailHref = createInquiryMailto(t, 'sharedContent.email.weddingSubject', formData, {
+    package: Object.fromEntries(packages.map(pkg => [pkg.id, pkg.name])),
+    referral: { Friend: t(`${wf}.friendReferral`), Other: t(`${wf}.other`) },
+  });
+  const emailParameters = new URLSearchParams(emailHref.split('?')[1]);
+  const gmailHref = `https://mail.google.com/mail/?${new URLSearchParams({
+    view: 'cm', fs: '1', to: 'bycamilalonart@gmail.com',
+    su: emailParameters.get('subject') || '',
+    body: emailParameters.get('body') || '',
+  }).toString()}`;
 
   const totalSteps = 3;
   const previousStep = useRef(step);
@@ -494,7 +478,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
       formRef.current?.querySelector<HTMLElement>('fieldset:not(:disabled) input, fieldset:not(:disabled) textarea, fieldset:not(:disabled) button')?.focus();
       previousStep.current = step;
     }
-  }, [step]);
+  }, [step, formRef]);
   useEffect(() => {
     if (selectedPackage && ['Elopement', 'Engagement', 'Couples', 'Photobooks'].includes(selectedPackage)) {
       setFormData(data => ({ ...data, package: selectedPackage }));
@@ -525,9 +509,8 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
     }
     if (!validate()) return;
     
-    if (!FORMSPREE_ID && !WEDDING_SCRIPT_URL) {
-      setSubmitStatus('error');
-      setErrorKey('sharedContent.form.unavailable');
+    if (emailOnly) {
+      window.location.href = emailHref;
       return;
     }
 
@@ -632,7 +615,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               aria-pressed={formData.package === pkg.id}
               onClick={() => setFormData({...formData, package: pkg.id})}
             >
-              <div className="icon">{pkg.icon}</div>
+              <div className="icon" aria-hidden="true">{pkg.icon}</div>
               <div className="name">{pkg.name}</div>
               <div className="desc">{pkg.desc}</div>
             </PackageCard>
@@ -701,6 +684,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
         </InputGroup>
       </StepContent>
 
+      {emailOnly && <p className="email-help" id={`${id}-email-note`}>{editorial.formEmailHelp}</p>}
       <ButtonRow>
         {step > 1 && (
           <Button type="button" onClick={handlePrev} disabled={isSubmitting}>
@@ -712,18 +696,21 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
             {t(`${wf}.continue`)}
           </Button>
         ) : (
-          <Button type="submit" $primary disabled={isSubmitting} $loading={isSubmitting}>
-            {isSubmitting ? <><Spinner /> {t(`${wf}.sending`)}</> : t(`${wf}.send`)}
+          <Button type="submit" $primary disabled={isSubmitting} $loading={isSubmitting} aria-describedby={emailOnly ? `${id}-email-note` : undefined}>
+            {isSubmitting ? <><Spinner /> {t(`${wf}.sending`)}</> : emailOnly ? editorial.emailAction : t(`${wf}.send`)}
           </Button>
         )}
       </ButtonRow>
-      {((!FORMSPREE_ID && !WEDDING_SCRIPT_URL) || submitStatus === 'error') && (
-        <p>
-          {t('sharedContent.form.emailInquiry')}{' '}
-          <a href={createInquiryMailto(t, 'sharedContent.email.weddingSubject', formData, {
-            package: Object.fromEntries(packages.map(pkg => [pkg.id, pkg.name])),
-            referral: { Friend: t(`${wf}.friendReferral`), Other: t(`${wf}.other`) },
-          })}>bycamilalonart@gmail.com</a>
+      {(emailOnly || submitStatus === 'error') && (
+        <p className="email-help">
+          {emailOnly ? editorial.emailFallback : editorial.emailHelp}{' '}
+          <a href={emailHref}>bycamilalonart@gmail.com</a>
+          {step === totalSteps && (
+            <>{' · '}<a href={gmailHref} target="_blank" rel="noopener noreferrer"
+              onClick={event => { if (!validate()) event.preventDefault(); }}>
+              {locale === 'es' ? 'Abrir en Gmail (pestaña nueva)' : 'Open in Gmail (new tab)'}
+            </a></>
+          )}
         </p>
       )}
     </Form>
@@ -751,7 +738,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               $active={s === step}
               $completed={s < step}
               type="button"
-              aria-label={`${t('sharedContent.form.step')} ${s}`}
+              aria-label={`${t('sharedContent.form.step')} ${s}: ${editorial.formSteps[s - 1]}`}
               aria-current={s === step ? 'step' : undefined}
               disabled={isSubmitting || s > step + 1}
               onClick={() => s > step ? handleNext() : setStep(s)}
@@ -782,7 +769,7 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
               $active={s === step}
               $completed={s < step}
               type="button"
-              aria-label={`${t('sharedContent.form.step')} ${s}`}
+              aria-label={`${t('sharedContent.form.step')} ${s}: ${editorial.formSteps[s - 1]}`}
               aria-current={s === step ? 'step' : undefined}
               disabled={isSubmitting || s > step + 1}
               onClick={() => s > step ? handleNext() : setStep(s)}

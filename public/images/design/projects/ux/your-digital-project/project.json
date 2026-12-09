@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Your digital project", "es": "Tu proyecto digital" },
+  "description": {
+    "en": "Unpublished template. Replace with your own interface images and real project description.",
+    "es": "Plantilla sin publicar. Reemplaza con imágenes de tu interfaz y una descripción real del proyecto."
+  },
+  "order": 30
+}

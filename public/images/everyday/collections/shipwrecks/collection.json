@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Shipwrecks", "es": "Naufragios" },
+  "description": {
+    "en": "A collection in preparation for photographs of shipwrecks and their traces.",
+    "es": "Una colección en preparación para fotografías de naufragios y sus huellas."
+  },
+  "order": 50
+}

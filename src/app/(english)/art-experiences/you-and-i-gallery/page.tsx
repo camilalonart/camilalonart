@@ -10,6 +10,7 @@ import { AE, StarSpark } from "@/components/artExperiences/Doodles";
 import { useTranslation } from '@/i18n/TranslationContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useDialog } from '@/hooks/useDialog';
+import { GallerySortControl, photoSortMetadata, useGallerySort } from '@/components/GallerySorting';
 
 const fadeInUp = keyframes`
   from { opacity: 0; transform: translateY(24px); }
@@ -235,6 +236,8 @@ const LightboxCounter = styled.p`
 export default function YouAndIGalleryPage() {
   const { t } = useTranslation();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const sorting = useGallerySort(ALL_IMAGES, photoSortMetadata);
+  const images = sorting.items;
 
   const closeLightbox = () => setLightboxIndex(null);
   const dialogRef = useDialog(lightboxIndex !== null, closeLightbox);
@@ -275,8 +278,9 @@ export default function YouAndIGalleryPage() {
         </Hero>
 
         <GallerySection>
+          <GallerySortControl {...sorting} onChange={sort => { sorting.onChange(sort); closeLightbox(); }} />
           <PhotoGrid>
-            {ALL_IMAGES.map((src, i) => (
+            {images.map((src, i) => (
               <PhotoThumb
                 key={src}
                 type="button"
@@ -309,7 +313,7 @@ export default function YouAndIGalleryPage() {
           <LightboxNav $side="right" onClick={e => { e.stopPropagation(); next(); }} aria-label={t('experienceGallery.next')}>›</LightboxNav>
           <LightboxInner onClick={e => e.stopPropagation()}>
             <Image
-              src={ALL_IMAGES[lightboxIndex]}
+              src={images[lightboxIndex]}
               alt={`${t('experienceGallery.photo')} ${lightboxIndex + 1}`}
               width={1000}
               height={1000}

@@ -1289,9 +1289,9 @@ export default function FamilyMaternityPage() {
 
   return (
     <PageContainer>
-      <PhotographyNav />
       <Hero>
         <HeroImageSide>
+          <PhotographyNav appearance="overlay" />
           <ProtectedImage
             src="/images/family/baby/A7T03164.webp"
             alt={f('heroAlt')}

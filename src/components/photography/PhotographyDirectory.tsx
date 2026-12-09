@@ -2,6 +2,8 @@
 
 import styled from 'styled-components';
 import PhotographyNav from '@/components/PhotographyNav';
+import PhotographyEmail from './PhotographyEmail';
+import PhotographyContactFooter from './PhotographyContactFooter';
 import SecureImage from '@/components/SecureImage';
 import {
   photographyDirectoryCopy,
@@ -10,11 +12,15 @@ import {
 } from '@/data/photographyDirectory';
 import LocalizedLink from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
-import { SITE_CONFIG } from '@/lib/seo';
 
 const Page = styled.div`
-  background: #fbf8f2;
-  color: #292820;
+  --directory-paper: #f6f3eb;
+  --directory-ink: #302c29;
+  --directory-muted: #655d55;
+  --directory-line: #d6cec3;
+  --directory-accent: #e4d4c2;
+  background: var(--directory-paper);
+  color: var(--directory-ink);
   font: 400 1rem/1.7 var(--font-montserrat), sans-serif;
   letter-spacing: 0;
 
@@ -25,10 +31,10 @@ const Page = styled.div`
     line-height: 1.1;
   }
 
-  a:focus-visible {
+  a:focus-visible, button:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 5px;
-    box-shadow: 0 0 0 7px #fbf8f2;
+    box-shadow: 0 0 0 7px var(--directory-paper);
   }
 `;
 
@@ -43,6 +49,8 @@ const Hero = styled.header`
   gap: 2.5rem;
   padding-block: clamp(2.75rem, 7vw, 6rem);
   align-items: center;
+  position: relative;
+  border-bottom: 1px solid var(--directory-line);
 
   @media (min-width: 800px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -57,7 +65,7 @@ const Eyebrow = styled.p`
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #625446;
+  color: var(--directory-muted);
 `;
 
 const HeroCopy = styled.div`
@@ -72,7 +80,7 @@ const HeroCopy = styled.div`
   > p:not(:first-child) {
     max-width: 43ch;
     margin: 1.75rem 0;
-    color: #504b42;
+    color: var(--directory-muted);
     font-size: clamp(0.95rem, 1.25vw, 1.05rem);
   }
 `;
@@ -83,14 +91,16 @@ const ExploreLink = styled(LocalizedLink)`
   justify-content: space-between;
   gap: 1.25rem;
   min-height: 48px;
-  padding: 0.8rem 1.2rem;
-  border: 1px solid #292820;
-  background: #292820;
-  color: #fffdf8;
+  padding: 0.8rem 1.3rem;
+  border: 1px solid var(--directory-ink);
+  border-radius: 100px;
+  background: var(--directory-accent);
+  color: var(--directory-ink);
   font-size: 0.85rem;
   font-weight: 600;
 
-  &:hover { background: #494638; color: #fffdf8; }
+  &:hover { color: var(--directory-paper); background: var(--directory-ink); }
+  span { font-size: 1.2rem; }
 `;
 
 const HeroFigure = styled.figure`
@@ -103,13 +113,13 @@ const HeroFigure = styled.figure`
     aspect-ratio: 4 / 5;
     max-height: 610px;
     overflow: hidden;
-    border-radius: 45% 45% 2px 2px;
-    background: #e6d9cb;
+    border-radius: 48% 48% 4px 4px;
+    background: var(--directory-line);
   }
 
   figcaption {
     margin-top: 0.85rem;
-    color: #625446;
+    color: var(--directory-muted);
     font-size: 0.75rem;
     font-weight: 500;
     text-align: right;
@@ -121,141 +131,123 @@ const HeroFigure = styled.figure`
 `;
 
 const ServiceSection = styled.section`
-  border-top: 1px solid #d8cfc2;
   padding-block: clamp(2.5rem, 6vw, 5rem);
   scroll-margin-top: 1.5rem;
 `;
 
 const SectionHeader = styled.div`
   max-width: 700px;
-  margin-bottom: 1.75rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
 
   h2 {
     font: 500 clamp(2.3rem, 4.4vw, 3.65rem)/1.05 var(--font-cormorant), serif;
     letter-spacing: -0.035em;
   }
 
-  > p { margin-top: 1rem; color: #504b42; font-size: 0.95rem; }
-`;
-
-const ServiceShortcuts = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-`;
-
-const Shortcut = styled(LocalizedLink)<{ $accent: string }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid #c7bdae;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #37352d;
-
-  &::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: ${({ $accent }) => $accent};
-  }
-
-  &:hover { background: #eee7dc; color: #292820; }
+  > p { margin-top: 1rem; color: var(--directory-muted); font-size: 0.95rem; }
 `;
 
 const Grid = styled.div`
   display: grid;
-  gap: 1.5rem;
-
-  @media (min-width: 720px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
-  }
+  gap: clamp(1.5rem, 4vw, 3rem);
 `;
 
-const ServiceCard = styled.article<{ $background: string; $accent: string; $font: string }>`
+const ServiceCard = styled.article<{ $accent: string }>`
   --service-accent: ${({ $accent }) => $accent};
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #ded7cd;
-  border-top: 4px solid var(--service-accent);
-  background: ${({ $background }) => $background};
+  display: grid;
+  align-items: center;
+  gap: 1.75rem;
   scroll-margin-top: 1.5rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid var(--directory-line);
+  border-radius: 4px 32px 4px 4px;
+  background: #efe7dc;
+  &:nth-child(2n) { background: #f0e7df; border-radius: 32px 4px 4px 4px; }
+  &:nth-child(3n) { background: #ece8e2; }
 
   h3 {
-    font-family: ${({ $font }) => $font};
-    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--service-accent);
+    font: 500 clamp(2.3rem, 4vw, 3.5rem)/1.05 var(--font-cormorant), serif;
+    color: var(--directory-ink);
+  }
+
+  @media (min-width: 800px) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+
+    &:nth-child(even) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+
+    &:nth-child(even) > a { order: 2; }
   }
 `;
 
-const CardImage = styled.div`
+const CardImage = styled(LocalizedLink)`
+  display: block;
   position: relative;
-  aspect-ratio: 16 / 11;
-  background: #e5dfd6;
+  aspect-ratio: 4 / 3;
+  background: var(--directory-line);
   overflow: hidden;
+  border-radius: 3px;
+
+  img { filter: grayscale(1); transition: transform 0.6s ease; }
+  &:hover img { transform: scale(1.025); }
 `;
 
 const CardBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  min-width: 0;
+  padding-block: 0.5rem;
 
-  > span {
+  > p:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0 0 1.25rem;
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.09em;
     font-weight: 600;
     color: var(--service-accent);
-    margin-bottom: 0.8rem;
+
+    span:first-child {
+      font: italic 400 1.35rem/1 var(--font-cormorant), serif;
+      letter-spacing: 0;
+    }
   }
 
-  > p {
+  > p:not(:first-child) {
     margin: 1rem 0 1.5rem;
-    color: #49443e;
+    max-width: 43ch;
+    color: var(--directory-muted);
     font-size: 0.9rem;
     line-height: 1.8;
   }
+
+  h3 a:hover { color: var(--service-accent); }
 `;
 
 const CardActions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem 1.5rem;
   align-items: center;
-  margin-top: auto;
 
   a {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.65rem 0.85rem;
+    padding: 0.65rem 1rem;
     color: var(--service-accent);
     font-size: 0.8rem;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    border: 1px solid currentColor;
+    border-radius: 100px;
   }
 
-  a:first-child {
-    color: #fff;
-    background: var(--service-accent);
-    text-decoration: none;
-    border: 1px solid var(--service-accent);
-  }
-
-  a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  a:last-child { color: var(--directory-muted); border-color: transparent; font-weight: 400; }
+  a:hover { color: var(--directory-paper); background: var(--directory-ink); border-color: var(--directory-ink); }
 `;
 
 const Contact = styled.section`
@@ -265,11 +257,19 @@ const Contact = styled.section`
   align-items: center;
   gap: 1.5rem 3rem;
   padding-block: clamp(2.5rem, 6vw, 4rem);
-  border-top: 1px solid #d8cfc2;
+  border-top: 1px solid var(--directory-line);
+  scroll-margin-top: 2rem;
 
-  > div { max-width: 580px; }
-  h2 { font: 500 clamp(2rem, 4vw, 3rem)/1.15 var(--font-cormorant), serif; }
-  p { margin-top: 1rem; color: #504b42; font-size: 0.95rem; }
+  > div:first-child { max-width: 580px; }
+  > div:first-child > h2 { font: 500 clamp(2rem, 4vw, 3rem)/1.15 var(--font-cormorant), serif; }
+  > div:first-child > p { margin-top: 1rem; color: var(--directory-muted); font-size: 0.95rem; }
+  > button {
+    border: 1px solid var(--directory-ink);
+    border-radius: 100px;
+    background: var(--directory-ink);
+    color: var(--directory-paper);
+  }
+  > button:hover { background: var(--directory-accent); color: var(--directory-ink); }
 `;
 
 export default function PhotographyDirectory() {
@@ -277,8 +277,8 @@ export default function PhotographyDirectory() {
   const copy = photographyDirectoryCopy[locale];
 
   return (
-    <Page>
-      <PhotographyNav />
+    <Page data-photography-directory>
+      <PhotographyNav appearance="minimal" />
       <Inner>
         <Hero>
           <HeroCopy>
@@ -308,15 +308,8 @@ export default function PhotographyDirectory() {
             <h2 id="photography-services-title">{copy.servicesTitle}</h2>
             <p>{copy.servicesIntro}</p>
           </SectionHeader>
-          <ServiceShortcuts aria-label={copy.servicesLabel}>
-            {photographyDirectoryServices.map(service => (
-              <Shortcut key={service.id} href={`#${service.id}`} $accent={service.accent}>
-                {copy.services[service.id].title}
-              </Shortcut>
-            ))}
-          </ServiceShortcuts>
           <Grid>
-            {photographyDirectoryServices.map(service => {
+            {photographyDirectoryServices.map((service, index) => {
               const content = copy.services[service.id];
               const href = `/photography/${service.id}`;
               return (
@@ -324,22 +317,20 @@ export default function PhotographyDirectory() {
                   key={service.id}
                   id={service.id}
                   aria-labelledby={`${service.id}-title`}
-                  $background={service.background}
                   $accent={service.accent}
-                  $font={service.font}
                 >
-                  <CardImage>
+                  <CardImage href={`${href}/gallery/`} aria-label={`${copy.galleryAction}: ${content.title}`} data-photography-tile>
                     <SecureImage
                       src={service.image}
                       alt={content.imageAlt}
                       fill
-                      sizes="(max-width: 719px) 90vw, (max-width: 1280px) 44vw, 550px"
+                      sizes="(max-width: 799px) 90vw, (max-width: 1280px) 46vw, 550px"
                       style={{ objectPosition: service.imagePosition }}
                     />
                   </CardImage>
                   <CardBody>
-                    <span>{content.category}</span>
-                    <h3 id={`${service.id}-title`}>{content.title}</h3>
+                    <p><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{content.category}</span></p>
+                    <h3 id={`${service.id}-title`}><LocalizedLink href={href}>{content.title}</LocalizedLink></h3>
                     <p>{content.description}</p>
                     <CardActions>
                       <LocalizedLink href={href} aria-label={`${copy.serviceAction}: ${content.title}`}>
@@ -356,15 +347,14 @@ export default function PhotographyDirectory() {
           </Grid>
         </ServiceSection>
 
-        <Contact aria-labelledby="photography-contact-title">
+        <Contact id="photography-contact" aria-labelledby="photography-contact-title">
           <div>
             <h2 id="photography-contact-title">{copy.contactTitle}</h2>
             <p>{copy.contactDescription}</p>
           </div>
-          <ExploreLink href={`mailto:${SITE_CONFIG.contact.email}`}>
-            {copy.contactAction}<span aria-hidden="true">↗</span>
-          </ExploreLink>
+          <PhotographyEmail />
         </Contact>
+        <PhotographyContactFooter />
       </Inner>
     </Page>
   );

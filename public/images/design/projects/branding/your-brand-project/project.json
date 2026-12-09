@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Your brand project", "es": "Tu proyecto de marca" },
+  "description": {
+    "en": "Unpublished template. Replace with an honest description of your own project.",
+    "es": "Plantilla sin publicar. Reemplaza con una descripción real de tu propio proyecto."
+  },
+  "order": 10
+}

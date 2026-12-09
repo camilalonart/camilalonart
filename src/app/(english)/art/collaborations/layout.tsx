@@ -2,7 +2,7 @@ import React from 'react';
 import { generateMetadata, SEO_IMAGES } from '@/lib/seo';
 
 export const metadata = generateMetadata({
-  title: 'Art Collaborations — Camila Londoño',
+  title: 'Art Collaborations | Camila Londoño',
   description: 'Discover creative collaborations and commissioned projects by artist Camila Londoño.',
   path: '/art/collaborations/',
   images: [{ url: SEO_IMAGES.art, alt: 'Artwork by Camila Londoño' }],

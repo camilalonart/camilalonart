@@ -366,11 +366,11 @@ export default function CreativeCornerSection() {
           <TestimonialsGrid>
             <TestimonialCard>
               <TestimonialText>{t('artExperiences.creativeCorner.testimonial1')}</TestimonialText>
-              <TestimonialAuthor>— {t('artExperiences.creativeCorner.testimonial1Author')}</TestimonialAuthor>
+              <TestimonialAuthor>{t('artExperiences.creativeCorner.testimonial1Author')}</TestimonialAuthor>
             </TestimonialCard>
             <TestimonialCard>
               <TestimonialText>{t('artExperiences.creativeCorner.testimonial2')}</TestimonialText>
-              <TestimonialAuthor>— {t('artExperiences.creativeCorner.testimonial2Author')}</TestimonialAuthor>
+              <TestimonialAuthor>{t('artExperiences.creativeCorner.testimonial2Author')}</TestimonialAuthor>
             </TestimonialCard>
           </TestimonialsGrid>
         </TestimonialsSection>

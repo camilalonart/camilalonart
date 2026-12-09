@@ -23,7 +23,7 @@ const Nav = styled.nav<{ $scrolled: boolean }>`
   padding: 0 clamp(0.75rem, 4vw, 3.5rem);
   min-height: 68px;
   transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
-  background: rgba(245, 239, 224, 0.98);
+  background: ${p => p.$scrolled ? 'rgba(245, 239, 224, 0.85)' : 'transparent'};
   box-shadow: ${p => p.$scrolled ? `0 2px 20px rgba(44, 36, 22, 0.08)` : 'none'};
   border-bottom: 1px solid ${p => p.$scrolled ? `rgba(74, 114, 168, 0.15)` : 'transparent'};
   backdrop-filter: ${p => p.$scrolled ? 'blur(12px)' : 'none'};

@@ -5,6 +5,7 @@ import Link from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
 import { SITE_CONFIG } from '@/lib/seo';
 import { serviceGuides, serviceGuideLabels, type ServiceGuideId } from '@/data/serviceGuides';
+import SecureImage from '@/components/SecureImage';
 
 interface GuidePalette {
   background: string;
@@ -154,6 +155,48 @@ const EmailNote = styled.div`
   && p { font-size: 0.875rem; }
 `;
 
+const FamilySection = styled(Section)`
+  background: #f5ede8;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  ${Inner} { max-width: 1200px; }
+  .family-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .family-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 100px 100px 12px 12px; }
+  ${Eyebrow} { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+  && h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 400; }
+  ${Steps} {
+    gap: 1.25rem;
+    margin-block: 2.5rem;
+    li { border: 0; border-radius: 24px; padding: clamp(1.25rem, 3vw, 2rem); background: #fffaf4; }
+    li:nth-child(2) { background: #e3e8da; }
+    li:nth-child(3) { background: #efe0d5; }
+    span { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #879582; border-radius: 50%; margin-bottom: 1.25rem; }
+    svg { width: 26px; height: 26px; }
+    h3 { font: 500 1.65rem/1.2 var(--font-cormorant), serif; }
+  }
+  ${Questions} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    border: 0;
+    details { border: 1px solid #ccd3c4; border-radius: 16px; padding-inline: 1rem; background: #fffaf4; }
+  }
+  ${Actions} {
+    a { border-radius: 28px; padding: 0.85rem 1.25rem; border: 1px solid var(--guide-accent); text-decoration: none; }
+    a:hover { background: #e3e8da; }
+    a[data-inquiry]:hover { background: #303c32; }
+  }
+  ${EmailNote} { max-width: 65ch; }
+  @media (max-width: 700px) {
+    .family-intro, ${Questions} { grid-template-columns: minmax(0, 1fr); }
+    .family-photo { max-height: 320px; }
+  }
+`;
+
 export default function ServiceGuide({ service }: { service: ServiceGuideId }) {
   const { locale } = useTranslation();
   const copy = serviceGuides[service][locale];
@@ -161,17 +204,33 @@ export default function ServiceGuide({ service }: { service: ServiceGuideId }) {
   const palette = palettes[service];
   const headingId = `service-guide-${service}`;
   const emailHref = `mailto:${SITE_CONFIG.contact.email}?subject=${encodeURIComponent(copy.subject)}&body=${encodeURIComponent(copy.prompts.join('\n\n'))}`;
+  const isFamily = service === 'family';
+  const GuideSection = isFamily ? FamilySection : Section;
 
   return (
-    <Section $palette={palette} aria-labelledby={headingId}>
+    <GuideSection $palette={palette} aria-labelledby={headingId} data-family-guide={isFamily || undefined}>
       <Inner>
-        <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <h2 id={headingId}>{copy.title}</h2>
-        <Intro><p>{copy.intro}</p></Intro>
+        <div className={isFamily ? 'family-intro' : undefined}>
+          {isFamily && <div className="family-photo">
+            <SecureImage src="/images/family/baby/A7T02099-2.webp" alt="" fill
+              sizes="(max-width: 700px) 90vw, (max-width: 1300px) 42vw, 520px" />
+          </div>}
+          <div>
+            <Eyebrow>{copy.eyebrow}</Eyebrow>
+            <h2 id={headingId}>{copy.title}</h2>
+            <Intro><p>{copy.intro}</p></Intro>
+          </div>
+        </div>
         <Steps>
           {copy.steps.map((step, index) => (
             <li key={index}>
-              <span aria-hidden="true">0{index + 1}</span>
+              <span aria-hidden="true">{isFamily
+                ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                    {index === 0 ? <path d="M12 20S3 14 3 8a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z" />
+                      : index === 1 ? <><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-8h6v8" /></>
+                        : <><circle cx="12" cy="12" r="9" /><path d="M12 6v6l4 2" /></>}
+                  </svg>
+                : `0${index + 1}`}</span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
             </li>
@@ -191,6 +250,6 @@ export default function ServiceGuide({ service }: { service: ServiceGuideId }) {
         </Actions>
         <EmailNote><p>{labels.emailNote}</p></EmailNote>
       </Inner>
-    </Section>
+    </GuideSection>
   );
 }

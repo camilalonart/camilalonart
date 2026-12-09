@@ -1,0 +1,18 @@
+{
+  "published": true,
+  "title": { "en": "By the water", "es": "Junto al agua" },
+  "description": {
+    "en": "Light, colour and reflections on the water.",
+    "es": "Luz, color y reflejos sobre el agua."
+  },
+  "order": 20,
+  "cover": "A7T02673.webp",
+  "photos": {
+    "A7T02673.webp": {
+      "alt": {
+        "en": "An orange rowboat on dark blue water with reflections of light.",
+        "es": "Un bote de remos naranja sobre agua azul oscura con reflejos de luz."
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "projects": [],
+  "legacy": [
+    {
+      "id": "Alfred",
+      "cover": {
+        "src": "/images/uxuidesign/Alfred/thumbnail.webp",
+        "alt": {
+          "en": "Alfred: project preview",
+          "es": "Alfred: vista previa del proyecto"
+        },
+        "width": 1046,
+        "height": 730,
+        "caption": null
+      },
+      "photos": [
+        {
+          "src": "/images/uxuidesign/Alfred/img1.webp",
+          "alt": {
+            "en": "Alfred: product screen 1",
+            "es": "Alfred: pantalla de producto 1"
+          },
+          "width": 1400,
+          "height": 939,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img2.webp",
+          "alt": {
+            "en": "Alfred: product screen 2",
+            "es": "Alfred: pantalla de producto 2"
+          },
+          "width": 1400,
+          "height": 4511,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img3.webp",
+          "alt": {
+            "en": "Alfred: product screen 3",
+            "es": "Alfred: pantalla de producto 3"
+          },
+          "width": 1400,
+          "height": 933,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img4.webp",
+          "alt": {
+            "en": "Alfred: product screen 4",
+            "es": "Alfred: pantalla de producto 4"
+          },
+          "width": 1400,
+          "height": 788,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img5.webp",
+          "alt": {
+            "en": "Alfred: product screen 5",
+            "es": "Alfred: pantalla de producto 5"
+          },
+          "width": 1400,
+          "height": 939,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img6.webp",
+          "alt": {
+            "en": "Alfred: product screen 6",
+            "es": "Alfred: pantalla de producto 6"
+          },
+          "width": 1400,
+          "height": 933,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Alfred/img7.webp",
+          "alt": {
+            "en": "Alfred: product screen 7",
+            "es": "Alfred: pantalla de producto 7"
+          },
+          "width": 1400,
+          "height": 933,
+          "caption": null
+        }
+      ]
+    },
+    {
+      "id": "Cleverlynk",
+      "cover": {
+        "src": "/images/uxuidesign/Cleverlynk/thumbnail.webp",
+        "alt": {
+          "en": "Cleverlynk: project preview",
+          "es": "Cleverlynk: vista previa del proyecto"
+        },
+        "width": 2032,
+        "height": 1318,
+        "caption": null
+      },
+      "photos": [
+        {
+          "src": "/images/uxuidesign/Cleverlynk/img1.webp",
+          "alt": {
+            "en": "Cleverlynk: product screen 1",
+            "es": "Cleverlynk: pantalla de producto 1"
+          },
+          "width": 1400,
+          "height": 5793,
+          "caption": null
+        },
+        {
+          "src": "/images/uxuidesign/Cleverlynk/img2.webp",
+          "alt": {
+            "en": "Cleverlynk: product screen 2",
+            "es": "Cleverlynk: pantalla de producto 2"
+          },
+          "width": 1400,
+          "height": 3468,
+          "caption": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Your content project", "es": "Tu proyecto de contenido" },
+  "description": {
+    "en": "Unpublished template. Add your own photographs and describe the work before publishing.",
+    "es": "Plantilla sin publicar. Agrega tus fotografías y describe el trabajo antes de publicar."
+  },
+  "order": 20
+}

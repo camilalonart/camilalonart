@@ -671,7 +671,7 @@ function PaintingCard({ painting }: { painting: PaintingEntry }) {
     >
       <ResponsiveImage
         src={painting.image}
-        alt={`${painting.title} — ${localizedMaterials(painting.materials, locale)}, ${painting.year}`}
+        alt={`${painting.title}: ${localizedMaterials(painting.materials, locale)}, ${painting.year}`}
         loading="lazy"
         sizes="auto, (max-width: 500px) 100vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
         draggable={false}

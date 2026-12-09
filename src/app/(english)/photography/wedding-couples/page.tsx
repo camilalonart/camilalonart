@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { theme } from "@/styles/theme";
-import ContactForm from "@/components/ContactForm";
 import PhotographyNav from "@/components/PhotographyNav";
 import ProtectedImage from "@/components/ProtectedImage";
 import WeddingInquiryForm from "@/components/WeddingInquiryForm";
@@ -11,7 +10,6 @@ import ImageModal from "@/components/ImageModal";
 import { useTranslation } from "@/i18n/TranslationContext";
 import Link from '@/i18n/LocalizedLink';
 import WeddingServices from '@/components/photography/WeddingServices';
-import ServiceGuide from '@/components/ServiceGuide';
 import LocalizedStructuredData from '@/components/LocalizedStructuredData';
 import { SITE_CONFIG } from '@/lib/seo';
 import {
@@ -26,6 +24,15 @@ const PageContainer = styled.div`
   margin: 0 auto;
   overflow-x: hidden;
   position: relative;
+  background: ${theme.colors.background.main};
+
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid #796B5F;
+    outline-offset: 5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 
   button[aria-haspopup="dialog"] {
     width: 100%;
@@ -80,6 +87,7 @@ const Hero = styled.section`
   align-items: center;
   overflow: hidden;
   padding: ${theme.spacing.md};
+  background: ${theme.colors.background.dark};
 
   &::before {
     content: '';
@@ -129,11 +137,15 @@ const HeroContent = styled.div`
   max-width: 1000px;
   
   h1 {
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 300;
-    letter-spacing: 0.2em;
+    font-family: var(--font-cormorant), serif;
+    font-size: clamp(2.25rem, 5vw, 4.25rem);
+    font-weight: 400;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    line-height: 1.2;
+    text-wrap: balance;
+    line-height: 1.15;
+    max-width: 18ch;
+    margin: 0 auto 1.5rem;
   }
 
   p {
@@ -152,8 +164,8 @@ const HeroContent = styled.div`
     padding: ${theme.spacing.lg};
     
     h1 {
-      font-size: 1.6rem;
-      letter-spacing: 0.15em;
+      font-size: clamp(1.75rem, 7.5vw, 2.75rem);
+      letter-spacing: 0.04em;
     }
     
     h3 {
@@ -379,6 +391,7 @@ const HeroButton = styled.button`
     transform: translateY(0);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   }
+  &:focus-visible { outline: 3px solid white; outline-offset: 5px; }
 
   @media (max-width: ${theme.breakpoints.md}) {
     max-width: 250px;
@@ -837,12 +850,15 @@ const ProcessContainer = styled.div`
   }
 `;
 
-const ProcessSteps = styled.div`
+const ProcessSteps = styled.ol`
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: ${theme.spacing.xl};
   position: relative;
   z-index: 1;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 
   @media (max-width: ${theme.breakpoints.md}) {
     grid-template-columns: 1fr;
@@ -850,13 +866,14 @@ const ProcessSteps = styled.div`
   }
 `;
 
-const ProcessStep = styled.div`
+const ProcessStep = styled.li`
   text-align: center;
   position: relative;
+  min-width: 0;
 
   @media (max-width: ${theme.breakpoints.md}) {
     display: grid;
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: 80px minmax(0, 1fr);
     gap: ${theme.spacing.xl};
     text-align: left;
   }
@@ -875,7 +892,7 @@ const StepNumber = styled.div`
   margin: 0 auto ${theme.spacing.lg};
   position: relative;
   z-index: 2;
-  
+
   @media (max-width: ${theme.breakpoints.md}) {
     margin: 0;
   }
@@ -951,7 +968,8 @@ const GalleryLink = styled.div`
 const InquirySection = styled.section`
   padding: ${theme.spacing['4xl']} ${theme.spacing['2xl']};
   background: ${theme.colors.background.light};
-  
+  scroll-margin-top: 5rem;
+
   h2 {
     text-align: center;
     color: #796B5F;
@@ -1082,7 +1100,7 @@ export default function WeddingCouplesPage() {
         en={[weddingServiceSchema, weddingBreadcrumbSchema]}
         es={[spanishWeddingServiceSchema, spanishWeddingBreadcrumbSchema]}
       />
-      <PhotographyNav />
+      <PhotographyNav appearance="overlay" />
       <Hero>
         <HeroImageContainer>
           <ProtectedImage
@@ -1110,32 +1128,15 @@ export default function WeddingCouplesPage() {
         </p>
       </IntroSection>
 
-      <ServiceGuide service="wedding" />
-
-      <SectionDivider>
+      <SectionDivider data-wedding-intro-photos>
         <DividerImage $span={4}>
-          <ProtectedImage
-            src="/images/wedding/A7T00021.webp"
-            alt={copy('couple')}
-            height="100%"
-            quality={75}
-          />
+          <ProtectedImage src="/images/wedding/A7T00021.webp" alt={copy('couple')} height="100%" quality={75} />
         </DividerImage>
         <DividerImage $span={3} $isMiddle>
-          <ProtectedImage
-            src="/images/wedding/A7T01233Crop.webp"
-            alt={copy('rings')}
-            height="100%"
-            quality={75}
-          />
+          <ProtectedImage src="/images/wedding/A7T01233Crop.webp" alt={copy('rings')} height="100%" quality={75} />
         </DividerImage>
         <DividerImage $span={5}>
-          <ProtectedImage
-            src="/images/wedding/A7T09955.webp"
-            alt={copy('kiss')}
-            height="100%"
-            quality={75}
-          />
+          <ProtectedImage src="/images/wedding/A7T09955.webp" alt={copy('kiss')} height="100%" quality={75} />
         </DividerImage>
       </SectionDivider>
 
@@ -1168,13 +1169,13 @@ export default function WeddingCouplesPage() {
         </DividerImage>
       </SectionDivider>
 
-      <ProcessSection>
-        <h2>{t(`${w}.process.heading`)}</h2>
+      <ProcessSection aria-labelledby="wedding-process-heading" data-wedding-process>
+        <h2 id="wedding-process-heading">{t(`${w}.process.heading`)}</h2>
         <ProcessContainer>
           <ProcessSteps>
             {processSteps.map((step, i) => (
               <ProcessStep key={i}>
-                <StepNumber>{i + 1}</StepNumber>
+                <StepNumber aria-hidden="true">{i + 1}</StepNumber>
                 <StepContent>
                   <h3>{step.title}</h3>
                   <p>{step.desc}</p>
@@ -1212,7 +1213,7 @@ export default function WeddingCouplesPage() {
         </DividerImage>
       </SectionDivider>
 
-      <GalleryLink>
+      <GalleryLink data-wedding-gallery>
         <h2>{t(`${w}.gallerySection.heading`)}</h2>
         <p>{t(`${w}.gallerySection.description`)}</p>
         <Link href="/photography/wedding-couples/gallery/">{t(`${w}.gallerySection.cta`)}</Link>
@@ -1245,7 +1246,7 @@ export default function WeddingCouplesPage() {
         </DividerImage>
       </SectionDivider>
 
-      <TestimonialSection>
+      <TestimonialSection data-wedding-testimonial>
         <TestimonialContainer>
           <TestimonialContent>
             <div className="stars">★★★★★</div>
@@ -1267,7 +1268,7 @@ export default function WeddingCouplesPage() {
         </TestimonialContainer>
       </TestimonialSection>
 
-      <InquirySection>
+      <InquirySection id="wedding-inquiry" aria-label={t(`${w}.form.heading`)}>
         <InquiryFormContainer>
           <WeddingInquiryForm
             isOpen={true}

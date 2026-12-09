@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Street photography", "es": "Fotografía callejera" },
+  "description": {
+    "en": "An ongoing collection for observations of everyday life in the streets.",
+    "es": "Una colección en preparación para observar la vida cotidiana en las calles."
+  },
+  "order": 20
+}

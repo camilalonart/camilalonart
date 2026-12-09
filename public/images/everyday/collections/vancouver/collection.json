@@ -1,0 +1,9 @@
+{
+  "published": false,
+  "title": { "en": "Vancouver", "es": "Vancouver" },
+  "description": {
+    "en": "A collection in preparation for everyday photographs from Vancouver.",
+    "es": "Una colección en preparación para fotografías cotidianas de Vancouver."
+  },
+  "order": 40
+}

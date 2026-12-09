@@ -29,7 +29,7 @@
     "links": {
       "art": { "title": "Paintings & collections", "description": "Explore my paintings and the stories behind them." },
       "wildlife": { "title": "Wildlife photography", "description": "Meet animals through my lens." },
-      "design": { "title": "UX/UI design", "description": "Explore my digital design projects." },
+      "design": { "title": "Design", "description": "Explore branding, content for brands and UX/UI design." },
       "experiences": { "title": "Art experiences", "description": "Discover paint & sip and creative gatherings." },
       "wedding": { "title": "Weddings & couples", "description": "Explore photography for your shared moments." },
       "pets": { "title": "Pet photography", "description": "Browse pet portraits and session details." },
@@ -101,17 +101,19 @@
     "tryAgain": "Try Again"
   },
   "homepage": {
-    "studioLocation": "Art, photography & creative experiences · Vancouver",
-    "studioIntro": "A moment worth keeping. A painting that feels like home. An idea ready to come to life. I'm a Colombian artist and engineer in Vancouver, creating through photography, painting and design.",
+    "studioIntro": "I'm an artist and engineer. Here you'll find my photography services, paintings, creative gatherings and design work.",
     "compareSessions": "Find the right photo session",
-    "homeLabel": "Camilalonart — home",
+    "homeLabel": "Camilalonart · home",
     "navigation": "Homepage navigation",
     "language": "Language",
-    "servicesNav": "Photo sessions",
-    "workNav": "Personal work",
+    "servicesNav": "Photography",
+    "workNav": "Art experiences",
+    "designNav": "Design",
+    "engineeringNav": "Engineering & tech",
     "heroTitle": "Hi, I'm",
     "heroEmphasis": "Camila.",
-    "facets": "Artist · Photographer · Designer · Software engineer",
+    "facets": "Artist · Photographer · Designer · Engineer",
+    "portraitCaption": "Artist & engineer · Vancouver, BC",
     "workWithMe": "Work with me",
     "exploreMyWork": "Explore my work",
     "inquire": "Let's talk",
@@ -140,17 +142,49 @@
         "description": "Explore my UX/UI projects and how I solve problems."
       }
     },
-    "servicesEyebrow": "01 / Behind the camera",
-    "servicesTitle": "Your people. Your moments.",
-    "servicesIntro": "A love story, a growing family, your favourite furry face or a fresh start. Find the session that feels like you, with details and a way to get in touch.",
+    "directory": {
+      "photography": {
+        "title": "Find a photo session",
+        "description": "Couples, pets, families, headshots & events."
+      },
+      "art": {
+        "title": "Explore art or make some",
+        "description": "Paintings, personal photography & creative gatherings."
+      },
+      "design": {
+        "title": "Design",
+        "description": "Ideas, products & digital experiences."
+      },
+      "engineering": {
+        "title": "Engineering & tech",
+        "description": "Software, systems & technology."
+      }
+    },
+    "cards": {
+      "wedding": "Weddings, elopements and time together.",
+      "pets": "Portraits with your favourite companion.",
+      "family": "Maternity, babies and your growing family.",
+      "headshots": "Individual portraits and team headshots.",
+      "art": "Original paintings, collections and their stories.",
+      "art-experiences": "Art classes, paint & sip and creative gatherings.",
+      "wildlife": "Animals and the places they call home.",
+      "everyday": "Small details, passing light and moments worth noticing."
+    },
+    "servicesEyebrow": "03 / Photography",
+    "servicesTitle": "Photo sessions & events.",
+    "servicesIntro": "Choose your occasion. Explore the photos, session details and ways to get in touch.",
     "viewService": "Explore this service",
-    "workEyebrow": "02 / Personal work",
-    "workTitle": "Just here to wander? Welcome.",
-    "workIntro": "You don't need a project in mind. Explore my paintings, meet a few wild creatures and see what catches your eye.",
+    "artPortfolioAction": "Art portfolio",
+    "artPortfolioEyebrow": "02 / Art",
+    "artPortfolioExplore": "Explore paintings & collections",
+    "workEyebrow": "04 / Art & experiences",
+    "workTitle": "Look closer. Pick up a brush.",
+    "workIntro": "Browse my personal work or join a creative gathering. Each has its own space here.",
     "exploreCollection": "Explore the collection",
-    "processEyebrow": "03 / Let's connect",
-    "processTitle": "It starts with a conversation.",
-    "processIntro": "Have a session, an artwork or a creative project in mind? Tell me a little about it.",
+    "collectionComingSoon": "Collection in preparation",
+    "processEyebrow": "01 / Get in touch",
+    "processTitle": "What do you have in mind?",
+    "processIntro": "Ask about a session, an artwork or a project.",
     "process": {
       "share": {
         "title": "Share your idea",
@@ -165,9 +199,20 @@
         "description": "Bring your story, your people or your ideas. We'll shape the next steps around your project."
       }
     },
-    "aboutTitle": "A little about Camila",
-    "aboutIntro": "I'm a Colombian artist and engineer based in Vancouver. Everyday stories, belonging and the small things we often miss find their way into my paintings. This is a space for that curiosity, through art, photography and design.",
+    "profileEyebrow": "03 / About & career",
+    "profileTitle": "Art, design & engineering.",
+    "profileIntro": "Painting, photography, design and engineering are all part of my practice.",
+    "aboutTitle": "I'm Camila Londoño.",
+    "aboutIntro": "I'm a Colombian artist and engineer based in Vancouver. My paintings explore everyday stories and belonging, working with materials from oil paint to watercolour and chalk. My background in engineering brings structure to that intuitive work.",
     "aboutLink": "Meet the artist",
+    "designEyebrow": "06 / Design",
+    "designTitle": "Design.",
+    "designIntro": "Branding, content for brands and UX/UI. Find the right creative direction for your project.",
+    "designLink": "Explore design services",
+    "engineeringEyebrow": "05 / Engineering & tech",
+    "engineeringTitle": "Engineering & tech.",
+    "engineeringIntro": "My work in software, systems and technology.",
+    "linkedinLink": "View my LinkedIn profile",
     "instagramLink": "Instagram · @camilalonart",
     "faqTitle": "Before you get in touch",
     "faq": {
@@ -195,10 +240,12 @@
       "pets": "A black-and-white portrait of a golden retriever",
       "family": "A black-and-white outdoor portrait of a young child",
       "headshots": "Studio portrait of a person wearing a black turtleneck",
-      "art-experiences": "Blue line illustration of brushes, paint, a canvas and wine glasses",
+      "portrait": "Camila Londoño, Colombian artist and engineer",
+      "art-experiences": "A creative painting gathering with You & I Paint",
       "ux-ui": "Alfred interface design project with illustrated blue screens",
       "art": "Carrying Home, a mixed-media portrait layered with palm trees and houses",
-      "wildlife": "A small orange frog among green leaves"
+      "wildlife": "A small orange frog among green leaves",
+      "everyday": "A purple wildflower among leaves and grass"
     }
   },
   "home": {
@@ -233,7 +280,7 @@
       "description": "Original paintings, drawings, and digital artwork."
     },
     "artExperiences": {
-      "title": "Art Experiences",
+      "title": "Art Experiences & Classes",
       "description": "Paint & sip events, creative community & art instruction in Vancouver."
     },
     "wildlifePhotography": {
@@ -354,7 +401,7 @@
       "title": "Wedding & Couples",
       "description": "Timeless moments of love and connection",
       "hero": {
-        "title": "Elopement & Couples Photography",
+        "title": "Elopements & couples",
         "subtitle": "Vancouver-based photography for elopements, engagements, and love stories.",
         "cta": "Inquire Now"
       },
@@ -679,7 +726,7 @@
     "youAndIPaint": {
       "eyebrow": "Also teaching with",
       "title": "you & i paint",
-      "body": "I am proud to be an instructor for You & I Paint, a luxury paint & sip company known for elegant, elevated art experiences. I have led both public and private events for a wide range of audiences and occasions — from intimate celebrations to corporate events. From stylish venues to cozy private homes, every event is designed to inspire creativity and connection.",
+      "body": "I am proud to be an instructor for You & I Paint, a luxury paint & sip company known for elegant, elevated art experiences. I have led both public and private events for a wide range of audiences and occasions, from intimate celebrations to corporate events. From stylish venues to cozy private homes, every event is designed to inspire creativity and connection.",
       "learnMore": "Learn more about You & I Paint ↗",
       "viewPhotos": "See event photos →",
       "galleryTitle": "from the events (You & I Paint teacher)",
@@ -705,9 +752,9 @@
       "title": "all events",
       "subtitle": "Upcoming painting sessions you can join, and a look back at the moments we've shared together.",
       "openForRegistration": "Open for registration",
-      "noUpcomingEvents": "New events coming soon — follow along to be the first to know!",
+      "noUpcomingEvents": "New events coming soon. Follow along to be the first to know!",
       "pastEvents": "Past events",
-      "noPastEvents": "All events have been upcoming so far — check back after the first one!",
+      "noPastEvents": "All events have been upcoming so far. Check back after the first one!",
       "neverMissEventTitle": "never miss an event",
       "neverMissEventDesc": "Join The Creative Corner community on Flock to get notified when new events open up.",
       "neverMissEventDescLine2": "There is always a seat for you at the table.",

@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import Link from '@/i18n/LocalizedLink';
-import { theme } from '@/styles/theme';
 import { useTranslation } from '@/i18n/TranslationContext';
 import SecureImage from '@/components/SecureImage';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -11,108 +10,32 @@ import { uxuiProjects, UXUIProject } from '@/data/uxuiProjects';
 import { useDialog } from '@/hooks/useDialog';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
-import content from '@/i18n/locales/creative-content.en.json';
-import ServiceGuide from '@/components/ServiceGuide';
+import { UXPage, UXIntro, UXServiceSections, UXContactBrief, uxPalette } from '@/components/design/UXStudio';
+import { DesignProjectCards } from '@/components/design/DesignProjects';
+import { designCopy } from '@/data/designServices';
+import { designProjects, designGalleryPath } from '@/data/designProjects';
+import { photoSortMetadata, SortableGallery } from '@/components/GallerySorting';
 
 const FORMSPREE_ID = 'xnjwdddj';
 
 // ── Palette ───────────────────────────────────────────────────────────────────
 const C = {
-  dark:        '#0A0A0A',
-  light:       '#F4F4F0',
+  dark:        uxPalette.ink,
+  light:       uxPalette.paper,
   white:       '#FFFFFF',
-  text:        '#0A0A0A',
+  text:        uxPalette.ink,
   textLight:   '#FAFAFA',
-  muted:       '#626262',
-  mutedDark:   '#A3A3A3',
-  accent:      '#C8F135',   // electric lime
+  muted:       uxPalette.muted,
+  mutedDark:   '#BDCDE2',
+  accent:      '#B9CEF9',
   border:      'rgba(0,0,0,0.1)',
   borderDark:  'rgba(255,255,255,0.1)',
 };
 
 // ── Keyframes ─────────────────────────────────────────────────────────────────
-const marqueeAnim = keyframes`
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-`;
-const fadeUp = keyframes`
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-`;
 const fadeIn = keyframes`
   from { opacity: 0; }
   to   { opacity: 1; }
-`;
-
-// ── NAV ───────────────────────────────────────────────────────────────────────
-const PageNav = styled.nav`
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(1.25rem,3.5vw,2.5rem);
-  height: 56px;
-  background: ${C.dark};
-  border-bottom: 1px solid ${C.borderDark};
-`;
-
-const NavLogo = styled(Link)`
-  font-family: var(--font-montserrat);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: ${C.textLight};
-  transition: color 0.2s;
-  &:hover { color: ${C.accent}; }
-`;
-
-const NavTag = styled.span`
-  font-family: var(--font-montserrat);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: ${C.accent};
-  border: 1px solid ${C.accent};
-  padding: 0.25rem 0.65rem;
-  border-radius: 2px;
-
-  @media (max-width: 520px) { display: none; }
-`;
-
-const NavRight = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-`;
-
-// ── HERO ──────────────────────────────────────────────────────────────────────
-const Hero = styled.section`
-  background: ${C.dark};
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-top: 56px;
-`;
-
-const HeroContent = styled.div`
-  padding: clamp(3rem,6vw,5rem) clamp(1.25rem,3.5vw,2.5rem) 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: clamp(2rem,4vw,3rem);
-  animation: ${fadeUp} 0.9s ease both;
-`;
-
-const HeroLabel = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
 `;
 
 const Dot = styled.span`
@@ -122,129 +45,28 @@ const Dot = styled.span`
   background: ${C.accent};
 `;
 
-const HeroEyebrow = styled.span`
-  font-family: var(--font-montserrat);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: ${C.mutedDark};
-`;
-
-const HeroTitle = styled.h1`
-  font-family: var(--font-montserrat);
-  font-size: clamp(3rem, 12vw, 10rem);
-  font-weight: 700;
-  color: ${C.textLight};
-  line-height: 0.88;
-  letter-spacing: -0.04em;
-  margin: 0;
-
-  span {
-    color: ${C.accent};
-  }
-`;
-
-const HeroSub = styled.p`
-  font-family: var(--font-montserrat);
-  font-size: clamp(0.82rem,1.3vw,0.95rem);
-  font-weight: 300;
-  color: ${C.mutedDark};
-  max-width: 380px;
-  line-height: 1.8;
-  margin: 0;
-`;
-
-// ── MARQUEE ───────────────────────────────────────────────────────────────────
-const MarqueeWrap = styled.div`
-  overflow: hidden;
-  border-top: 1px solid ${C.borderDark};
-  padding: 1rem 0;
-  margin-top: clamp(2rem,4vw,3rem);
-`;
-
-const MarqueeTrack = styled.div`
-  display: flex;
-  width: max-content;
-  animation: ${marqueeAnim} 22s linear infinite;
-  gap: 0;
-`;
-
-const MarqueeItem = styled.span`
-  font-family: var(--font-montserrat);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: ${C.mutedDark};
-  white-space: nowrap;
-  padding: 0 2rem;
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-
-  &::after {
-    content: '·';
-    color: ${C.accent};
-    font-size: 1rem;
-  }
-`;
-
-// ── STATS BAR ─────────────────────────────────────────────────────────────────
-const StatsBar = styled.div`
-  display: flex;
-  border-top: 1px solid ${C.borderDark};
-`;
-
-const StatItem = styled.div`
-  flex: 1;
-  padding: 1.25rem clamp(1.25rem,3.5vw,2.5rem);
-  border-right: 1px solid ${C.borderDark};
-
-  &:last-child { border-right: none; }
-
-  @media (max-width: 480px) {
-    &:nth-child(3) { display: none; }
-  }
-`;
-
-const StatNum = styled.div`
-  font-family: var(--font-montserrat);
-  font-size: clamp(1.4rem,2.5vw,2rem);
-  font-weight: 700;
-  color: ${C.textLight};
-  line-height: 1;
-  margin-bottom: 0.2rem;
-`;
-
-const StatLabel = styled.div`
-  font-family: var(--font-montserrat);
-  font-size: 0.6rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: ${C.mutedDark};
-`;
-
 // ── PROJECTS ──────────────────────────────────────────────────────────────────
 const WorkSection = styled.section`
   background: ${C.light};
+  padding: clamp(3rem, 6vw, 5rem) max(1.25rem, calc((100% - 1280px) / 2));
 `;
 
 const WorkHeader = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: clamp(2.5rem,5vw,4rem) clamp(1.25rem,3.5vw,2.5rem) clamp(1.5rem,3vw,2.5rem);
-  border-bottom: 1px solid ${C.border};
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
 `;
 
 const WorkTitle = styled.h2`
   font-family: var(--font-montserrat);
-  font-size: clamp(1.5rem,3vw,2.2rem);
-  font-weight: 700;
+  font-size: clamp(2rem,4vw,3.5rem);
+  font-weight: 500;
   color: ${C.text};
-  letter-spacing: -0.02em;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
   margin: 0;
 `;
 
@@ -257,91 +79,76 @@ const WorkCount = styled.span`
   color: ${C.muted};
 `;
 
+const ProjectGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: 1.5rem;
+  @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
+`;
+
 const ProjectRow = styled.button`
   all: unset;
-  display: grid;
-  grid-template-columns: 3rem 1fr auto auto;
-  align-items: center;
-  gap: clamp(1rem,2.5vw,2rem);
-  width: 100%;
-  padding: clamp(1.25rem,2.5vw,2rem) clamp(1.25rem,3.5vw,2.5rem);
-  border-bottom: 1px solid ${C.border};
-  cursor: pointer;
-  background: transparent;
-  transition: background 0.35s ease, padding-left 0.35s ease;
-  box-sizing: border-box;
-
-  &:hover, &:focus-visible {
-    background: ${C.dark};
-    padding-left: calc(clamp(1.25rem,3.5vw,2.5rem) + 0.5rem);
-  }
-
-  &:is(:hover, :focus-visible) .prow-num   { color: ${C.accent}; }
-  &:is(:hover, :focus-visible) .prow-name  { color: ${C.textLight}; }
-  &:is(:hover, :focus-visible) .prow-tags  { color: ${C.mutedDark}; }
-  &:is(:hover, :focus-visible) .prow-arrow { color: ${C.accent}; transform: translateX(6px); }
-  &:is(:hover, :focus-visible) .prow-thumb { opacity: 1; }
-
-  &:focus-visible { outline: 2px solid ${C.accent}; outline-offset: -2px; }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 2.5rem 1fr auto;
-  }
-`;
-
-const PRowNum = styled.span.attrs({ className: 'prow-num' })`
-  font-family: var(--font-montserrat);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: ${C.muted};
-  transition: color 0.3s ease;
-`;
-
-const PRowInfo = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  box-sizing: border-box;
+  &:is(:hover, :focus-visible) .prow-name { color: ${uxPalette.blue}; }
+  &:is(:hover, :focus-visible) .prow-arrow { text-decoration: underline; text-underline-offset: 5px; }
+  &:focus-visible { outline: 3px solid ${uxPalette.blue}; outline-offset: 6px; border-radius: 12px; }
+`;
+
+const PRowInfo = styled.span`
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: .75rem;
+  padding: 1.5rem 0;
+  width: 100%;
+  border-bottom: 1px solid ${uxPalette.line};
+  .description { color: ${C.muted}; font-size: .85rem; line-height: 1.8; max-width: 58ch; }
 `;
 
 const PRowName = styled.span.attrs({ className: 'prow-name' })`
-  font-family: var(--font-cormorant);
-  font-size: clamp(1.6rem,3.5vw,2.8rem);
-  font-weight: 400;
+  font-family: var(--font-montserrat);
+  font-size: clamp(1.6rem,3vw,2.5rem);
+  font-weight: 500;
   color: ${C.text};
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 1.2;
   transition: color 0.3s ease;
 `;
 
 const PRowTags = styled.span.attrs({ className: 'prow-tags' })`
   font-family: var(--font-montserrat);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 400;
   color: ${C.muted};
   letter-spacing: 0.04em;
   transition: color 0.3s ease;
 `;
 
-const PRowThumb = styled.div.attrs({ className: 'prow-thumb' })`
+const PRowThumb = styled.span.attrs({ className: 'prow-thumb' })`
+  display: block;
   position: relative;
-  width: clamp(80px,10vw,120px);
+  width: 100%;
   aspect-ratio: 4/3;
-  border-radius: 4px;
+  border-radius: 12px;
+  background: ${uxPalette.paleBlue};
   overflow: hidden;
-  opacity: 0;
-  transition: opacity 0.35s ease, transform 0.35s ease;
   flex-shrink: 0;
-
-  @media (max-width: 600px) { display: none; }
 `;
 
 const PRowArrow = styled.span.attrs({ className: 'prow-arrow' })`
-  font-size: clamp(1.2rem,2vw,1.6rem);
-  color: ${C.muted};
-  transition: transform 0.3s ease, color 0.3s ease;
-  line-height: 1;
-  flex-shrink: 0;
+  font-size: .8rem;
+  color: ${uxPalette.blue};
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
 `;
 
 // ── CONTACT ───────────────────────────────────────────────────────────────────
@@ -373,10 +180,10 @@ const ContactTag = styled.div`
 const ContactHeading = styled.h2`
   font-family: var(--font-montserrat);
   font-size: clamp(2.2rem,5vw,3.8rem);
-  font-weight: 700;
+  font-weight: 500;
   color: ${C.text};
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.15;
   margin: 0 0 1.25rem;
 `;
 
@@ -446,8 +253,9 @@ const SendButton = styled.button`
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: ${C.dark};
-  background: ${C.accent};
+  color: ${C.white};
+  background: ${uxPalette.blue};
+  border-radius: 6px;
   border: none;
   padding: 0.9rem 2rem;
   cursor: pointer;
@@ -509,12 +317,14 @@ const DetailOverlay = styled.div<{ $visible: boolean }>`
   overflow-y: auto;
   display: ${p => (p.$visible ? 'block' : 'none')};
   animation: ${fadeIn} 0.25s ease;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+  :where(a, button):focus-visible { outline-color: ${C.accent}; }
 `;
 
 const DetailTopBar = styled.div`
   position: sticky;
   top: 0; z-index: 10;
-  background: rgba(10,10,10,0.92);
+  background: rgba(24,43,70,0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${C.borderDark};
@@ -599,6 +409,18 @@ const DetailFootBar = styled.div`
   border-top: 1px solid ${C.borderDark};
 `;
 
+const ProjectCollection = styled.section`
+  padding: clamp(3rem, 6vw, 6rem) max(1.25rem, calc((100% - 1280px) / 2));
+  background: ${C.dark};
+  color: ${C.textLight};
+  font-family: var(--font-montserrat), sans-serif;
+  h2, h3 { color: inherit; text-transform: none; }
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; }
+  a { color: inherit; }
+  > a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 2rem; color: ${C.accent}; }
+  a:focus-visible { outline: 2px solid ${C.accent}; outline-offset: 5px; }
+`;
+
 // ── COMPONENT ─────────────────────────────────────────────────────────────────
 export default function UXUIDesignPage() {
   const { t, locale } = useTranslation();
@@ -621,7 +443,7 @@ export default function UXUIDesignPage() {
   const getImages = (p: UXUIProject) =>
     Array.from({ length: p.imageCount }, (_, i) => ({
       src: `/images/uxuidesign/${p.id}/img${i + 1}.webp`,
-      alt: `${p.id} — ${t('creativeContent.uxui.projectImage')} ${i + 1}`,
+      alt: `${p.id}: ${t('creativeContent.uxui.projectImage')} ${i + 1}`,
     }));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -666,97 +488,63 @@ export default function UXUIDesignPage() {
   ].join('\n');
 
   return (
-    <>
-      {/* ── NAV ─────────────────────────────────────────────── */}
-      <PageNav>
-        <NavLogo href="/">camilalonart</NavLogo>
-        <LanguageSwitcher isDark />
-      </PageNav>
-
-      {/* ── HERO ────────────────────────────────────────────── */}
-      <Hero>
-        <HeroContent>
-          <HeroLabel>
-            <Dot />
-            <HeroEyebrow>{t('uxui.heroEyebrow')}</HeroEyebrow>
-          </HeroLabel>
-          <HeroTitle>
-            UX &amp;&nbsp;<span>UI</span>
-            <br />
-            {t('creativeContent.uxui.design')}
-          </HeroTitle>
-          <HeroSub>{t('uxui.heroSubtitle')}</HeroSub>
-        </HeroContent>
-
-        {/* Marquee ticker */}
-        <MarqueeWrap>
-          <MarqueeTrack aria-hidden="true">
-            {[...content.uxui.ticker, ...content.uxui.ticker].map((_, i) => (
-              <MarqueeItem key={i}>{t(`creativeContent.uxui.ticker.${i % content.uxui.ticker.length}`)}</MarqueeItem>
-            ))}
-          </MarqueeTrack>
-        </MarqueeWrap>
-
-        {/* Stats bar */}
-        <StatsBar>
-          <StatItem>
-            <StatNum>{uxuiProjects.length.toString().padStart(2, '0')}</StatNum>
-            <StatLabel>{t('uxui.projectsTitle')}</StatLabel>
-          </StatItem>
-          <StatItem>
-            <StatNum>01</StatNum>
-            <StatLabel>{t('creativeContent.uxui.acquisition')}</StatLabel>
-          </StatItem>
-          <StatItem>
-            <StatNum>YVR</StatNum>
-            <StatLabel>{t('creativeContent.uxui.location')}</StatLabel>
-          </StatItem>
-        </StatsBar>
-      </Hero>
+    <UXPage>
+      <UXIntro onPreview={openProject} />
 
       {/* ── PROJECTS ────────────────────────────────────────── */}
-      <WorkSection>
+      <WorkSection id="selected-work" aria-labelledby="ux-work-heading">
         <WorkHeader>
-          <WorkTitle>{t('creativeContent.uxui.workTitle')}</WorkTitle>
+          <WorkTitle id="ux-work-heading">{t('creativeContent.uxui.workTitle')}</WorkTitle>
           <WorkCount>
             {uxuiProjects.length.toString().padStart(2, '0')} {t('uxui.projectsTitle')}
           </WorkCount>
         </WorkHeader>
 
-        {uxuiProjects.map((project, idx) => (
+        <SortableGallery items={uxuiProjects} getMetadata={project => ({ title: project.id })}>
+          {projects => <ProjectGrid>{projects.map(project => (
           <ProjectRow
             key={project.id}
+            type="button"
             onClick={() => openProject(project)}
-            aria-label={`${t('uxui.viewProject')} — ${project.id}`}
+            aria-label={`${t('uxui.viewProject')}: ${project.id}`}
           >
-            <PRowNum>{(idx + 1).toString().padStart(2, '0')}</PRowNum>
-            <PRowInfo>
-              <PRowName>{project.id}</PRowName>
-              <PRowTags>{projectTags(project)}</PRowTags>
-            </PRowInfo>
             <PRowThumb>
               <SecureImage
                 src={`/images/uxuidesign/${project.id}/thumbnail.webp`}
-                alt={`${project.id} — ${t('creativeContent.uxui.projectPreview')}`}
+                alt={`${project.id}: ${t('creativeContent.uxui.projectPreview')}`}
                 fill
-                objectFit="cover"
+                objectFit="contain"
                 showWatermark={false}
-                sizes="120px"
+                sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1320px) 46vw, 615px"
               />
             </PRowThumb>
-            <PRowArrow>→</PRowArrow>
+            <PRowInfo>
+              <PRowTags>{projectTags(project)}</PRowTags>
+              <PRowName>{project.id}</PRowName>
+              <span className="description">{getDesc(project)}</span>
+              <PRowArrow>{designCopy[locale].viewProject} <span aria-hidden="true">&nbsp;↗</span></PRowArrow>
+            </PRowInfo>
           </ProjectRow>
-        ))}
+        ))}</ProjectGrid>}</SortableGallery>
       </WorkSection>
 
-      <ServiceGuide service="ux" />
+      <ProjectCollection id="design-projects" aria-labelledby="ux-collection-heading">
+        <h2 id="ux-collection-heading">{designCopy[locale].projectCollection}</h2>
+        <p>{designCopy[locale].projectIntro}</p>
+        {designProjects.some(project => project.category === 'ux' && !uxuiProjects.some(existing => existing.id.toLowerCase() === project.slug)) && (
+          <DesignProjectCards category="ux" limit={4} excludeSlugs={uxuiProjects.map(project => project.id.toLowerCase())} />
+        )}
+        <Link href={designGalleryPath('ux')}>{designCopy[locale].browseProjects} ↗</Link>
+      </ProjectCollection>
+
+      <UXServiceSections />
 
       {/* ── CONTACT ─────────────────────────────────────────── */}
-      <ContactSection>
+      <ContactSection id="ux-contact" aria-labelledby="ux-contact-heading">
         <ContactInner>
           <ContactLeft>
             <ContactTag>
-              <Dot style={{ background: C.accent }} />
+              <Dot style={{ background: uxPalette.blue }} />
               <span style={{
                 fontFamily: 'var(--font-montserrat)',
                 fontSize: '0.62rem',
@@ -768,10 +556,11 @@ export default function UXUIDesignPage() {
                 {t('creativeContent.uxui.contact')}
               </span>
             </ContactTag>
-            <ContactHeading>
+            <ContactHeading id="ux-contact-heading">
               {t('uxui.contactTitle')}
             </ContactHeading>
             <ContactSub>{t('uxui.contactSubtitle')}</ContactSub>
+            <UXContactBrief />
           </ContactLeft>
 
           <ContactRight>
@@ -854,9 +643,15 @@ export default function UXUIDesignPage() {
               {getDesc(selectedProject) && (
                 <DetailDesc>{getDesc(selectedProject)}</DetailDesc>
               )}
+              <Link style={{ color: C.accent, display: 'inline-flex', alignItems: 'center', minHeight: 48, marginTop: '1rem' }}
+                href={`/creative-services/ux-ui-design/projects/${selectedProject.id.toLowerCase()}/`}>
+                {designCopy[locale].permanentProject} ↗
+              </Link>
             </DetailHeader>
 
-            {getImages(selectedProject).map((img, idx) => (
+            <SortableGallery key={selectedProject.id} items={getImages(selectedProject)} dark
+              getMetadata={image => photoSortMetadata(image.src)}>
+              {images => images.map((img, idx) => (
               <React.Fragment key={img.src}>
                 {idx > 0 && <ImageGap />}
                 <FullWidthWrap>
@@ -864,7 +659,6 @@ export default function UXUIDesignPage() {
                     src={img.src}
                     alt={img.alt}
                     fill
-                    priority={idx === 0}
                     objectFit="contain"
                     showWatermark={false}
                     sizes="100vw"
@@ -872,7 +666,7 @@ export default function UXUIDesignPage() {
                   />
                 </FullWidthWrap>
               </React.Fragment>
-            ))}
+            ))}</SortableGallery>
 
             <DetailFootBar>
               <BackBtn onClick={closeProject}>
@@ -882,6 +676,6 @@ export default function UXUIDesignPage() {
           </>
         )}
       </DetailOverlay>
-    </>
+    </UXPage>
   );
 }

@@ -1,7 +1,7 @@
 import { canonicalUrl, generateMetadata, generateBreadcrumbSchema, SEO_IMAGES, SITE_CONFIG } from '@/lib/seo';
 
 export const metadata = generateMetadata({
-  title: 'Camila Londoño — Paintings & Art Collections',
+  title: 'Camila Londoño | Paintings & Art Collections',
   description: 'Explore original paintings, watercolors and mixed-media collections by Camila Londoño, a Colombian artist based in Vancouver, BC.',
   path: '/art/',
   images: [{ url: SEO_IMAGES.art, alt: 'Painting by Camila Londoño from Carrying Home' }],
@@ -25,7 +25,7 @@ export const artGallerySchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   '@id': `${SITE_CONFIG.url}/art/#gallery`,
-  name: 'Camila Londoño — Paintings & Art Collections',
+  name: 'Camila Londoño | Paintings & Art Collections',
   url: canonicalUrl('/art/'),
   image: new URL(SEO_IMAGES.art, SITE_CONFIG.url).href,
   creator: { '@id': `${SITE_CONFIG.url}/art/#artist` },
@@ -45,7 +45,7 @@ export const spanishArtSchemas = [
   },
   {
     ...artGallerySchema,
-    name: 'Camila Londoño — Pinturas y colecciones de arte',
+    name: 'Camila Londoño | Pinturas y colecciones de arte',
     url: canonicalUrl('/es/art/'),
     inLanguage: 'es',
   },

@@ -1,5 +1,7 @@
 'use client';
 
+import { SortableGallery } from '@/components/GallerySorting';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import Image from 'next/image';
@@ -1088,8 +1090,10 @@ export default function ArtPortfolio() {
             <CollectionTitleLink href={`/art/${col.id}`}>{col.name}</CollectionTitleLink>
             <SectionMeta>{col.period}</SectionMeta>
             {col.description && <SectionDesc>{localizedDescription(col, locale)}</SectionDesc>}
-            <CollectionGrid>
-              {col.paintings.map(p => (
+            <SortableGallery items={col.paintings} dark getMetadata={painting => ({
+              title: painting.title, year: painting.year, medium: localizedMaterials(painting.materials, locale),
+            })}>{paintings => <CollectionGrid>
+              {paintings.map(p => (
                 <CollectionCard
                   key={p.id}
                   href={`/art/${col.id}/${p.id}`}
@@ -1097,7 +1101,7 @@ export default function ArtPortfolio() {
                 >
                   <ResponsiveImage
                     src={p.images[0]}
-                    alt={`${p.title} — ${localizedMaterials(p.materials, locale)}`}
+                    alt={`${p.title}: ${localizedMaterials(p.materials, locale)}`}
                     loading="lazy"
                     sizes="auto, (max-width: 768px) 33vw, 25vw"
                     draggable={false}
@@ -1108,7 +1112,7 @@ export default function ArtPortfolio() {
                   </CollectionCardOverlay>
                 </CollectionCard>
               ))}
-            </CollectionGrid>
+            </CollectionGrid>}</SortableGallery>
           </Section>
         ))}
       </div>
@@ -1256,7 +1260,7 @@ export default function ArtPortfolio() {
             <LightboxImgInner>
               <LightboxImgActual
                 src={modal.painting.images[modal.imageIndex]}
-                alt={`${modal.painting.title} — ${localizedMaterials(modal.painting.materials, locale)}, ${modal.painting.year}`}
+                alt={`${modal.painting.title}: ${localizedMaterials(modal.painting.materials, locale)}, ${modal.painting.year}`}
                 sizes="(max-width: 800px) 90vw, (max-width: 1286px) 70vw, 900px"
                 onContextMenu={e => e.preventDefault()}
                 draggable={false}

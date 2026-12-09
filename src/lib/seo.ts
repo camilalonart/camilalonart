@@ -30,7 +30,7 @@ export function canonicalUrl(path: string): string {
   return `${SITE_CONFIG.url}/${pathname ? `${pathname}/` : ''}`;
 }
 
-const defaultTitle = 'Camila Londoño — Art & Photography in Vancouver';
+const defaultTitle = 'Camila Londoño | Art & Photography in Vancouver';
 const defaultDescription = 'Explore original paintings, photography and creative experiences by Camila Londoño, a Colombian artist and engineer based in Vancouver, BC.';
 
 export const baseMetadata: Metadata = {

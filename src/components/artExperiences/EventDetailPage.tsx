@@ -1,5 +1,7 @@
 'use client';
 
+import { GallerySortControl, photoSortMetadata, useGallerySort } from '@/components/GallerySorting';
+
 import React, { useState, useCallback } from 'react';
 import Link from '@/i18n/LocalizedLink';
 import Image from 'next/image';
@@ -630,7 +632,8 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const photos = eventPhotos;
+  const sorting = useGallerySort(eventPhotos, photoSortMetadata);
+  const photos = sorting.items;
   const today = useVancouverDate();
   const status = eventDateStatus(event.dateISO, today);
   const isPast = status === 'past';
@@ -788,6 +791,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
               </GalleryWavyWrap>
             </GalleryHeader>
 
+            <GallerySortControl {...sorting} onChange={sort => { sorting.onChange(sort); closeLightbox(); }} />
             <PhotoGrid>
               {photos.map((src, i) => {
                 const layout = PHOTO_LAYOUTS[i % PHOTO_LAYOUTS.length];
@@ -801,7 +805,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
                   >
                     <Image
                       src={src}
-                      alt={`${title} — ${t('artContent.common.photo')} ${i + 1}`}
+                      alt={`${title}: ${t('artContent.common.photo')} ${i + 1}`}
                       fill
                       sizes="(max-width: 480px) 100vw, (max-width: 700px) 50vw, 33vw"
                       style={{ objectFit: 'cover' }}
@@ -823,7 +827,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
             <LightboxImg>
               <Image
                 src={photos[lightboxIndex]}
-                alt={`${title} — ${t('artContent.common.photo')} ${lightboxIndex + 1}`}
+                alt={`${title}: ${t('artContent.common.photo')} ${lightboxIndex + 1}`}
                 width={1200}
                 height={800}
                 style={{ objectFit: 'contain', maxHeight: '85vh', width: 'auto' }}

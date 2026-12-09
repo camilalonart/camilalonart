@@ -1,0 +1,40 @@
+{
+  "collections": [
+    { "id": "birds", "title": { "en": "Birds", "es": "Aves" } },
+    { "id": "insects", "title": { "en": "Insects", "es": "Insectos" } },
+    { "id": "mammals", "title": { "en": "Mammals", "es": "Mamíferos" } },
+    { "id": "other", "title": { "en": "Other encounters", "es": "Otros encuentros" } }
+  ],
+  "photos": {
+    "2M7A1626.webp": { "collections": ["insects"], "animal": { "en": "Butterfly", "es": "Mariposa" }, "alt": { "en": "Orange and black butterfly on a green leaf", "es": "Mariposa naranja y negra sobre una hoja verde" } },
+    "4515E078-C4BB-403E-96FB-E5189C8CD0E7.webp": { "collections": ["insects"] },
+    "A7T00206.webp": { "collections": ["birds"], "alt": { "en": "Swans gathered by the water", "es": "Cisnes reunidos junto al agua" } },
+    "A7T00531.webp": { "collections": ["birds"], "alt": { "en": "Small orange-breasted bird perched on a branch", "es": "Ave pequeña de pecho naranja posada en una rama" } },
+    "A7T00850.webp": { "collections": ["birds"] },
+    "A7T01097.webp": { "collections": ["birds"] },
+    "A7T01228.webp": { "collections": ["birds"] },
+    "A7T01452.webp": { "collections": ["mammals"], "alt": { "en": "Close-up of a sea lion", "es": "Primer plano de un león marino" } },
+    "A7T01464.webp": { "collections": ["mammals"] },
+    "A7T01485.webp": { "collections": ["birds"] },
+    "A7T01521.webp": { "collections": ["birds"] },
+    "A7T01527.webp": { "collections": ["birds"] },
+    "A7T01540.webp": { "collections": ["birds"] },
+    "A7T01549.webp": { "collections": ["insects"] },
+    "A7T01555.webp": { "collections": ["insects"] },
+    "A7T01565.webp": { "collections": ["birds"] },
+    "A7T01586-2.webp": { "collections": ["insects"] },
+    "A7T01586.webp": { "collections": ["insects"] },
+    "A7T01587.webp": { "collections": ["insects"] },
+    "A7T01742.webp": { "collections": ["insects"] },
+    "A7T01763.webp": { "collections": ["birds"] },
+    "A7T01764.webp": { "collections": ["birds"] },
+    "A7T01804.webp": { "collections": ["birds"] },
+    "A7T01817.webp": { "collections": ["other"] },
+    "A7T01832.webp": { "collections": ["other"] },
+    "A7T01839.webp": { "collections": ["birds"] },
+    "A7T01854.webp": { "collections": ["birds"] },
+    "A7T01855.webp": { "collections": ["birds"] },
+    "A7T01860.webp": { "collections": ["birds"] },
+    "A7T01917.webp": { "collections": ["birds"] }
+  }
+}

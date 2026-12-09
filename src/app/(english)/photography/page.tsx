@@ -5,8 +5,8 @@ import LocalizedStructuredData from '@/components/LocalizedStructuredData';
 import { localizedPath, type Locale } from '@/i18n/routing';
 
 export const metadata = generateMetadata({
-  title: 'Photography in Vancouver — Weddings, Pets, Family & Headshots',
-  description: 'Explore wedding and couples photography, pet portraits, family and maternity sessions, and professional headshots with Camila Londoño in Vancouver, BC.',
+  title: 'Photography in Vancouver: Weddings, Pets, Family, Headshots & Events',
+  description: 'Explore wedding and couples photography, pet portraits, family and maternity sessions, professional headshots and event photography with Camila Londoño in Vancouver, BC.',
   path: '/photography',
   images: [{ url: photographyDirectoryHero, alt: 'Wedding photography by Camila Londoño' }],
 });

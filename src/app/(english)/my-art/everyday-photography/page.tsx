@@ -1,5 +1,12 @@
-import UnpublishedPage from '@/components/UnpublishedPage';
+import EverydayPhotographyPage from '@/components/everyday/EverydayPhotographyPage';
+import LocalizedStructuredData from '@/components/LocalizedStructuredData';
+import { everydaySchemas } from '@/lib/everydayPhotography';
 
-export default function EverydayPhotographyPage() {
-  return <UnpublishedPage page="everyday" />;
+export default function Page() {
+  return (
+    <>
+      <LocalizedStructuredData en={everydaySchemas('en')} es={everydaySchemas('es')} />
+      <EverydayPhotographyPage />
+    </>
+  );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { SortableGallery } from '@/components/GallerySorting';
+
 import React from 'react';
 import Link from '@/i18n/LocalizedLink';
 import Image from 'next/image';
@@ -450,8 +452,10 @@ export default function EarlyPaintingsPage() {
               {col.name}
               <span style={{ color: C.muted }}>{col.paintings.length}</span>
             </CollectionGroupTitle>
-            <MasonryGrid>
-              {col.paintings.map(p => (
+            <SortableGallery items={col.paintings} dark getMetadata={painting => ({
+              title: painting.title, year: painting.year, medium: localizedMaterials(painting.materials, locale),
+            })}>{paintings => <MasonryGrid>
+              {paintings.map(p => (
                 <GalleryCardHover
                   key={p.id}
                   href={`/art/${col.id}/${p.id}`}
@@ -459,7 +463,7 @@ export default function EarlyPaintingsPage() {
                 >
                   <ResponsiveImage
                     src={p.images[0]}
-                    alt={`${p.title} — ${localizedMaterials(p.materials, locale)}, ${p.year}`}
+                    alt={`${p.title}: ${localizedMaterials(p.materials, locale)}, ${p.year}`}
                     loading="lazy"
                     sizes="auto, (max-width: 500px) 100vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 350px"
                     draggable={false}
@@ -471,7 +475,7 @@ export default function EarlyPaintingsPage() {
                   </CardOverlay>
                 </GalleryCardHover>
               ))}
-            </MasonryGrid>
+            </MasonryGrid>}</SortableGallery>
           </CollectionGroup>
         ))}
       </Section>

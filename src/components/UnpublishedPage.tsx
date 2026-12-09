@@ -7,7 +7,7 @@ import { useTranslation } from '@/i18n/TranslationContext';
 const destinations = {
   art: '/art/',
   wildlife: '/my-art/wildlife-photography/',
-  design: '/creative-services/ux-ui-design/',
+  design: '/creative-services/',
   experiences: '/art-experiences/',
   wedding: '/photography/wedding-couples/',
   pets: '/photography/pets/',

@@ -1,0 +1,76 @@
+{
+  "collections": [
+    {
+      "slug": "small-details",
+      "title": {
+        "en": "Small details",
+        "es": "Pequeños detalles"
+      },
+      "description": {
+        "en": "A closer look at the small details of everyday nature.",
+        "es": "Una mirada cercana a los pequeños detalles de la naturaleza cotidiana."
+      },
+      "location": null,
+      "date": null,
+      "order": 10,
+      "cover": {
+        "src": "/images/everyday/collections/small-details/A7T04551.webp",
+        "alt": {
+          "en": "A purple wildflower among green leaves and blades of grass.",
+          "es": "Una flor silvestre morada entre hojas verdes y briznas de hierba."
+        },
+        "width": 6000,
+        "height": 4000,
+        "caption": null
+      },
+      "photos": [
+        {
+          "src": "/images/everyday/collections/small-details/A7T04551.webp",
+          "alt": {
+            "en": "A purple wildflower among green leaves and blades of grass.",
+            "es": "Una flor silvestre morada entre hojas verdes y briznas de hierba."
+          },
+          "width": 6000,
+          "height": 4000,
+          "caption": null
+        }
+      ]
+    },
+    {
+      "slug": "by-the-water",
+      "title": {
+        "en": "By the water",
+        "es": "Junto al agua"
+      },
+      "description": {
+        "en": "Light, colour and reflections on the water.",
+        "es": "Luz, color y reflejos sobre el agua."
+      },
+      "location": null,
+      "date": null,
+      "order": 20,
+      "cover": {
+        "src": "/images/everyday/collections/by-the-water/A7T02673.webp",
+        "alt": {
+          "en": "An orange rowboat on dark blue water with reflections of light.",
+          "es": "Un bote de remos naranja sobre agua azul oscura con reflejos de luz."
+        },
+        "width": 3244,
+        "height": 2114,
+        "caption": null
+      },
+      "photos": [
+        {
+          "src": "/images/everyday/collections/by-the-water/A7T02673.webp",
+          "alt": {
+            "en": "An orange rowboat on dark blue water with reflections of light.",
+            "es": "Un bote de remos naranja sobre agua azul oscura con reflejos de luz."
+          },
+          "width": 3244,
+          "height": 2114,
+          "caption": null
+        }
+      ]
+    }
+  ]
+}

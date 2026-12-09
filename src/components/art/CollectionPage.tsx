@@ -7,6 +7,7 @@ import data, { type Collection, localizedDescription, localizedMaterials } from 
 import ArtNav from './ArtNav';
 import ResponsiveImage from '@/components/ResponsiveImage';
 import { useTranslation } from '../../i18n/TranslationContext';
+import { SortableGallery } from '@/components/GallerySorting';
 
 const C = {
   bg: '#080808',
@@ -261,8 +262,10 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
 
         {/* Paintings */}
         <PaintingsSection>
-          <PaintingsGrid>
-            {collection.paintings.map(painting => (
+          <SortableGallery items={collection.paintings} dark getMetadata={painting => ({
+            title: painting.title, year: painting.year, medium: localizedMaterials(painting.materials, locale),
+          })}>{paintings => <PaintingsGrid>
+            {paintings.map(painting => (
               <PaintingCard
                 key={painting.id}
                 href={`/art/${collection.id}/${painting.id}`}
@@ -270,7 +273,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
                 <PaintingImgWrap>
                   <ResponsiveImage
                     src={painting.images[0]}
-                    alt={`${painting.title} — ${localizedMaterials(painting.materials, locale)}`}
+                    alt={`${painting.title}: ${localizedMaterials(painting.materials, locale)}`}
                     loading="lazy"
                     sizes="auto, (max-width: 768px) 100vw, 50vw"
                     draggable={false}
@@ -283,7 +286,7 @@ export default function CollectionPage({ collection }: CollectionPageProps) {
                 </PaintingImgWrap>
               </PaintingCard>
             ))}
-          </PaintingsGrid>
+          </PaintingsGrid>}</SortableGallery>
         </PaintingsSection>
 
         {/* Navigation */}

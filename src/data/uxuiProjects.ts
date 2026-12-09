@@ -20,7 +20,7 @@ export const uxuiProjects: UXUIProject[] = [
   {
     id: 'Cleverlynk',
     imageCount: 2,
-    descriptionEn: 'Designed everything for this Colombian startup — logo, branding, UX/UI, and product screens. Cleverlynk was later acquired by Rappi, Latin America\'s unicorn.',
+    descriptionEn: 'Designed everything for this Colombian startup: logo, branding, UX/UI, and product screens. Cleverlynk was later acquired by Rappi, Latin America\'s unicorn.',
     descriptionEs: 'Diseñé todo para esta startup colombiana: logotipo, identidad de marca, UX/UI y pantallas de producto. Más adelante, Cleverlynk fue adquirida por Rappi, el unicornio de Latinoamérica.',
   },
 ];

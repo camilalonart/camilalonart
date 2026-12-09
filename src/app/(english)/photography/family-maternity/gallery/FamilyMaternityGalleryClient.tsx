@@ -28,11 +28,11 @@ export default function FamilyMaternityGalleryClient() {
   const images = [
     ...familyGalleryImages.map((image, index) => ({
       ...image,
-      alt: `${f('galleryFamilyAlt')} ${index + 1} — Camilalonart`,
+      alt: `${f('galleryFamilyAlt')} ${index + 1} | Camilalonart`,
     })),
     ...maternityGalleryImages.map((image, index) => ({
       ...image,
-      alt: `${f('galleryMaternityAlt')} ${index + 1} — Camilalonart`,
+      alt: `${f('galleryMaternityAlt')} ${index + 1} | Camilalonart`,
     })),
   ];
   
