@@ -35,5 +35,7 @@ export const spanishSeo: Record<string, PageMetadataText> = {
   '/my-art/digital-art': entry('Arte de Camila Londoño', 'Explora el portafolio artístico de Camila Londoño.'),
   '/my-art/traditional-art': entry('Arte de Camila Londoño', 'Explora el portafolio artístico de Camila Londoño.'),
   '/portfolio': entry('Portafolio', 'Fotografía y trabajo creativo de Camila Londoño.'),
-  '/tech/courses': entry('Cursos de tecnología', 'Información sobre cursos de tecnología de Camila Londoño.'),
+  '/tech/engineering': entry('Ingeniería — Camila Londoño', 'El espacio de ingeniería de Camila Londoño: experiencia profesional, hoja de vida y cursos online de tecnología.'),
+  '/tech/experience': entry('Experiencia y hoja de vida — Camila Londoño', 'El perfil profesional y el espacio de hoja de vida de Camila Londoño, ingeniera y artista.'),
+  '/tech/courses': entry('Cursos de tecnología — Camila Londoño', 'Un espacio para cursos online de tecnología y aprendizaje práctico con Camila Londoño.'),
 };

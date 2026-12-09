@@ -1,0 +1,38 @@
+MEDIA IMPORT AND RESPONSIVE ASSETS
+Use after .ai/core.txt. Local import is not permission to upload publicly.
+
+1. Confirm exact input files/folder, destination section, rights, allowed public
+   metadata and whether originals are backed up outside the repository. Never
+   scan all personal drives. Inspect file types, dimensions, orientation and
+   duplicates; do not overwrite a different image with the same filename.
+   Review GPS, faces/client names, sensitive locations and embedded metadata
+   before retaining anything public. Do not promise existing tools strip all EXIF.
+2. Read scripts/convert-to-webp.js and package.json before using webp-check.
+   Preview with npm run webp-check; npm run webp-convert writes conversions.
+   Existing converters may cover broad folders and need external binaries:
+   inspect supported arguments and actual scope, never invent a --folder flag.
+   Stop if scope exceeds the request; choose a supported bounded operation.
+3. Keep approved web assets in public/images with stable names and correct case.
+   Do not commit raw camera files/original JPGs as part of routine imports.
+   Preserve aspect ratio/orientation; avoid enlargement and inspect compression
+   quality on representative detailed art. Follow existing animation/video needs.
+4. Update the actual content owner; for supported inventories use the selective
+   generate-images command described in galleries.txt. Maintain localized alt
+   text and captions separately from generated filename lists.
+5. npm run generate-responsive-images writes public/responsive-images and
+   src/data/image-manifest.generated.json; it can prune obsolete derivatives.
+   It also runs before dev and build. Never hand-edit its manifest or commit
+   ignored derivatives indiscriminately. Verify git status after running it.
+   Read src/lib/responsiveImages.ts and imageLoader.ts for source/variant mapping.
+6. npm run refs-check previews reference replacement; refs-update writes.
+   npm run webp-cleanup-check previews source deletions; webp-cleanup deletes.
+   A sibling WebP is NOT proof an original is safe to delete. Cleanup is opt-in,
+   after path/reference verification, retained backup and explicit approval.
+   Video check/convert/cleanup commands have the same separate boundaries.
+7. Confirm source and derivative paths, expected counts, correct orientation,
+   useful sizes/srcset, one priority image maximum, and mobile/lightbox rendering.
+   Do not copy a generated thumbnail as the archival original.
+
+Return imported/skipped/conflicting counts and the editable metadata location.
+Do not call files "uploaded" when they only exist locally. No new media platform,
+Cloudinary migration, storage account or paid service without a separate request.

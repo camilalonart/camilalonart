@@ -1,0 +1,35 @@
+DESIGN AND NEW PAGES
+Use after .ai/core.txt. Owns layout and component composition, not media import
+or translation implementation. Load those modules only for those operations.
+
+Read first: the closest current route under src/app/(english), its layout and
+metadata, its navigation, src/styles/theme.ts and relevant shared components.
+Read current homepage consumers before deciding src/config/sections.ts controls
+visibility. Do not assume a registry is the only navigation source.
+
+1. Establish route, purpose, audience, public/unlisted status, content source and
+   primary action. Reuse existing /tech routes before proposing duplicate
+   /engineering URLs. Do not invent resume details or courses.
+2. Record a small design contract: background, text/accent/surface colors,
+   existing font, spacing, image treatment, navigation and mobile arrangement.
+   Preserve existing section identity and transparent-header behavior where
+   present; inspect the actual page rather than imposing a historical palette.
+3. Use current Cormorant/Montserrat/Poppins variables. Reuse real navigation,
+   dialog, image and link components. Extract a shared component only where
+   responsibilities and real consumers justify it; avoid universal page engines.
+4. Put the implementation in the English route group. Use client components only
+   where interactivity/Styled Components requires them; keep metadata server-side
+   using the existing route pattern. Add a background layout when necessary to
+   avoid a white flash. No unapproved font, library or stock-image dependency.
+5. Use fluid sizing, content-driven height, appropriate max-width and transient
+   styled props. Do not hide horizontal overflow to mask a broken layout.
+   Navigation must remain readable over actual photography in both languages.
+6. Route bilingual text and links through existing helpers. Generate Spanish
+   adapters; integrate metadata and visibility intentionally. Unlisted pages
+   must not acquire automatic homepage cards or navigation links.
+7. Check 360/390px mobile, 768px tablet and 1440px desktop, long Spanish headings,
+   keyboard focus, 200% zoom, empty content and reduced motion. Test adjacent
+   consumers after changing a shared component.
+
+Deliver the implemented section and its editable data location, or a clearly
+labeled design-only proposal if that is what was requested. Do not publish.

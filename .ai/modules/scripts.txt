@@ -1,0 +1,32 @@
+SAFE, REUSABLE SCRIPTS
+Use after .ai/core.txt. Owns local automation; actions.txt owns CI wiring.
+
+1. Search package.json and scripts for existing behavior. Read matching code
+   including writes, deletes, argument parsing, external tools and failure exits.
+   Extend a suitable tool rather than introducing a parallel generator.
+2. Define input/output ownership, supported types, path scope, idempotency,
+   collision rules and failure semantics before implementation. Defaults for
+   new destructive/bulk tools must preview; require an explicit apply switch.
+   This is a requirement for new tools, not a claim old generators have dry-run.
+3. Resolve paths from the repository/script root, not an accidental cwd. Validate
+   selectors and extensions. Reject path traversal and out-of-scope targets;
+   account for symlinks/reparse points before deletion or writes. Quote paths and
+   use argument arrays rather than interpolated shell commands.
+4. Sort outputs deterministically, preserve IDs/order owned by authors, avoid
+   timestamps in generated files unless required, write only changed output,
+   and use atomic replacement where appropriate. Bound concurrency and memory
+   for large media batches; do not load every image into an LLM context.
+5. Validate input before writing. Fail nonzero on invalid required data; report
+   per-file failures explicitly. No silent skipping, broad catches or
+   success-shaped fallback content. Never log secrets, tokens or private payloads.
+6. Exercise valid/empty/malformed inputs, duplicate ID/name, missing dependency,
+   spaces/accents/case, out-of-root paths, partial failure and second-run
+   idempotency using existing testing facilities. Use isolated temporary inputs,
+   never the user's only originals. Ensure preview leaves source hashes intact.
+7. Wire package.json only if the command is useful to maintainers. Describe
+   arguments, side effects, prerequisites and recovery in existing documentation;
+   update the affected .ai module rather than copying all instructions.
+
+No background scheduler, auto-deploy, network upload or credential management is
+implicitly authorized by a script request. Adding a local script must not turn
+dev/build hooks into unexpected destructive or network operations.

@@ -63,6 +63,8 @@ import { generateMetadata as metadata49 } from '@/app/(english)/shop/[country]/p
 import { generateStaticParams as params49 } from '@/app/(english)/shop/[country]/page';
 import { metadata as metadata50 } from '@/app/(english)/shop/page';
 import { metadata as metadata51 } from '@/app/(english)/tech/courses/layout';
+import { metadata as metadata52 } from '@/app/(english)/tech/engineering/page';
+import { metadata as metadata53 } from '@/app/(english)/tech/experience/page';
 
 type MetadataResolver = (props: { params: Record<string, string> }) => Metadata | Promise<Metadata>;
 export interface RouteSource {
@@ -123,4 +125,6 @@ export const routeSources: RouteSource[] = [
   { pattern: "/shop/[country]", metadata: ({ params }) => metadata49({ params: { country: params["country"] } }), params: params49 },
   { pattern: "/shop", metadata: () => metadata50, params: undefined },
   { pattern: "/tech/courses", metadata: () => metadata51, params: undefined },
+  { pattern: "/tech/engineering", metadata: () => metadata52, params: undefined },
+  { pattern: "/tech/experience", metadata: () => metadata53, params: undefined },
 ];

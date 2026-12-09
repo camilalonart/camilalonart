@@ -589,6 +589,10 @@ for (const file of pages(root)) {
     check(!/^(?:localhost\.?|.*\.localhost\.?|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\])$/.test(host),
       `Localhost destination must not be published: ${target} in ${route}`);
     check(destinationExists(target), `Missing link/image ${target} in ${route}`);
+    const isTechPage = /^(?:es[\\/])?tech[\\/]/.test(route);
+    if (!isTechPage) {
+      check(!/^\/(?:es\/)?tech(?:\/|$)/.test(target), `Unlisted tech link exposed in ${route}: ${target}`);
+    }
   }
   for (const match of html.matchAll(/\bsrc[Ss]et="([^"]+)"/g)) {
     for (const candidate of decode(match[1]).split(/,\s*/)) {
@@ -637,6 +641,32 @@ for (const route of ['photography/pets', 'photography/headshots', 'photography/f
 }
 
 const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const techRoutes = ['engineering', 'experience', 'courses'];
+for (const prefix of ['', 'es/']) {
+  for (const name of techRoutes) {
+    const route = `${prefix}tech/${name}/`;
+    const file = path.join(root, route, 'index.html');
+    check(fs.existsSync(file), `Missing tech page: ${route}`);
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, 'utf8');
+    check(/<meta name="robots" content="[^"]*noindex/.test(html), `Tech page must be noindex: ${route}`);
+    check(!urls.includes(`${origin}/${route}`), `Unlisted tech page in sitemap: ${route}`);
+    check(html.includes(`<html lang="${prefix ? 'es' : 'en'}"`), `Wrong tech language: ${route}`);
+    check((html.match(/<h1[\s>]/g) || []).length === 1, `Expected one tech h1: ${route}`);
+    check(html.includes(`<link rel="canonical" href="${origin}/${route}"`), `Wrong tech canonical: ${route}`);
+    for (const locale of ['en', 'es', 'x-default']) {
+      check(new RegExp(`href[Ll]ang="${locale}"`).test(html), `Missing tech ${locale} alternate: ${route}`);
+    }
+    for (const destination of techRoutes) {
+      check(html.includes(`href="/${prefix}tech/${destination}/"`), `Missing tech navigation ${destination}: ${route}`);
+    }
+    check(!html.includes('techContent.'), `Unresolved tech translation: ${route}`);
+    if (name === 'courses') {
+      check(!/\$(999|799|1499)/.test(html), `Legacy placeholder course price: ${route}`);
+      check(!/<form[\s>]/.test(html), `Unexpected course registration form: ${route}`);
+    }
+  }
+}
 for (const prefix of ['', 'es/']) {
   const home = fs.readFileSync(path.join(root, prefix, 'index.html'), 'utf8');
   check(!home.includes('Raíces colombianas.') && !home.includes('Colombian roots.'),

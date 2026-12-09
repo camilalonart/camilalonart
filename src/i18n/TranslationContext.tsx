@@ -11,6 +11,8 @@ import creativeEn from './locales/creative-content.en.json';
 import creativeEs from './locales/creative-content.es.json';
 import sharedEn from './locales/shared-content.en.json';
 import sharedEs from './locales/shared-content.es.json';
+import techEn from './locales/tech-content.en.json';
+import techEs from './locales/tech-content.es.json';
 import { usePathname } from 'next/navigation';
 import { localeFromPath, localizedPath, routeKey, type Locale } from './routing';
 import type { MetadataCatalog } from './metadata-types';
@@ -28,8 +30,8 @@ interface TranslationContextType {
 const TranslationContext = createContext<TranslationContextType | undefined>(undefined);
 
 const translations: Record<Locale, Record<string, unknown>> = {
-  en: { ...en, ...photographyEn, ...sharedEn, artContent: artEn, creativeContent: creativeEn },
-  es: { ...es, ...photographyEs, ...sharedEs, artContent: artEs, creativeContent: creativeEs },
+  en: { ...en, ...photographyEn, ...sharedEn, artContent: artEn, creativeContent: creativeEn, techContent: techEn },
+  es: { ...es, ...photographyEs, ...sharedEs, artContent: artEs, creativeContent: creativeEs, techContent: techEs },
 };
 
 export function TranslationProvider({ children, initialLocale = 'en', metadataCatalog = {} }: {

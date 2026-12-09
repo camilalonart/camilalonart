@@ -323,14 +323,6 @@ export default function Navigation() {
         { title: designCopy[locale].allServices, href: '/creative-services' },
         ...designServices.map(service => ({ title: service.title[locale], href: service.href.replace(/\/$/, '') })),
       ]
-    },
-    {
-      title: t('nav.tech'),
-      href: '/tech',
-      items: [
-        { title: t('nav.softwareEngineering'), href: '/tech/engineering' },
-        { title: t('nav.techCourses'), href: '/tech/courses' }
-      ]
     }
   ];
 

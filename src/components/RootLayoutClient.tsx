@@ -24,6 +24,7 @@ export default function RootLayoutClient({
     || /^\/creative-services(?:\/(?:brand-identity|brand-content|ux-ui-design)(?:\/.*)?)?$/.test(path)
     || /^\/art(?:\/|$)/.test(path)
     || /^\/art-experiences(?:\/|$)/.test(path)
+    || /^\/tech\/(engineering|experience|courses)$/.test(path)
     || /^\/shop(?:\/|$)/.test(path)
     || /^\/photography\/events(?:\/|$)/.test(path)
     || /^\/my-art\/everyday-photography(?:\/|$)/.test(path)

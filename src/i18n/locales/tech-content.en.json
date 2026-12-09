@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "label": "Engineering navigation",
+    "engineering": "Overview",
+    "experience": "Experience & Resume",
+    "courses": "Tech Courses",
+    "home": "Back to the creative portfolio"
+  },
+  "identity": "Engineer & artist",
+  "footer": "A different side of the same curiosity.",
+  "open": "Explore",
+  "hub": {
+    "eyebrow": "The engineering space",
+    "title": "Engineering.",
+    "accent": "A creative perspective.",
+    "intro": "I'm Camila. This is the technology side of my world: a place for my professional story, online courses and ideas that connect thinking with making.",
+    "index": "Two ways to explore",
+    "indexText": "The work behind the ideas. The learning behind what comes next.",
+    "experienceText": "A home for my professional journey, experience and resume.",
+    "coursesText": "A space for online courses, practical learning and technology.",
+    "noteTitle": "Not separate worlds.",
+    "note": "Art and engineering share a starting point: curiosity. This space brings that perspective to technology.",
+    "diagram": {
+      "think": "Think",
+      "build": "Build",
+      "learn": "Learn",
+      "caption": "Curiosity connects the dots."
+    }
+  },
+  "experience": {
+    "eyebrow": "01 / Professional profile",
+    "title": "Experience",
+    "accent": "& Resume.",
+    "intro": "The professional side of my story, with room for the work, the context and the lessons along the way.",
+    "profile": "A creative mind. An engineering perspective.",
+    "bio": "I'm Camila Londoño, an engineer and artist. This space brings together the professional side of my multidisciplinary practice.",
+    "timeline": "Professional journey",
+    "pendingTitle": "The story is taking shape.",
+    "pendingText": "My detailed experience will be added here. In the meantime, you can find my professional profile on LinkedIn.",
+    "linkedin": "View my LinkedIn profile",
+    "resume": "The essentials, in one place.",
+    "resumeText": "A downloadable version of my professional profile.",
+    "resumePending": "Resume PDF coming soon",
+    "download": "Download resume",
+    "next": "Keep exploring",
+    "nextText": "Visit the online courses space."
+  },
+  "courses": {
+    "eyebrow": "02 / Online learning",
+    "title": "Stay curious.",
+    "accent": "Keep learning.",
+    "intro": "A home for my online tech courses: clear ideas, practical exploration and space to learn something new.",
+    "catalog": "The course collection",
+    "catalogText": "Course details and direct links will live here, together in one place.",
+    "pendingLabel": "In preparation",
+    "pendingTitle": "Good things take a little building.",
+    "pendingText": "The course collection is not available yet. This space will be updated when the courses and their links are ready.",
+    "openCourse": "View course",
+    "noteTitle": "From curiosity to practice.",
+    "note": "A place to explore technology one idea at a time.",
+    "next": "Meet the person behind the work",
+    "nextText": "Explore my professional profile."
+  }
+}

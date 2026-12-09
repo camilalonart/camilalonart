@@ -1,0 +1,35 @@
+GALLERIES AND COLLECTIONS
+Use after .ai/core.txt. Read the actual gallery caller and component props before
+choosing an abstraction. Current candidates are src/components/BaseGallery.tsx,
+Gallery.tsx, ImageGallery.tsx, ImageModal.tsx, hooks/useDialog.ts and
+utils/galleryUtils.ts. BaseGallery is NOT in a components/gallery directory.
+Legacy components do not all use the same image primitive; inspect rather than
+assuming every gallery already has SecureImage behavior.
+
+1. Identify category, stable IDs, source folder, ordering owner, membership rules
+   and localized titles/alts. Read src/types/gallery.ts only if the caller uses
+   it. A type's existence does not make it the universal content schema.
+2. For generated filename lists inspect scripts/generateImageList.js. Supported
+   selectors currently include pets, wedding, wildlife, headshots, family and
+   maternity. Run npm run generate-images -- --only=<selected-names> for only the
+   affected supported galleries. This WRITES JSON; it is not a dry run.
+   Do not hand-edit those JSON files or assume they contain rich metadata.
+3. Keep authored descriptions, display order and collection membership outside
+   generated inventories in the existing data owner. If new capabilities need
+   a schema, extend the real consumer with stable IDs and validation, not a
+   second disconnected metadata file. Many collections can reference one photo;
+   avoid copying the same asset per collection.
+4. Reuse lightbox/dialog mechanics, localized back navigation and image loading.
+   Handle zero/one/many images; retain selection by stable ID after filtering,
+   avoid invalid indices and modulo zero, and preserve intentional sort order.
+   Missing optional details should disappear cleanly, not become fabricated text.
+5. Keep useful alt text, image dimensions/sizes, suitable crop behavior, lazy
+   loading and at most one LCP priority image. Preserve agreed watermarks without
+   claiming download protection. Use the media module for imports/conversions.
+6. Exercise keyboard previous/next/Escape, focus restoration, touch, scroll lock,
+   first/last item, filtering and language switching with a lightbox open.
+   Check long captions and multi-column to single-column layout in both locales.
+
+For static dynamic routes verify generateStaticParams and exported detail paths;
+for visibility/SEO changes load privacy.txt. Do not automatically expose a new
+gallery on the homepage. Finish with the source of truth for future additions.

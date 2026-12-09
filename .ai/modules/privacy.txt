@@ -1,0 +1,40 @@
+VISIBILITY, SEO AND PUBLIC DATA
+Use after .ai/core.txt. Owns discoverability and metadata, not authentication
+implementation. Read src/app/robots.ts, sitemap.ts, src/lib/seo.ts,
+src/i18n/route-metadata.ts and the relevant route metadata/layout.
+
+Classify first
+PUBLIC: intentional navigation/discovery; appropriate sitemap, canonical,
+hreflang, social metadata and accurate structured data.
+UNLISTED: accessible to anyone with/guessing/sharing the URL. No homepage/menu/
+directory card and no sitemap entry; noindex in both languages. Not confidential.
+PRIVATE: requires real authorization at a suitable hosting/backend boundary.
+GitHub Pages, JavaScript passwords, hidden CSS and obscure slugs do not protect
+exported files. Do not place confidential content there.
+
+1. Trace navigation consumers, homepage cards, related links, directories,
+   sitemap and structured data. src/config/sections.ts alone is not proof of
+   hidden status. For courses/engineering inspect the existing /tech routes
+   instead of creating conflicting URLs from a remembered proposal.
+2. Keep locale metadata equivalent and title/description accurate. No invented
+   ratings, availability, organization credentials or SEO keyword stuffing.
+   Open Graph images and downloadable PDFs must be approved public assets.
+3. For an unlisted page omit all public listings and sitemap entries, set
+   noindex metadata for EN/ES, and verify exported HTML. Do not add a robots
+   disallow as a substitute: crawlers may need to fetch the page to see noindex.
+   Explain that search removal is neither guaranteed nor immediate.
+4. Inspect the content boundary: resume/contact data, employer/client projects,
+   image metadata, source maps/bundled data and download links. Removing a card
+   does not remove a record from exported JavaScript or public assets.
+   Only use content authorized for public release; do not copy private work
+   artifacts into a portfolio just because they are available locally.
+5. For formerly indexed URLs distinguish content removal, redirects, search
+   delisting and cache expiration. Preview redirect changes and preserve
+   bilingual equivalents; do not break established URLs silently.
+6. Check direct EN/ES loads, metadata/canonicals and exported sitemap. Check
+   absence from actual navigation/listings as well as presence by direct link.
+   Hidden pages still need responsive and accessible behavior.
+
+An unlisted URL is not a secret. If actual confidentiality is required, stop the
+static-public implementation and propose an appropriate authenticated boundary.
+Do not implement pseudo-security or promise a fully private resume on Pages.

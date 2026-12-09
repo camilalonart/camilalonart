@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "label": "Navegación de ingeniería",
+    "engineering": "Inicio",
+    "experience": "Experiencia y CV",
+    "courses": "Cursos de tecnología",
+    "home": "Volver al portafolio creativo"
+  },
+  "identity": "Ingeniera y artista",
+  "footer": "Otra faceta de la misma curiosidad.",
+  "open": "Explorar",
+  "hub": {
+    "eyebrow": "El espacio de ingeniería",
+    "title": "Ingeniería.",
+    "accent": "Una mirada creativa.",
+    "intro": "Soy Camila. Este es el lado tecnológico de mi mundo: un espacio para mi trayectoria profesional, cursos online e ideas que conectan el pensar con el hacer.",
+    "index": "Dos caminos para explorar",
+    "indexText": "El trabajo detrás de las ideas. El aprendizaje detrás de lo que viene.",
+    "experienceText": "Un espacio para mi trayectoria profesional, experiencia y hoja de vida.",
+    "coursesText": "Un espacio para cursos online, aprendizaje práctico y tecnología.",
+    "noteTitle": "No son mundos separados.",
+    "note": "El arte y la ingeniería comparten un punto de partida: la curiosidad. Este espacio lleva esa mirada a la tecnología.",
+    "diagram": {
+      "think": "Pensar",
+      "build": "Crear",
+      "learn": "Aprender",
+      "caption": "La curiosidad conecta las ideas."
+    }
+  },
+  "experience": {
+    "eyebrow": "01 / Perfil profesional",
+    "title": "Experiencia",
+    "accent": "y hoja de vida.",
+    "intro": "El lado profesional de mi historia, con espacio para el trabajo, su contexto y lo aprendido en el camino.",
+    "profile": "Una mente creativa. Una mirada de ingeniería.",
+    "bio": "Soy Camila Londoño, ingeniera y artista. Este espacio reúne el lado profesional de mi práctica multidisciplinaria.",
+    "timeline": "Trayectoria profesional",
+    "pendingTitle": "La historia está tomando forma.",
+    "pendingText": "Aquí agregaré el detalle de mi experiencia. Mientras tanto, puedes encontrar mi perfil profesional en LinkedIn.",
+    "linkedin": "Ver mi perfil de LinkedIn",
+    "resume": "Lo esencial, en un solo lugar.",
+    "resumeText": "Una versión descargable de mi perfil profesional.",
+    "resumePending": "CV en PDF próximamente",
+    "download": "Descargar hoja de vida",
+    "next": "Sigue explorando",
+    "nextText": "Visita el espacio de cursos online."
+  },
+  "courses": {
+    "eyebrow": "02 / Aprendizaje online",
+    "title": "Conserva la curiosidad.",
+    "accent": "Sigue aprendiendo.",
+    "intro": "Un espacio para mis cursos online de tecnología: ideas claras, exploración práctica y oportunidades para aprender algo nuevo.",
+    "catalog": "La colección de cursos",
+    "catalogText": "Aquí encontrarás los detalles y enlaces directos de los cursos, reunidos en un solo lugar.",
+    "pendingLabel": "En preparación",
+    "pendingTitle": "Lo que vale la pena toma forma poco a poco.",
+    "pendingText": "La colección de cursos todavía no está disponible. Este espacio se actualizará cuando los cursos y sus enlaces estén listos.",
+    "openCourse": "Ver curso",
+    "noteTitle": "De la curiosidad a la práctica.",
+    "note": "Un lugar para explorar la tecnología, una idea a la vez.",
+    "next": "Conoce a la persona detrás del trabajo",
+    "nextText": "Explora mi perfil profesional."
+  }
+}

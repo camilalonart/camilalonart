@@ -3,6 +3,43 @@
 Sitio web portafolio construido con Next.js 14, TypeScript y Styled Components.
 Alojado en GitHub Pages en [camilalonart.com](https://www.camilalonart.com).
 
+## Engineering: enlaces directos
+
+Estas tres paginas forman un espacio independiente con navegacion entre ellas.
+No se anuncian en la portada, los menus generales ni el sitemap; tienen `noindex`
+en EN y ES. **No son privadas:** cualquiera con el enlace puede acceder y compartirlo.
+Los enlaces del dominio estaran disponibles despues de publicar estos cambios.
+
+| Pagina | Espanol | English |
+|---|---|---|
+| Engineering / inicio | [Abrir](https://www.camilalonart.com/es/tech/engineering/) | [Open](https://www.camilalonart.com/tech/engineering/) |
+| Experience & Resume | [Abrir](https://www.camilalonart.com/es/tech/experience/) | [Open](https://www.camilalonart.com/tech/experience/) |
+| Tech Courses | [Abrir](https://www.camilalonart.com/es/tech/courses/) | [Open](https://www.camilalonart.com/tech/courses/) |
+
+Con `npm run dev` (puerto predeterminado 3000):
+[Engineering](http://localhost:3000/es/tech/engineering/) ·
+[Experiencia y CV](http://localhost:3000/es/tech/experience/) ·
+[Cursos](http://localhost:3000/es/tech/courses/).
+Para ingles, quita `/es` de la URL; si usas otro puerto, reemplaza `3000`.
+
+Vista local del exportado `out/` en el puerto 3090 (requiere el servidor local activo):
+[Engineering](http://127.0.0.1:3090/es/tech/engineering/) ·
+[Experiencia y CV](http://127.0.0.1:3090/es/tech/experience/) ·
+[Cursos](http://127.0.0.1:3090/es/tech/courses/).
+
+Contenido editable: `src/data/techPortfolio.ts`. Agrega experiencia en
+`experiences` y cursos en `courses`, con los campos EN/ES de sus interfaces.
+`resumePaths.en` y `resumePaths.es` aceptan la ruta publica del PDF correspondiente
+(por ejemplo `/downloads/resume-en.pdf`, con el archivo en `public/downloads/`).
+El enlace de descarga aparece solo cuando hay una ruta para el idioma activo.
+Sin registros, se muestran estados de preparacion: no hay empleos, precios,
+cursos ni archivos de CV ficticios. El perfil de LinkedIn usa `SITE_CONFIG`.
+
+Textos de interfaz: `src/i18n/locales/tech-content.en.json` y
+`tech-content.es.json`. Estilos/componentes compartidos: `src/components/tech/`.
+No edites los adaptadores ES generados; ejecuta `npm run generate-locales`.
+Revisa los datos personales del CV antes de agregar un PDF a `public/`.
+
 ## Tienda por pais
 
 La tarjeta **Prints y objetos con arte** en `04 / Art & experiences` abre

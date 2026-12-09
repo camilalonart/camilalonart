@@ -1,0 +1,36 @@
+GITHUB ACTIONS AND CI
+Use after .ai/core.txt. Read .github/workflows/validate.yml, build.yml and
+deploy.yml plus package.json before adding/changing a workflow.
+
+Current responsibilities (verify, do not freeze versions):
+- validate.yml: pull requests to main and manual validation.
+- build.yml: manual website build, not a deployment.
+- deploy.yml: push to main or manual dispatch; build, upload out, then Pages deploy.
+- Existing workflows use npm ci and Node 24, translation/secret/export checks.
+  Deployment concurrency and job-scoped Pages/OIDC permissions already exist.
+
+1. Identify the missing capability or failure. Prefer editing the responsible
+   workflow or reusing an existing script over a second overlapping pipeline.
+   Do not change triggers/required checks without checking downstream effects.
+2. Keep PR validation read-only and unprivileged. Never run untrusted PR code
+   with deployment secrets, pull_request_target privileges or a privileged
+   workflow_run chain. Do not interpolate PR titles/branches into shell commands.
+3. Grant contents/pages/id-token only to jobs that need them. Preserve protected
+   github-pages environment boundaries and deployment serialization. Do not
+   broaden permissions to fix an unexplained authentication failure.
+4. Verify action repositories and versions; follow current pinning policy and
+   prefer immutable reviewed revisions for new dependencies. Do not invent SHAs.
+   Match Node/package-lock requirements; cache dependencies, not credentials.
+5. Keep static build, exported-site assertions, artifact path and deploy linked
+   to the same commit/artifact. No rebuilding different content in deploy.
+   Do not upload .env, source originals, private reports or unrelated folders.
+6. Distinguish public NEXT_PUBLIC build settings from secrets. A GitHub Secret
+   passed into a browser bundle is public at runtime. Never print values while
+   troubleshooting. Do not disable scanning to make a release pass.
+7. Use existing checks and available YAML validation; inspect job dependencies,
+   event contexts, paths and fork behavior. Local YAML parsing cannot prove the
+   workflow ran. Dispatching or pushing requires the separate publication gate.
+
+Deliver local workflow/script edits unless execution was explicitly authorized.
+Use deploy.txt for a real failed run or a release. Do not claim CI success from
+static review and do not install self-hosted runners or schedules speculatively.
