@@ -23,6 +23,43 @@
     "pastels": "Pastel",
     "pen": "Pluma y tinta"
   },
+  "collaborations": {
+    "eyebrow": "Arte más allá del lienzo",
+    "title": "Una pintura.",
+    "titleAccent": "Otras historias.",
+    "intro": "Un espacio para portadas de libros, música y escritos que parten de mis pinturas. Distintas voces conectadas por una imagen.",
+    "browse": "Explorar por formato",
+    "book-cover": {
+      "title": "Portadas de libros",
+      "description": "Pinturas en diálogo con los libros y las historias que contienen.",
+      "empty": "Aquí aparecerán las colaboraciones para portadas de libros.",
+      "action": "Explorar el libro"
+    },
+    "album-art": {
+      "title": "Portadas musicales",
+      "description": "Imágenes que acompañan una canción, un lanzamiento o una historia musical.",
+      "empty": "Aquí aparecerán las colaboraciones para portadas de canciones y álbumes.",
+      "action": "Escuchar la música"
+    },
+    "editorial": {
+      "title": "Revistas y escritos",
+      "description": "Publicaciones editoriales y palabras inspiradas en mis pinturas.",
+      "empty": "Aquí aparecerán las publicaciones en revistas y los escritos.",
+      "action": "Leer la publicación"
+    },
+    "preparing": "En preparación",
+    "emptyNote": "Cada proyecto tendrá sus imágenes, su historia y sus créditos.",
+    "original": "La pintura original",
+    "credits": "En colaboración con",
+    "publication": "Publicación",
+    "year": "Año",
+    "enlarge": "Ampliar imagen",
+    "newTab": "se abre en una pestaña nueva",
+    "contactTitle": "Una nueva historia empieza conversando.",
+    "contactText": "¿Tienes en mente un libro, una canción o una publicación?",
+    "contactAction": "Hablemos de una colaboración",
+    "back": "Volver al portafolio de arte"
+  },
   "contact": {
     "camila": "Contactar a Camila",
     "form": "Formulario de contacto",

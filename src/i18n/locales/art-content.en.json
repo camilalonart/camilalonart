@@ -23,6 +23,43 @@
     "pastels": "Pastels",
     "pen": "Pen & Ink"
   },
+  "collaborations": {
+    "eyebrow": "Art beyond the canvas",
+    "title": "One painting.",
+    "titleAccent": "Other stories.",
+    "intro": "A space for book covers, music and writing that begin with my paintings. Different voices, connected by an image.",
+    "browse": "Explore by format",
+    "book-cover": {
+      "title": "Book covers",
+      "description": "Paintings in conversation with books and the stories within them.",
+      "empty": "Book-cover collaborations will appear here.",
+      "action": "Explore the book"
+    },
+    "album-art": {
+      "title": "Music covers",
+      "description": "Images that accompany a song, a release or a musical story.",
+      "empty": "Song and album-cover collaborations will appear here.",
+      "action": "Listen to the music"
+    },
+    "editorial": {
+      "title": "Magazines & writing",
+      "description": "Editorial pieces and words inspired by my paintings.",
+      "empty": "Magazine features and writing will appear here.",
+      "action": "Read the publication"
+    },
+    "preparing": "In preparation",
+    "emptyNote": "Images, stories and credits will be added to each project.",
+    "original": "The original painting",
+    "credits": "In collaboration with",
+    "publication": "Publication",
+    "year": "Year",
+    "enlarge": "Enlarge image",
+    "newTab": "opens in a new tab",
+    "contactTitle": "A new story starts with a conversation.",
+    "contactText": "Have a book, a song or a publication in mind?",
+    "contactAction": "Talk about a collaboration",
+    "back": "Back to the art portfolio"
+  },
   "contact": {
     "camila": "Contact Camila",
     "form": "Contact form",
