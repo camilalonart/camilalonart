@@ -32,13 +32,13 @@ export function EngineeringHome() {
         <h2 id="tech-index">{t('techContent.hub.index')}</h2>
         <SectionIntro>{t('techContent.hub.indexText')}</SectionIntro>
         <Grid>
-          <Destination href="/tech/experience/">
+          <Destination href={SITE_CONFIG.social.linkedin}>
             <span className="number" aria-hidden="true">01 /</span>
             <h3>{t('techContent.nav.experience')}</h3>
             <p>{t('techContent.hub.experienceText')}</p>
             <span className="action">{t('techContent.open')} <span aria-hidden="true">↗</span></span>
           </Destination>
-          <Destination href="/tech/courses/">
+          <Destination href={SITE_CONFIG.social.linkedin}>
             <span className="number" aria-hidden="true">02 /</span>
             <h3>{t('techContent.nav.courses')}</h3>
             <p>{t('techContent.hub.coursesText')}</p>
@@ -104,7 +104,7 @@ export function ExperiencePage() {
           </Note>
         )}
       </Section>
-      <NextLink href="/tech/courses/">
+      <NextLink href={SITE_CONFIG.social.linkedin}>
         <span><span className="label">{t('techContent.experience.next')}</span><strong>{t('techContent.experience.nextText')}</strong></span>
         <span className="arrow" aria-hidden="true">↗</span>
       </NextLink>
@@ -161,7 +161,7 @@ export function CoursesPage() {
           </Grid>
         )}
       </Section>
-      <NextLink href="/tech/experience/">
+      <NextLink href={SITE_CONFIG.social.linkedin}>
         <span><span className="label">{t('techContent.courses.next')}</span><strong>{t('techContent.courses.nextText')}</strong></span>
         <span className="arrow" aria-hidden="true">↗</span>
       </NextLink>

@@ -105,7 +105,7 @@ export const hiddenSections: Section[] = [
     id: 'tech',
     title: 'Tech & Engineering',
     description: 'Software development and courses',
-    href: '/tech/engineering',
+    href: 'https://linkedin.com/in/camilalonart',
     icon: '⚙️',
     category: 'other',
   },

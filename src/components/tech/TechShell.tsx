@@ -6,6 +6,7 @@ import LocalizedLink from '@/i18n/LocalizedLink';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslation } from '@/i18n/TranslationContext';
 import { techPortfolio } from '@/data/techPortfolio';
+import { SITE_CONFIG } from '@/lib/seo';
 import { Container, TechSurface } from './styles';
 
 const Header = styled.header`
@@ -39,9 +40,9 @@ const Footer = styled.footer`
 `;
 
 const destinations = [
-  { id: 'engineering', href: '/tech/engineering/', key: 'techContent.nav.engineering' },
-  { id: 'experience', href: '/tech/experience/', key: 'techContent.nav.experience' },
-  { id: 'courses', href: '/tech/courses/', key: 'techContent.nav.courses' },
+  { id: 'engineering', key: 'techContent.nav.engineering' },
+  { id: 'experience', key: 'techContent.nav.experience' },
+  { id: 'courses', key: 'techContent.nav.courses' },
 ] as const;
 
 export default function TechShell({ current, children }: {
@@ -53,15 +54,15 @@ export default function TechShell({ current, children }: {
     <TechSurface>
       <Container>
         <Header>
-          <LocalizedLink className="brand" href="/tech/engineering/">
+          <LocalizedLink className="brand" href="/">
             <span className="mark" aria-hidden="true">{'{ }'}</span>
             <span className="name">{techPortfolio.name}</span>
           </LocalizedLink>
           <nav aria-label={t('techContent.nav.label')}>
             {destinations.map(item => (
-              <LocalizedLink key={item.id} href={item.href} aria-current={current === item.id ? 'page' : undefined}>
+              <a key={item.id} href={SITE_CONFIG.social.linkedin} aria-current={current === item.id ? 'page' : undefined}>
                 {t(item.key)}
-              </LocalizedLink>
+              </a>
             ))}
           </nav>
           <LanguageSwitcher isDark />
