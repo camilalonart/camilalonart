@@ -107,15 +107,15 @@ const Page = styled.div`
 `;
 
 const Container = styled.div`
-  width: calc(100% - 6rem);
+  width: min(1160px, calc(100% - 10rem));
   margin-inline: auto;
 
-  @media (min-width: 1201px) {
-    width: calc(100% - 9rem);
+  @media (min-width: 1400px) {
+    width: min(1160px, calc(100% - 16rem));
   }
 
   @media (max-width: 760px) {
-    width: calc(100% - 2.5rem);
+    width: calc(100% - 3rem);
   }
 `;
 
