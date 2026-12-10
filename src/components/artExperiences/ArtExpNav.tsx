@@ -223,7 +223,7 @@ export default function ArtExpNav() {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <Logo href="/art-experiences">
+      <Logo href="/">
         <SmallFlower size={20} color={AE.blue} />
         <div>
           <LogoText>CamilaLonart</LogoText>
