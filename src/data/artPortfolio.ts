@@ -26,14 +26,29 @@ export interface Collection {
   paintings: Painting[];
 }
 
+export const COLLABORATION_TYPES = ['book-cover', 'album-art', 'editorial'] as const;
+export type CollaborationType = typeof COLLABORATION_TYPES[number];
+export type CollaborationText = { en: string; es: string };
+
+export interface CollaborationImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: CollaborationText;
+}
+
 export interface Collaboration {
   id: string;
-  title: string;
-  type: 'instagram-post' | 'book-cover' | 'album-art' | string;
-  image?: string;
+  title: CollaborationText;
+  type: CollaborationType;
+  description: CollaborationText;
+  images: CollaborationImage[];
+  credits?: { name: string; role: CollaborationText }[];
+  publication?: string;
+  excerpt?: CollaborationText;
+  painting?: { collectionId: string; paintingId: string };
   externalUrl?: string;
   year?: number;
-  materials?: string;
 }
 
 export interface ArtPortfolioData {
@@ -2827,7 +2842,71 @@ const data: ArtPortfolioData = {
       ]
     }
   ],
-  collaborations: [],
+  collaborations: [
+    {
+      id: "book-cover-carrying-home",
+      type: "book-cover",
+      title: {
+        en: "Book cover collaboration direction",
+        es: "Dirección de colaboración para portada de libro"
+      },
+      description: {
+        en: "A book-cover direction based on the painting \"Holding Departure\" from Carrying Home, prepared as a collaboration-ready concept.",
+        es: "Una dirección para portada de libro basada en la pintura \"Holding Departure\" de Carrying Home, preparada como concepto listo para colaborar."
+      },
+      excerpt: {
+        en: "Visual route: migration, memory and new beginnings.",
+        es: "Ruta visual: migración, memoria y nuevos comienzos."
+      },
+      painting: {
+        collectionId: "carrying-home",
+        paintingId: "carrying-home-05"
+      },
+      images: []
+    },
+    {
+      id: "album-art-fuego-interior",
+      type: "album-art",
+      title: {
+        en: "Music cover collaboration direction",
+        es: "Dirección de colaboración para portada musical"
+      },
+      description: {
+        en: "A song-cover direction based on \"The Inner Tide\" from Fuego Interior, designed to translate rhythm and emotion into a visual identity.",
+        es: "Una dirección para portada de canción basada en \"The Inner Tide\" de Fuego Interior, diseñada para traducir ritmo y emoción en identidad visual."
+      },
+      excerpt: {
+        en: "Visual route: inner movement, pulse and layered texture.",
+        es: "Ruta visual: movimiento interno, pulso y textura en capas."
+      },
+      painting: {
+        collectionId: "fuego-interior",
+        paintingId: "fuego-interior-02"
+      },
+      images: []
+    },
+    {
+      id: "editorial-perspective",
+      type: "editorial",
+      title: {
+        en: "Magazine and writing collaboration direction",
+        es: "Dirección de colaboración para revista y escritos"
+      },
+      description: {
+        en: "An editorial direction based on \"Why not?\" from Perspective, intended for magazine features and reflective writing anchored in the painting.",
+        es: "Una dirección editorial basada en \"Why not?\" de Perspective, pensada para publicaciones en revista y escritos reflexivos anclados en la pintura."
+      },
+      excerpt: {
+        en: "Visual route: contrast, question and contemporary reflection.",
+        es: "Ruta visual: contraste, pregunta y reflexión contemporánea."
+      },
+      painting: {
+        collectionId: "perspective",
+        paintingId: "perspective-01"
+      },
+      images: []
+    }
+  ],
 
   selectedWorks: [
     { image: "/images/art/traditionalArt/Carrying Home/CarryingHome.webp", id: "sh-1", collectionId: "carrying-home", paintingId: "carrying-home-01" },

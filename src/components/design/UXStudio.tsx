@@ -3,7 +3,6 @@
 import styled from 'styled-components';
 import Link from '@/i18n/LocalizedLink';
 import { useTranslation } from '@/i18n/TranslationContext';
-import SecureImage from '@/components/SecureImage';
 import DesignNav from './DesignNav';
 import { uxuiProjects, type UXUIProject } from '@/data/uxuiProjects';
 import { designServices, designCopy } from '@/data/designServices';
@@ -27,11 +26,31 @@ const copy = {
     intro: 'Turn a complex idea into an experience that feels simple. I design thoughtful flows, expressive interfaces and visual systems that bring your product together.',
     work: 'Explore the work',
     talk: 'Let’s talk about your product',
-    featured: 'In focus / Alfred',
+    featured: 'Real client case / Alfred',
     featuredText: 'Product screen design · Colombia',
-    preview: 'A closer look',
+    preview: 'Open case',
     approach: ['Understand the journey', 'Shape the experience', 'Connect the details'],
-    servicesLabel: '01 / How I can help',
+    trajectoryLabel: '01 / Trajectory',
+    trajectoryTitle: 'Real client work, from flow to final screens.',
+    trajectoryIntro: 'A compact view of the projects and scope behind this practice.',
+    trajectoryCards: [
+      {
+        title: 'Alfred',
+        subtitle: 'Colombia · Product screen design',
+        text: 'Design work focused on product screens and interaction clarity for a real client case.',
+      },
+      {
+        title: 'Cleverlynk',
+        subtitle: 'Colombia · End-to-end design',
+        text: 'Logo, branding, UX/UI and product screens. The startup was later acquired by Rappi.',
+      },
+      {
+        title: 'Delivery scope',
+        subtitle: 'From strategy to interface',
+        text: 'User flows, information architecture, wireframes, interactive prototypes and UI visual systems.',
+      },
+    ],
+    servicesLabel: '02 / How I can help',
     servicesTitle: 'From the first flow to the final detail.',
     servicesIntro: 'A new product, a confusing journey or an interface ready for a refresh. We can focus on the part that needs attention, or connect the pieces from end to end.',
     services: [
@@ -39,14 +58,14 @@ const copy = {
       { title: 'Make the idea tangible.', text: 'Explore structure and interactions before committing to polished screens.', output: 'Wireframes · Interactive prototypes' },
       { title: 'Bring the interface to life.', text: 'Build a visual language with clear hierarchy, considered typography and consistent components.', output: 'UI design · Product screens · Visual systems' },
     ],
-    processLabel: '02 / Working together',
+    processLabel: '03 / Working together',
     processTitle: 'A clear process. Room to explore.',
     steps: [
       { title: 'Understand', text: 'We discuss the audience, the key journey and what already exists. Together we define the scope, constraints and priorities.' },
       { title: 'Explore', text: 'Flows and wireframes make the direction visible. We review the structure and interactions before refining the visual design.' },
       { title: 'Refine & deliver', text: 'We develop the agreed screens and visual system, review the details and prepare the design files and handoff materials in scope.' },
     ],
-    faqLabel: '03 / Before we begin',
+    faqLabel: '04 / Before we begin',
     faqTitle: 'A few useful answers.',
     extraQuestions: [
       { title: 'Can we improve an existing product?', text: 'Yes. Share the current experience and the journey you want to improve. The scope can focus on that journey rather than redesigning everything.' },
@@ -61,11 +80,31 @@ const copy = {
     intro: 'Transforma una idea compleja en una experiencia que se sienta simple. Diseño flujos intuitivos, interfaces con personalidad y sistemas visuales que conectan tu producto.',
     work: 'Explora los proyectos',
     talk: 'Hablemos de tu producto',
-    featured: 'En detalle / Alfred',
+    featured: 'Caso real / Alfred',
     featuredText: 'Diseño de pantallas de producto · Colombia',
-    preview: 'Ver de cerca',
+    preview: 'Abrir caso',
     approach: ['Entender el recorrido', 'Dar forma a la experiencia', 'Conectar los detalles'],
-    servicesLabel: '01 / Cómo puedo ayudarte',
+    trajectoryLabel: '01 / Trayectoria',
+    trajectoryTitle: 'Trabajo real con clientes, del flujo a las pantallas finales.',
+    trajectoryIntro: 'Una vista compacta de los proyectos y el alcance detrás de esta práctica.',
+    trajectoryCards: [
+      {
+        title: 'Alfred',
+        subtitle: 'Colombia · Diseño de pantallas de producto',
+        text: 'Trabajo centrado en pantallas de producto y claridad de interacción para un caso real.',
+      },
+      {
+        title: 'Cleverlynk',
+        subtitle: 'Colombia · Diseño end-to-end',
+        text: 'Logotipo, branding, UX/UI y pantallas de producto. La startup fue adquirida por Rappi.',
+      },
+      {
+        title: 'Alcance de entrega',
+        subtitle: 'De estrategia a interfaz',
+        text: 'Flujos de usuario, arquitectura de información, wireframes, prototipos interactivos y sistemas visuales de UI.',
+      },
+    ],
+    servicesLabel: '02 / Cómo puedo ayudarte',
     servicesTitle: 'Del primer flujo al último detalle.',
     servicesIntro: 'Un producto nuevo, un recorrido confuso o una interfaz que necesita renovarse. Podemos enfocarnos en lo que necesita atención o conectar las piezas de principio a fin.',
     services: [
@@ -73,14 +112,14 @@ const copy = {
       { title: 'Haz tangible la idea.', text: 'Exploramos la estructura y las interacciones antes de pasar a las pantallas finales.', output: 'Wireframes · Prototipos interactivos' },
       { title: 'Dale vida a la interfaz.', text: 'Construimos un lenguaje visual con jerarquía clara, tipografía cuidada y componentes consistentes.', output: 'Diseño UI · Pantallas de producto · Sistemas visuales' },
     ],
-    processLabel: '02 / Trabajemos juntos',
+    processLabel: '03 / Trabajemos juntos',
     processTitle: 'Un proceso claro. Espacio para explorar.',
     steps: [
       { title: 'Entender', text: 'Conversamos sobre el público, el recorrido principal y lo que ya existe. Definimos juntos el alcance, las restricciones y las prioridades.' },
       { title: 'Explorar', text: 'Los flujos y wireframes hacen visible la dirección. Revisamos la estructura y las interacciones antes de afinar el diseño visual.' },
       { title: 'Refinar y entregar', text: 'Desarrollamos las pantallas y el sistema visual acordados, revisamos los detalles y preparamos los archivos y materiales de entrega incluidos en el alcance.' },
     ],
-    faqLabel: '03 / Antes de empezar',
+    faqLabel: '04 / Antes de empezar',
     faqTitle: 'Algunas respuestas útiles.',
     extraQuestions: [
       { title: '¿Podemos mejorar un producto existente?', text: 'Sí. Comparte la experiencia actual y el recorrido que quieres mejorar. Podemos enfocarnos en ese recorrido sin rediseñar todo el producto.' },
@@ -136,7 +175,7 @@ const Actions = styled.div`
   a:hover { text-decoration: underline; }
 `;
 
-const Preview = styled.button`
+const CaseCard = styled.button`
   display: block;
   width: 100%;
   padding: clamp(1.25rem, 3vw, 2rem);
@@ -148,7 +187,8 @@ const Preview = styled.button`
   cursor: pointer;
   font: inherit;
   .topline { display: flex; justify-content: space-between; gap: 1rem; font-size: .7rem; margin-bottom: 1.5rem; }
-  .image { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: white; box-shadow: 0 16px 35px #182b4618; }
+  .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: 1.5rem; }
+  .meta span { border: 1px solid #b7c9e8; border-radius: 8px; background: #eef4ff; padding: .55rem .65rem; font-size: .68rem; }
   .caption { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; font-size: .75rem; }
   .caption strong { font-weight: 500; }
   &:hover .caption strong { text-decoration: underline; text-underline-offset: 5px; }
@@ -161,6 +201,24 @@ const Section = styled.section`
   h3 { font: 500 1.35rem/1.3 var(--font-montserrat), sans-serif; letter-spacing: -.03em; margin: 0 0 1rem; color: inherit; }
   .intro { max-width: 68ch; color: ${uxPalette.muted}; margin: 1.5rem 0 2rem; }
   .scope { font-size: .8rem; color: ${uxPalette.muted}; margin: 1.5rem 0 0; }
+`;
+
+const Trajectory = styled(Section)`
+  background: white;
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  article {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border: 1px solid ${uxPalette.line};
+    border-radius: 14px;
+    background: #fbfcff;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+  }
+  article h3 { margin: 0; font-size: 1.15rem; }
+  article .sub { font-size: .72rem; color: ${uxPalette.blue}; letter-spacing: .08em; text-transform: uppercase; }
+  article p { margin: 0; color: ${uxPalette.muted}; font-size: .84rem; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 `;
 
 const Services = styled.div`
@@ -213,19 +271,45 @@ export function UXIntro({ onPreview }: { onPreview: (project: UXUIProject) => vo
                 <a href="#ux-contact">{text.talk}</a>
               </Actions>
             </div>
-            <Preview type="button" onClick={() => onPreview(project)} aria-label={`${text.preview}: Alfred`}>
+            <CaseCard type="button" onClick={() => onPreview(project)} aria-label={`${text.preview}: Alfred`}>
               <span className="topline"><span>{text.featured}</span><span aria-hidden="true">↗</span></span>
-              <span className="image">
-                <SecureImage src="/images/uxuidesign/Alfred/thumbnail.webp" alt={locale === 'es' ? 'Pantallas del producto Alfred' : 'Alfred product screens'} fill objectFit="contain" priority showWatermark={false}
-                  sizes="(max-width: 850px) calc(100vw - 80px), (max-width: 1320px) 42vw, 510px" />
+              <span>{text.featuredText}</span>
+              <span className="meta">
+                <span>UX/UI</span>
+                <span>Product screens</span>
+                <span>Interaction patterns</span>
+                <span>Client project</span>
               </span>
               <span className="caption"><span>{text.featuredText}</span><strong>{text.preview}</strong></span>
-            </Preview>
+            </CaseCard>
           </div>
           <ul className="approach">{text.approach.map((item, index) => <li key={item}><span aria-hidden="true">0{index + 1}</span>{item}</li>)}</ul>
         </Inner>
       </Hero>
     </>
+  );
+}
+
+export function UXTrajectory() {
+  const { locale } = useTranslation();
+  const text = copy[locale];
+  return (
+    <Trajectory id="ux-trajectory" aria-labelledby="ux-trajectory-heading">
+      <Inner>
+        <Label>{text.trajectoryLabel}</Label>
+        <h2 id="ux-trajectory-heading">{text.trajectoryTitle}</h2>
+        <p className="intro">{text.trajectoryIntro}</p>
+        <div className="grid">
+          {text.trajectoryCards.map(card => (
+            <article key={card.title}>
+              <h3>{card.title}</h3>
+              <div className="sub">{card.subtitle}</div>
+              <p>{card.text}</p>
+            </article>
+          ))}
+        </div>
+      </Inner>
+    </Trajectory>
   );
 }
 

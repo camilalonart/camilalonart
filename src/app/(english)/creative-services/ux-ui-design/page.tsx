@@ -10,7 +10,7 @@ import { uxuiProjects, UXUIProject } from '@/data/uxuiProjects';
 import { useDialog } from '@/hooks/useDialog';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
-import { UXPage, UXIntro, UXServiceSections, UXContactBrief, uxPalette } from '@/components/design/UXStudio';
+import { UXPage, UXIntro, UXTrajectory, UXServiceSections, UXContactBrief, uxPalette } from '@/components/design/UXStudio';
 import { DesignProjectCards } from '@/components/design/DesignProjects';
 import { designCopy } from '@/data/designServices';
 import { designProjects, designGalleryPath } from '@/data/designProjects';
@@ -527,6 +527,8 @@ export default function UXUIDesignPage() {
           </ProjectRow>
         ))}</ProjectGrid>}</SortableGallery>
       </WorkSection>
+
+      <UXTrajectory />
 
       <ProjectCollection id="design-projects" aria-labelledby="ux-collection-heading">
         <h2 id="ux-collection-heading">{designCopy[locale].projectCollection}</h2>
