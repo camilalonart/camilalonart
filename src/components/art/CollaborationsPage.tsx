@@ -80,6 +80,12 @@ const Category = styled.section`
   @media (max-width: 760px) { > header { flex-direction: column; gap: 0.5rem; } }
 `;
 
+const ProjectsGrid = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+`;
+
 const TypeTag = styled.span`
   display: inline-flex;
   align-items: center;
@@ -101,9 +107,9 @@ const Empty = styled.div`
   p + p { margin-top: 0.35rem; font-size: 0.75rem; color: #9a958d; }
 `;
 
-const Project = styled.article<{ $hasImages: boolean }>`
+const Project = styled.article`
   display: grid;
-  grid-template-columns: ${({ $hasImages }) => $hasImages ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'};
+  grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.1fr);
   align-items: start;
   gap: clamp(1.35rem, 2.6vw, 2.1rem);
   padding: clamp(1.2rem, 2.4vw, 1.9rem);
@@ -127,14 +133,51 @@ const Project = styled.article<{ $hasImages: boolean }>`
     white-space: pre-line;
     font: italic 1.25rem/1.45 var(--font-cormorant), serif;
   }
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
-const Images = styled.div`
+const ProjectVisual = styled.div`
+  position: relative;
+  border: 1px solid #3c3023;
+  background:
+    radial-gradient(20rem 12rem at 10% -10%, rgba(200, 168, 122, 0.22), transparent 55%),
+    linear-gradient(160deg, #1d1712 0%, #111111 100%);
+  min-height: 340px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 0.8rem;
-  align-items: start;
+  grid-template-rows: auto 1fr auto;
+  padding: 1rem;
+  gap: 0.9rem;
+`;
+
+const VisualTop = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  color: #d7bd99;
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+`;
+
+const VisualCode = styled.span`
+  border: 1px solid #6f5c43;
+  padding: 0.16rem 0.45rem;
+  background: rgba(200, 168, 122, 0.1);
+`;
+
+const IconWrap = styled.div`
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  svg { width: min(100%, 180px); height: auto; color: #dcc3a0; opacity: 0.95; }
+`;
+
+const VisualBottom = styled.div`
+  font-family: var(--font-cormorant), serif;
+  font-size: 1.05rem;
+  color: #ebe0d2;
+  line-height: 1.3;
 `;
 
 const ImageButton = styled.button`
@@ -147,6 +190,27 @@ const ImageButton = styled.button`
   background: #101010;
   box-shadow: inset 0 0 0 1px rgba(200, 168, 122, 0.07);
   cursor: zoom-in;
+`;
+
+const ImageStack = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+`;
+
+const ContentBlock = styled.div`
+  display: grid;
+  gap: 0.3rem;
+`;
+
+const MetaLine = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.7rem;
+  color: #d8c6ad;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
 `;
 
 const TextLink = styled(Link)`
@@ -170,6 +234,33 @@ const Contact = styled.footer`
   .primary { padding: 0.6rem 1.2rem; border: 1px solid #c8a87a; color: #c8a87a; text-decoration: none; }
   .primary:hover { background: #211b14; }
 `;
+
+function FormatIllustration({ type }: { type: 'book-cover' | 'album-art' | 'editorial' }) {
+  return (
+    <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">
+      {type === 'book-cover' && (
+        <>
+          <path d="M25 20h60v78H25c-10 0-10-12 0-12h60M25 20v66M36 36h35M36 44h23M36 52h31" />
+          <path d="M93 28v74H30" opacity=".55" />
+        </>
+      )}
+      {type === 'album-art' && (
+        <>
+          <rect x="16" y="20" width="56" height="78" />
+          <circle cx="72" cy="58" r="32" />
+          <circle cx="72" cy="58" r="22" opacity=".45" />
+          <circle cx="72" cy="58" r="8" />
+          <circle cx="72" cy="58" r="1.4" fill="currentColor" />
+        </>
+      )}
+      {type === 'editorial' && (
+        <>
+          <path d="M15 22h42l8 7h40v69H63l-8-7H15zM55 22v76M63 29v69M24 37h22M24 46h22M24 55h16M70 44h25M70 53h25M70 62h20" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 export default function CollaborationsPage() {
   const { t, locale } = useTranslation();
@@ -201,24 +292,42 @@ export default function CollaborationsPage() {
           {!data.collaborations.length && <Empty>
             <p>{t('artContent.collaborations.emptyNote')}</p>
           </Empty>}
-          {data.collaborations.map(project => {
+          <ProjectsGrid>
+          {data.collaborations.map((project, index) => {
             const original = collaborationPainting(project, collections);
             return (
-              <Project key={project.id} data-collaboration={project.id} $hasImages={project.images.length > 0}>
-                {project.images.length > 0 && <Images>
-                  {project.images.map((image, index) => (
+              <Project key={project.id} data-collaboration={project.id}>
+                <ProjectVisual>
+                  <VisualTop>
+                    <span>{t(`artContent.collaborations.${project.type}.title`)}</span>
+                    <VisualCode>{String(index + 1).padStart(2, '0')}</VisualCode>
+                  </VisualTop>
+                  <IconWrap>
+                    <FormatIllustration type={project.type} />
+                  </IconWrap>
+                  <VisualBottom>
+                    {original ? `${t('artContent.collaborations.original')}: ${original.painting.title}` : project.title[locale]}
+                  </VisualBottom>
+                </ProjectVisual>
+                <ContentBlock>
+                  {project.images.length > 0 && <ImageStack>
+                  {project.images.slice(0, 2).map((image, imageIndex) => (
                     <ImageButton key={image.src} type="button" aria-haspopup="dialog"
                       aria-label={`${t('artContent.collaborations.enlarge')}: ${image.alt[locale]}`}
                       style={{ aspectRatio: `${image.width} / ${image.height}` }}
-                      onClick={() => setSelected({ projectId: project.id, index })}>
+                      onClick={() => setSelected({ projectId: project.id, index: imageIndex })}>
                       <SecureImage src={image.src} alt={image.alt[locale]} fill objectFit="contain"
                         sizes="(max-width: 760px) 90vw, 50vw" />
                     </ImageButton>
                   ))}
-                </Images>}
+                </ImageStack>}
                 <div>
                   <TypeTag>{t(`artContent.collaborations.${project.type}.title`)}</TypeTag>
                   <h3>{project.title[locale]}</h3>
+                  <MetaLine>
+                    {project.year && <span>{t('artContent.collaborations.year')}: {project.year}</span>}
+                    {project.publication && <span>{t('artContent.collaborations.publication')}: {project.publication}</span>}
+                  </MetaLine>
                   <p>{project.description[locale]}</p>
                   {project.excerpt && <blockquote>{project.excerpt[locale]}</blockquote>}
                   {(project.credits?.length || project.publication || project.year) && <dl>
@@ -236,9 +345,11 @@ export default function CollaborationsPage() {
                     {t(`artContent.collaborations.${project.type}.action`)}<span aria-hidden="true">↗</span>
                   </TextLink>}
                 </div>
+                </ContentBlock>
               </Project>
             );
           })}
+          </ProjectsGrid>
         </Category>
         <Contact>
           <h2>{t('artContent.collaborations.contactTitle')}</h2>
