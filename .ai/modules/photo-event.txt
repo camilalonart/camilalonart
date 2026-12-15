@@ -1,0 +1,24 @@
+ADDING A PHOTOGRAPHED EVENT
+Use after core.txt and content.txt; media.txt for importing authorized photos.
+This is a past-event portfolio, NOT the upcoming art-workshop booking calendar.
+Owner: src/data/eventPhotography.ts. Validator: src/lib/eventPhotography.ts.
+
+1. Ask for a stable slug, existing category, approved EN/ES title/summary/story,
+   selected photos with bilingual descriptions, cover and publication permission.
+   Date and location are optional; leave unknown values out. Protect attendees.
+2. Store approved still WebP files in public/images/events/<slug>/ and append a
+   real EventStory to events. Do not repurpose sample photos as client work or
+   change isSample alone to claim a real event. Preserve published URLs.
+3. Required: slug, category, title, summary, description, cover, photos, isSample.
+   Each photo is {src,alt:{en,es},position?}; date is real YYYY-MM-DD and optional
+   location is {en,es}. Set isSample:false only for a real ready portfolio entry.
+4. Choose an existing category or add its bilingual definition in the same file.
+   Array order controls editorial order; featuredCount limits the landing page.
+   Routes, filters, next links, metadata and sitemap derive from this source.
+5. Use npm run check:content for the existing validator. Build and check:site
+   exercise static routes and sample exclusion. Inspect EN/ES service/archive/
+   detail pages, first/last item, mobile and the lightbox.
+
+There is no private draft flag for this data. Keep unapproved material outside
+public and the repository. No need for a new page component or gallery generator
+per event; no external sharing or deployment without separate confirmation.

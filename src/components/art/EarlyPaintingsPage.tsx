@@ -450,7 +450,7 @@ export default function EarlyPaintingsPage() {
           <CollectionGroup key={col.id}>
             <CollectionGroupTitle>
               {col.name}
-              <span style={{ color: C.muted }}>{col.paintings.length}</span>
+              <span style={{ color: C.muted }}>{col.paintings.length.toLocaleString(locale)}</span>
             </CollectionGroupTitle>
             <SortableGallery items={col.paintings} dark getMetadata={painting => ({
               title: painting.title, year: painting.year, medium: localizedMaterials(painting.materials, locale),

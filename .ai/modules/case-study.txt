@@ -1,0 +1,20 @@
+ADDING A DESIGN CASE STUDY
+Use after core.txt and content.txt. Enrich an existing project, not a duplicate.
+
+1. Resolve the exact stable project ID and source. Alfred/Cleverlynk live in
+   src/data/uxuiProjects.ts. New projects use project.json as in design-project.txt.
+2. Ask for evidence-backed problem, personal role, approach and outcome. Separate
+   the owner's contribution from team work. Do not infer metrics, dates, client
+   names, employment or causation from screenshots or an acquisition.
+3. Read src/data/designCaseStudy.ts. Add optional caseStudy with any known subset:
+   problem, role, approach, outcome. Each supplied section is plain {en,es} text.
+   Missing/null sections render nothing; do not write filler to complete all four.
+4. Preserve project ID, slug, imageCount, images and existing descriptions.
+   The existing DesignCaseStudy component renders inside the detail page and
+   labels sections in the current locale. Do not create a separate page per case.
+5. For project.json changes, preview/regenerate through the design generator.
+   Run check:design and check:translations; build/check:site for final acceptance.
+   Review EN/ES and mobile reading order with both one section and a full story.
+
+Private employer/client material stays out of the public tree. Ask for a public
+summary rather than copying internal documents. Do not publish without approval.

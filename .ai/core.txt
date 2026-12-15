@@ -8,6 +8,8 @@ selected module; these files do not install or configure other products.
 To extend the toolkit, first decide whether an existing module owns the concern.
 Add a new module/catalog entry only for a distinct workflow, then register a thin
 host adapter pointing at it. Never copy full playbooks into multiple registries.
+Keep all skill instructions, catalog descriptions and host adapters in English.
+This does not change the website's EN/ES content or the user's reply language.
 
 Scope and authority
 This is the common contract for .ai playbooks, not an instruction to execute every
@@ -42,6 +44,17 @@ Preserve established local section styles; shared behavior does not require
 identical palettes. Check repository and host rollout requirements before
 runtime changes; resolve conflicting requirements rather than applying a generic
 enterprise flight system or overriding host rules.
+
+Deployment compatibility is shared by every implementation skill. Before
+creating/changing pages, components, content, media, dependencies, generators or
+workflows, read .ai/modules/pages-preflight.txt and apply its relevant checks.
+Do not wait for a failed release to consider static export, bilingual routes,
+Linux asset paths, artifact size or workflow boundaries. This prerequisite also
+applies to future skills and thin host commands. Instructions-only edits need
+contract/reference review, not a build, workflow dispatch or new tooling.
+Temporary section availability is owned by src/config/sectionAvailability.ts.
+Adding content must not clear a comingSoon switch unless the user asks to reopen
+that section. Preserve the existing implementations and their independent toggles.
 
 Always-on acceptance gates
 Every new or changed visible string, accessible label, empty/error state and

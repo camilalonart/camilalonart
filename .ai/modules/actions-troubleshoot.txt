@@ -1,0 +1,71 @@
+GITHUB ACTIONS FAILURE TRIAGE
+Use after core.txt. Diagnose first; this skill does not authorize reruns or fixes.
+Use actions.txt for an authorized workflow edit and deploy.txt for artifact/live
+Pages diagnosis. Use pages-preflight.txt before proposing an implementation fix.
+
+Establish evidence
+1. Read the actual .github/workflows/{validate,build,deploy}.yml, package.json,
+   next.config.js and relevant invoked scripts. Use the versions at the failing
+   head SHA when it differs from the checkout; do not silently diagnose another
+   revision. Record repository, workflow, run ID, attempt, event, ref, head SHA,
+   job, first failing step and the smallest useful error excerpt.
+2. Resolve the repository from git remote and confirm it is the user's target.
+   Current roles: validate.yml checks PRs targeting main or a manual validation;
+   build.yml is manual build only; deploy.yml runs on main pushes/manual dispatch
+   and is the only Pages publisher. A green build.yml is not a Pages deployment.
+3. If an exact run is not supplied, list bounded recent runs for the relevant
+   workflow/ref. If multiple runs could be the incident, ask rather than select
+   whichever is newest. Prefer read-only GitHub tools or authenticated gh:
+     gh run list --repo OWNER/REPO --workflow deploy.yml --limit 10
+     gh run view RUN_ID --repo OWNER/REPO --json headSha,event,status,conclusion,jobs,url
+     gh run view RUN_ID --repo OWNER/REPO --attempt ATTEMPT --log-failed
+   Replace placeholders only with verified values. Compare logs/job details from
+   the SAME attempt; do not mix the original failure with a later rerun.
+   Inspect only necessary log ranges and redact secrets or personal form values.
+4. If gh/auth/logs are unavailable, request the run URL and relevant error or
+   use available read-only browser access. Do not silently sign in, change token
+   scopes, print credentials, install tooling, or claim a root cause without logs.
+
+Classify the FIRST causal error, not the last generic nonzero exit
+- No run: confirm trigger, branch, disabled workflow, event and commit inclusion.
+  validate does not deploy; build is manual-only. Uncommitted files are absent.
+- Queued, cancelled, skipped, waiting: inspect concurrency and dependencies before
+  treating these states as code failures. The pages group cancels older runs;
+  validate uses a ref-specific group. Environment approval is not a build error.
+- Checkout/install: compare Node (currently 24), lockfile, npm ci output, OS and
+  dependency cache. A local dirty/ignored asset or node_modules is not CI input.
+- Credential scan: inspect the reported tracked path without copying credentials.
+  Never disable the scanner, add an exclusion to hide a leak, or echo secret values.
+  Escalate actual exposure/remediation to the owner rather than republishing it.
+- Prebuild: identify the exact everyday/design/locale/responsive generator. Check
+  authored metadata, missing files, duplicate IDs, case-sensitive paths, Windows
+  separators versus public URL paths and draft/empty collection behavior.
+- Build/type/render: preserve the first compiler/stack error. Check static export,
+  generateStaticParams, server/client boundaries and server-only APIs on Pages.
+  Do not disable type checks or bypass assertions to obtain a green run.
+- check:site: identify everyday, design, content, media or export assertion.
+  Compare the assertion to intended behavior before changing code or the check.
+  A stale test must be updated with equivalent coverage, not simply removed.
+- Postbuild/size: inspect optimize-export-images.cjs and final out bytes. The
+  current local budget is 950,000,000 bytes for the ENTIRE export, not source
+  images or compressed artifact size. New process videos also consume this budget.
+  Never remove the budget or delete originals merely to pass.
+- Configure/upload/deploy: inspect Pages source settings, exact artifact,
+  permissions, OIDC, environment approval and needs:build. Hand off to deploy.txt.
+  Do not broaden permissions, bypass approval, change DNS or dispatch speculatively.
+- Resource/network/cache failure: separate timeout, disk/memory, dependency
+  download and action-runtime errors from application errors. Check action
+  runtime warnings independently of setup-node; verify current upstream guidance.
+  Propose a narrowly scoped recovery only after evidence, not a blanket cleanup.
+
+Reproduce and hand off
+Use quality.txt's smallest existing command. CI uses npm ci; local package
+restoration is only needed after a missing-dependency failure or manifest change.
+Do not delete caches, regenerate every asset or run production submissions as
+an initial diagnostic. Distinguish reproducible local failure from CI-only cause.
+
+Return: failed stage + exact run/SHA/attempt, evidence, established cause or
+remaining hypotheses, smallest local fix, and what remains unverified. If a
+rerun is appropriate, preview the workflow/ref/commit and likely publication
+effect for approval. gh run rerun, gh workflow run, pushing main, changing secrets,
+Pages settings or environment protections are external writes, not diagnostics.

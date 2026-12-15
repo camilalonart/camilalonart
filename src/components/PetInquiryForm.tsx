@@ -5,7 +5,7 @@ import { useTranslation } from '@/i18n/TranslationContext';
 import { useDialog } from '@/hooks/useDialog';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
-import { createInquiryMailto } from '@/lib/inquiryEmail';
+import { createInquiryMailto, formatInquiryDate } from '@/lib/inquiryEmail';
 import LanguageSwitcher from './LanguageSwitcher';
 import { petPrimaryControl, petSecondaryControl } from '@/styles/petControls';
 
@@ -417,7 +417,7 @@ const PetInquiryForm: React.FC<PetInquiryFormProps> = ({
   selectedPackage,
   embedded = false
 }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const pf = 'sharedContent.pet';
   const { formRef, validate, onInput, onInvalid, onReset, resetValidation, summaryProps } = useLocalizedForm();
   const id = useId();
@@ -648,6 +648,9 @@ const PetInquiryForm: React.FC<PetInquiryFormProps> = ({
         <p>
           {t('sharedContent.form.emailInquiry')}{' '}
           <a href={createInquiryMailto(t, 'sharedContent.email.petSubject', formData, {
+            preferredDate: formData.preferredDate ? {
+              [formData.preferredDate]: formatInquiryDate(formData.preferredDate, locale, true),
+            } : {},
             package: {
               'At Home Sessions': t(`${pf}.atHome`),
               'Outdoor Session': t(`${pf}.outdoor`),

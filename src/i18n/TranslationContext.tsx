@@ -80,6 +80,8 @@ export function TranslationProvider({ children, initialLocale = 'en', metadataCa
       for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
         document.querySelector(selector)?.setAttribute('content', text.title);
       }
+      document.querySelectorAll('meta[property="og:image:alt"], meta[name="twitter:image:alt"]')
+        .forEach(element => element.setAttribute('content', text.title));
     }
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
     for (const language of ['en', 'es', 'x-default'] as const) {

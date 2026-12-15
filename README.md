@@ -3,6 +3,208 @@
 Sitio web portafolio construido con Next.js 14, TypeScript y Styled Components.
 Alojado en GitHub Pages en [camilalonart.com](https://www.camilalonart.com).
 
+## Temporary Coming soon screens
+
+Edit **`src/config/sectionAvailability.ts`** only. Each of these eight entries
+has its own `comingSoon` boolean: **`true` = Coming soon / Próximamente**;
+**`false` = restore the original section**, including its existing SEO policy.
+Keep the titles and paths in place. The abbreviated map below shows the eight
+switches (do not replace the complete typed configuration with this snippet):
+
+```ts
+eventPhotography: { comingSoon: true, /* existing title and paths */ },
+artCollaborations: { comingSoon: true, /* existing title and paths */ },
+uxUi: { comingSoon: true, /* existing title and paths */ },
+tech: { comingSoon: true, /* existing title and paths */ },
+graphicRecording: { comingSoon: true, /* existing title and paths */ },
+illustratedBooks: { comingSoon: true, /* existing title and paths */ },
+branding: { comingSoon: true, /* existing title and paths */ },
+design: { comingSoon: true, /* existing title and paths */ },
+```
+
+| Switch | Coverage |
+|---|---|
+| `eventPhotography` | `/photography/events/` and descendants, **not** `/art-experiences/events/` |
+| `artCollaborations` | `/art/collaborations/` and descendants |
+| `uxUi` | `/creative-services/ux-ui-design/`, including projects and galleries |
+| `tech` | `/tech/`, including engineering, experience and courses |
+| `graphicRecording` | `/creative-services/graphic-recording/` and descendants |
+| `illustratedBooks` | `/my-art/childrens-book-illustrations/` and descendants |
+| `branding` | `/creative-services/brand-identity/`, including projects and galleries |
+| `design` | `/creative-services/` **directory only**, plus `/creative-services/brand-content/` and descendants |
+
+Both unprefixed English and `/es/` routes use the same switches, including nested
+URLs. Design does not pause art classes or override independently reopened UX/UI
+or Branding. All eight start paused. Adding content does **not** reopen a section.
+Original page implementations remain untouched behind the shared presentation.
+
+Paused routes display the screen in prerendered HTML, have localized noindex
+metadata, and are excluded from the sitemap. Homepage Tech links go to the
+local placeholder while paused; reopening restores LinkedIn links and Tech's
+existing unlisted/noindex policy.
+
+Run `npm run check:availability` for the focused regression checks. A change
+requires a **new static build and an explicitly approved deployment** to affect
+the public site; editing the file alone does not update GitHub Pages.
+This is **not access control or privacy**: assets, serialized content and bundles
+may still be publicly downloadable, and old search caches may remain.
+
+## Carpeta de trabajo y contenido futuro
+
+La copia activa para continuar es **`Q:\camilalonart`**. Se incorporaron los
+commits más recientes y los cambios locales de la copia de Documents sin crear
+un commit nuevo ni publicar. La copia de Documents se conserva intacta como
+respaldo: no sigas editando ambas ni las sincronices automáticamente.
+
+Las siguientes skills de Scout preparan cambios **locales**. Cada una carga su
+procedimiento desde `.ai/modules/`; `.ai/catalog.json` es el índice portable.
+No publican, envían formularios, inventan experiencias ni eliminan originales.
+Puedes indicar la skill seguida del proyecto, obra o carpeta que quieres añadir.
+
+| Pendiente | Skill | Fuente que se editará |
+|---|---|---|
+| #2 Videos de proceso | `/camilalonart-process-video` | `Painting.details` en `src/data/artPortfolio.ts` y sus archivos |
+| #3 Branding y contenido para marcas | `/camilalonart-design-project` | `public/images/design/projects/<branding\|content>/<slug>/project.json` |
+| #4 Casos de estudio | `/camilalonart-case-study` | `caseStudy` en el proyecto existente, sin duplicarlo |
+| #5 Consultas por una obra | `/camilalonart-art-inquiry` | `inquiry` en la pintura original de `artPortfolio.ts` |
+| #6 Moneda y condiciones de fotografía | `/camilalonart-photo-terms` | `src/data/photographyTerms.ts` |
+| #7 Galerías de eventos fotografiados | `/camilalonart-photo-event` | `src/data/eventPhotography.ts` |
+| #10 Obras y detalles del archivo | `/camilalonart-art-catalog` | `collections`, `earlyFirstPaintings`, `images` y `details` |
+
+Ejemplos de instrucciones: «`/camilalonart-case-study` añade mi rol y proceso a
+Alfred con estos datos», «`/camilalonart-photo-event` prepara esta galería real»,
+«`/camilalonart-art-catalog` revisa las fotos de Ruby antes de agregarlas».
+
+### GitHub Actions and Pages skills
+
+| Task | Skill | Scope |
+|---|---|---|
+| Diagnose a failed, missing, cancelled or waiting run | `/camilalonart-actions-troubleshoot` | Identify the exact SHA, run attempt and first causal error from logs; read-only first |
+| Keep new work compatible with Pages | `/camilalonart-pages-preflight` | Static export, EN/ES routes, Linux asset paths, dependency reproducibility and final artifact budget |
+| Create or repair a workflow | `/camilalonart-actions` | Preserve workflow ownership, PR isolation, permissions, environment and artifact handoff |
+| Diagnose Pages or plan an approved release | `/camilalonart-deploy` | Artifact/deployment/live-site tracing, 404s, stale content, custom domain, HTTPS and rollback |
+
+Examples: `/camilalonart-actions-troubleshoot` followed by the failing run URL;
+`/camilalonart-pages-preflight` followed by the proposed gallery or media change;
+`/camilalonart-deploy` followed by the affected live URL and expected commit.
+
+The shared `.ai/core.txt` contract requires **every implementation skill**,
+including the seven content workflows above, to apply the Pages preflight before
+editing. Existing Claude commands use the same contract. No separate copy of the
+checklist is maintained in each skill.
+
+The current workflows have distinct roles: `validate.yml` checks pull requests
+to `main` and manual validation; `build.yml` is a manual build only;
+`deploy.yml` builds and publishes after a push to `main` or an approved manual
+dispatch. A successful local build or manual build job does not mean the site
+was deployed. `deploy.sh` dispatches **committed remote main**, not local changes.
+
+Preflight preserves `npm run build` lifecycle generators and postbuild image
+optimization, `npm run check:site`, the current **950,000,000-byte total export
+budget**, `out/` artifact ownership, `CNAME`, and the deploy workflow's creation
+of `.nojekyll` before upload. It does not bypass failed checks or guarantee that
+GitHub settings, domain configuration or a future deployment will succeed.
+
+All repository skill playbooks, catalog descriptions and command instructions
+are maintained **in English**. This rule does not translate the website's
+Spanish content, remove EN/ES support, or require English replies to the owner.
+The skills are instructions, not new automatic jobs. They never authorize a
+push, rerun, dispatch, DNS/permission change or publication by themselves.
+
+### Qué está preparado y qué espera tus datos
+
+**Proyectos y casos de estudio.** Las galerías vacías conservan su estado de
+preparación. Un proyecto nuevo usa `project.json` con `published`, `title` y
+`description` bilingües, y `order`. Alfred y Cleverlynk siguen en
+`src/data/uxuiProjects.ts`, con sus IDs e imágenes actuales. En ambos formatos
+puedes añadir `caseStudy` con cualquiera de estas secciones:
+
+```ts
+caseStudy: {
+  role: { en: "<tu rol confirmado en inglés>", es: "<tu rol confirmado>" },
+  approach: { en: "<proceso en inglés>", es: "<proceso en español>" }
+}
+```
+
+También admite `problem` y `outcome`. Es un ejemplo de estructura, **no contenido
+para publicar**. Las secciones ausentes no aparecen; no hace falta inventar
+resultados ni métricas. El generador rechaza campos desconocidos o texto sin
+su correspondiente EN/ES. `npm run generate-design-projects -- --dry-run` permite
+revisar sin escribir; sin `--dry-run`, actualiza el JSON generado.
+
+**Consultas por pinturas.** El componente ya está conectado a las fichas de obra,
+pero ninguna consulta nueva se ha activado. En la pintura elegida:
+
+```ts
+inquiry: { enabled: true }
+```
+
+Esto muestra un enlace que abre un borrador de correo con el título y el enlace
+EN/ES de la obra; no envía ni vende nada. Puedes añadir
+`availability: { en: "...", es: "..." }` solo con información real. Omitir
+`inquiry` o usar `enabled: false` lo oculta. Las obras del archivo temprano que
+solo tienen visor no adquieren una página individual por añadir este campo.
+
+**Condiciones de fotografía.** `photographyTerms` tiene entradas `pets`, `family`,
+`headshots`, `wedding` y `events`, inicialmente `null`. Cada una admite `currency`
+(código ISO, solo cuando esté confirmado) y textos `{ en, es }` opcionales para
+`taxes`, `booking`, `delivery` y `cancellation`. Ya está conectado a las cinco
+páginas. Sin datos no muestra nada; no se cambiaron precios ni promesas actuales.
+La moneda aclara los precios, no los convierte. Al completar condiciones,
+revisa también los paquetes, FAQ y formularios para evitar contradicciones.
+
+**Eventos.** El modelo y las rutas ya se alimentan de `eventPhotography.ts`;
+no necesitas crear componentes por evento. Añade fotos autorizadas, textos
+EN/ES, categoría y slug estable. Fecha y lugar son opcionales. Usa
+`isSample: false` solo para una cobertura real, nunca para renombrar un ejemplo.
+Esto es el portafolio de fotografía, no el calendario de talleres de arte.
+
+**Obras y videos pendientes.** Los inventarios son de solo lectura y distinguen
+imágenes, videos, referencias ausentes y archivos disponibles sin enlazar:
+
+```powershell
+Set-Location 'Q:\camilalonart'
+npm run inventory:art
+npm run inventory:early-art
+node scripts\sync-art-images.js --json --strict
+node scripts\video-convert.js --dir "public\images\art\traditionalArt\Dear Inner Child"
+```
+
+`--strict` falla si falta cualquier referencia; no significa que el inventario
+haya modificado nada. El último comando solo previsualiza y no necesita ffmpeg.
+La conversión requiere ffmpeg y `--convert`; reemplazar derivados existentes
+requiere además `--overwrite`. Los originales no se borran. La conversión
+produce video sin audio: revisa ese requisito antes de usarla.
+
+En la consolidación quedaron pendientes **21 videos referenciados sin archivo**,
+y **6 imágenes de arte tradicional y 41 del archivo temprano sin enlazar**.
+Son un inventario inicial, no una orden de publicar todo. Usa los comandos para
+obtener los números actuales. No se recuperó ni inventó contenido faltante.
+
+**Importante:** `published: false`, `isSample: true` y `noindex` no proporcionan
+privacidad. Todo archivo colocado en `public` puede ser descargable al desplegar.
+Conserva material no aprobado fuera de `public` y del repositorio público.
+
+### EN/ES y revisión local
+
+Edita la fuente compartida, no los adaptadores españoles generados. Los títulos
+propios de obras, marcas y proyectos se conservan; no se inventan biografías,
+materiales ni declaraciones ausentes para llenar huecos.
+
+```powershell
+npm run check:translations
+npm run check:design
+npm run check:content
+npm run check:media
+npm run build
+npm run check:site
+```
+
+`check:content` cubre las consultas opcionales, las cinco páginas de condiciones
+y el validador de eventos. `check:media` usa archivos temporales de prueba, no
+convierte tus videos. `check:site` incluye ambos además de diseño y galerías.
+El build sí regenera rutas e imágenes locales; no publica.
+
 ## Engineering: enlaces directos
 
 Estas tres paginas forman un espacio independiente con navegacion entre ellas.
@@ -251,6 +453,39 @@ Para nuevas galerías, reutiliza `GallerySorting.tsx` con un adaptador explícit
 a `GallerySortMetadata`; no uses textos alternativos genéricos como títulos.
 Cada sección conserva su propia paleta y tipografía.
 
+## Colaboraciones artísticas
+
+La sección está en `/art/collaborations/` y `/es/art/collaborations/`,
+accesible desde el menú del portafolio de arte. Tiene tres formatos:
+**portadas de libros**, **portadas musicales** y **revistas y escritos**.
+
+La única fuente de proyectos es `collaborations` en `src/data/artPortfolio.ts`.
+El orden dentro de cada formato sigue el orden del arreglo. No hay proyectos
+de ejemplo publicados: las categorías vacías muestran «En preparación».
+
+Para agregar una colaboración real:
+
+1. Añade un `id` estable y un `type`: `book-cover`, `album-art` o `editorial`.
+2. Completa `title` y `description`, ambos con `{ en, es }`. Conserva los títulos
+   propios oficiales; no es necesario traducir el nombre de una canción o libro.
+3. En `images`, añade cada imagen WebP autorizada con `src`, `width`, `height`
+   y `alt: { en, es }`. Usa las dimensiones reales del archivo: las portadas
+   verticales, cuadrados musicales y páginas horizontales se muestran completas,
+   sin recortes. Se pueden ampliar; si hay varias, el visor navega dentro del proyecto.
+   Usa `images: []` para un escrito que no tenga imágenes.
+4. Los campos opcionales son `credits: [{ name, role: { en, es } }]`,
+   `publication`, `year`, `excerpt: { en, es }` y `externalUrl` (HTTPS).
+   Añade solo datos verificados y textos que tengas autorización para reproducir.
+5. Para enlazar la pintura original, añade
+   `painting: { collectionId: "...", paintingId: "..." }` con sus IDs existentes.
+   El título y el enlace se obtienen del catálogo; no dupliques la pintura.
+
+No hay que crear rutas ni editar componentes por cada proyecto. Los metadatos,
+las tres secciones y sus enlaces EN/ES se actualizan desde esos datos.
+Mientras no haya proyectos, la página es accesible pero tiene `noindex` y no
+aparece en el sitemap; esto **no** es privacidad ni control de acceso.
+El catálogo y sus archivos se vuelven públicos al publicar el sitio.
+
 ## Fotografía cotidiana: colecciones automáticas
 
 La sección **Everyday Photography / Fotografía cotidiana** se alimenta de carpetas,
@@ -398,6 +633,15 @@ solo los datos usa `npm run generate-everyday-collections`. Después de renombra
 eliminar fotos, actualiza sus referencias opcionales en `cover` y `photos`.
 Eliminar una carpeta elimina su colección al regenerar. Cambiar un slug cambia
 la URL y no crea una redirección automática.
+
+Las portadas y las fotos de cada colección conservan su proporción original:
+puedes mezclar verticales, horizontales y cuadradas sin recortes ni medidas
+manuales. El generador lee las dimensiones de cada archivo; las nuevas colecciones
+reciben automáticamente sus rutas EN/ES y sus enlaces en el índice.
+
+La vista previa `npm run dev` usa el servidor de desarrollo sin `output: export`
+para evitar un error de Next.js 14 con `dynamicParams: false`. `npm run build`
+mantiene la exportación estática a `out/` para GitHub Pages; no cambia el hosting.
 
 **No edites `src/data/everydayPhotography.generated.json`**: se sobrescribe.
 `src/data/everydayPhotography.ts` contiene los tipos y exportaciones para la

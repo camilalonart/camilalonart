@@ -1,5 +1,6 @@
 import data, { localizedMaterials } from '@/data/artPortfolio';
 import PaintingPage from '@/components/art/PaintingPage';
+import { notFound } from 'next/navigation';
 import LocalizedStructuredData from '@/components/LocalizedStructuredData';
 import { canonicalUrl, generateBreadcrumbSchema, SITE_CONFIG } from '@/lib/seo';
 import { localizedPath, type Locale } from '@/i18n/routing';
@@ -24,7 +25,7 @@ export default async function PaintingRoute({ params }: PaintingRouteProps) {
   const painting = collection?.paintings.find(p => p.id === paintingId);
 
   if (!collection || !painting) {
-    return <div>Painting not found</div>;
+    notFound();
   }
 
   const siblingIndex = collection.paintings.findIndex(p => p.id === painting.id);

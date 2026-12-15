@@ -1,0 +1,26 @@
+ADDING A DESIGN PROJECT
+Use after core.txt. Load content.txt; media.txt only for actual imports.
+Owner: public/images/design/projects/<branding|content|ux>/<stable-slug>/project.json.
+Legacy Alfred/Cleverlynk remain in src/data/uxuiProjects.ts; use case-study.txt.
+
+1. Ask for the category, approved project/client name, actual contribution,
+   EN/ES description, selected authorized images and desired order. Confirm that
+   client work may be public. Never turn unverified experience into a client claim.
+2. Read DesignProjectSource in src/data/designProjects.ts and the generator.
+   Required source fields: published, title:{en,es}, description:{en,es}, order.
+   Optional: cover filename, location:{en,es}, date:YYYY-MM-DD, photos metadata,
+   caseStudy. Filenames, dimensions and schema must pass the existing validator.
+3. Keep private drafts OUTSIDE public and the public repository. published:false
+   excludes a project from galleries but does not hide files inside public.
+   Put approved still WebP files in the exact category/slug folder. Preserve IDs.
+4. Preview with npm run generate-design-projects -- --dry-run. Show proposed
+   source and images. Do not populate placeholder titles or example client work.
+5. After local content approval, set published:true only when the project is
+   ready to appear in the next export; this is not permission to deploy.
+   Run npm run generate-design-projects, npm run check:design,
+   npm run check:translations, then build/check:site for final route acceptance.
+6. Inspect EN/ES listing/detail, alt text, image order and mobile layout. The
+   existing renderer, static params and metadata should handle the new entry.
+
+Do not create a second project catalog, edit generated JSON by hand, or change
+the approved design directory illustrations. Publication is a separate approval.

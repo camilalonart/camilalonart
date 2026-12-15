@@ -1,9 +1,9 @@
 import generated from './designProjects.generated.json';
 import { uxuiProjects } from './uxuiProjects';
 import { designServices, type DesignServiceId } from './designServices';
-import type { Locale } from '@/i18n/routing';
+import type { DesignCaseStudy, DesignText } from './designCaseStudy';
 
-export type DesignText = Record<Locale, string>;
+export type { DesignText } from './designCaseStudy';
 /** Source contract for each project.json; the generator validates every field. */
 export interface DesignProjectSource {
   published: boolean;
@@ -14,6 +14,7 @@ export interface DesignProjectSource {
   location?: DesignText;
   date?: string;
   photos?: Record<string, { alt: DesignText; caption?: DesignText }>;
+  caseStudy?: DesignCaseStudy | null;
 }
 export interface DesignPhoto {
   src: string;
@@ -32,6 +33,7 @@ export interface DesignProject {
   date: string | null;
   cover: DesignPhoto;
   photos: DesignPhoto[];
+  caseStudy?: DesignCaseStudy | null;
 }
 
 export const EMPTY_DESIGN_SLUG = '__empty';
@@ -48,6 +50,7 @@ const existingProjects: DesignProject[] = uxuiProjects.map((project, index) => {
       es: project.descriptionEs || project.id,
     },
     order: index, location: null, date: null, cover: images.cover, photos: images.photos,
+    ...(project.caseStudy ? { caseStudy: project.caseStudy } : {}),
   };
 });
 export const designProjects: DesignProject[] = [...existingProjects, ...newProjects];

@@ -1,6 +1,8 @@
 TARGETED QUALITY AND RESPONSIVE ACCEPTANCE
 Use after .ai/core.txt. This owns the shared validation matrix; other playbooks
 add domain scenarios, not another full checklist. Recheck package.json first.
+Use pages-preflight.txt for deployment compatibility before implementation and
+release readiness. Use actions-troubleshoot.txt for a real failed CI run.
 
 Choose by change, not habit:
 - Instructions only: inspect references, command names and diff; no site build.
@@ -13,6 +15,11 @@ Choose by change, not habit:
   postbuild export image optimization. It is not read-only.
 - Public content/release/workflows: node scripts/check-secrets.js plus relevant
   checks above; the scanner is not a complete security audit.
+- Future content scaffolding: npm run check:content exercises optional painting
+  inquiries, all photography terms routes and the existing event validator.
+  npm run check:media exercises inventory/conversion safeguards without converting
+  real videos. Missing existing media is reported separately by inventory:art;
+  passing the fixture checks does not mean every referenced asset is present.
 - npm run lint exists but inspect configuration before using it. Do not launch
   an interactive setup or install tooling to make a task look validated.
 

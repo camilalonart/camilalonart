@@ -111,6 +111,8 @@
     "perPerson": "Precio por persona",
     "smallGroup": "Grupo pequeño",
     "maxParticipants": "Hasta {count} participantes",
+    "spotRemaining": "{count} lugar disponible",
+    "spotsRemaining": "{count} lugares disponibles",
     "eventbriteTickets": "Comprar entradas en Eventbrite",
     "flockReservation": "Reservar un lugar en Flock",
     "eventMemories": "Recuerdos del evento",

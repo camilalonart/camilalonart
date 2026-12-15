@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { useRouter } from 'next/navigation';
 import data, { type Painting, type Collection, type DetailVideo, localizedMaterials, localizedThoughts } from '../../data/artPortfolio';
 import ArtNav from './ArtNav';
+import ArtworkInquiry from './ArtworkInquiry';
 import ResponsiveImage from '@/components/ResponsiveImage';
 import { useTranslation } from '../../i18n/TranslationContext';
 
@@ -532,6 +533,7 @@ export default function PaintingPage({
                 <ThoughtsText>{localizedThoughts(painting, locale)}</ThoughtsText>
               </ThoughtsSection>
             )}
+            <ArtworkInquiry painting={painting} collectionId={collection.id} />
           </InfoSection>
         </MainGrid>
 
@@ -572,7 +574,7 @@ export default function PaintingPage({
           )}
 
           <NavCounter>
-            {siblingIndex + 1} / {collection.paintings.length}
+            {(siblingIndex + 1).toLocaleString(locale)} / {collection.paintings.length.toLocaleString(locale)}
           </NavCounter>
 
           {hasNext && nextPainting ? (

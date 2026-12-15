@@ -128,7 +128,7 @@ export default function EverydayLightbox({ collection, index, onClose, onPreviou
       </ImageStage>
       <BottomBar>
         <div aria-live="polite" aria-atomic="true">
-          <p>{index + 1} {copy.of} {collection.photos.length}</p>
+          <p>{(index + 1).toLocaleString(locale)} {copy.of} {collection.photos.length.toLocaleString(locale)}</p>
           {photo.caption && <Caption>{photo.caption[locale]}</Caption>}
         </div>
         {hasNavigation && (

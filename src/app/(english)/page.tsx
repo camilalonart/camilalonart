@@ -19,6 +19,7 @@ import { homeAppearance, homePaletteStyle } from '@/data/homePalettes';
 import { designServices } from '@/data/designServices';
 import DesignVisual from '@/components/design/DesignVisual';
 import { shopCopy } from '@/data/shopCopy';
+import { sectionAvailability, comingSoonCopy } from '@/config/sectionAvailability';
 
 const previews: Record<string, { src: string; position?: string }> = {
   wedding: { src: '/images/wedding/A7T00021.webp', position: 'center 40%' },
@@ -601,7 +602,7 @@ export default function HomePage() {
             <Link href="/art/">{t('homepage.artPortfolioAction')}</Link>
             <Link href="/photography/">{t('homepage.servicesNav')}</Link>
             <Link href="/art-experiences/">{t('homepage.workNav')}</Link>
-            <a href={SITE_CONFIG.social.linkedin}>{t('homepage.engineeringNav')}</a>
+            <Link href={sectionAvailability.tech.comingSoon ? sectionAvailability.tech.entryPath : SITE_CONFIG.social.linkedin}>{t('homepage.engineeringNav')}</Link>
             <Link href="/creative-services/">{t('homepage.designNav')}</Link>
           </Navigation>
           <HeaderControls>
@@ -734,7 +735,9 @@ export default function HomePage() {
           <SectionHeading>
             <div><Eyebrow>{t('homepage.engineeringEyebrow')}</Eyebrow><h2 id="engineering-heading">{t('homepage.engineeringTitle')}</h2></div>
           </SectionHeading>
-          <TextLink href={SITE_CONFIG.social.linkedin}>{t('homepage.linkedinLink')} <span aria-hidden="true">↗</span></TextLink>
+          <TextLink as={Link} href={sectionAvailability.tech.comingSoon ? sectionAvailability.tech.entryPath : SITE_CONFIG.social.linkedin}>
+            {sectionAvailability.tech.comingSoon ? comingSoonCopy[locale].heading : t('homepage.linkedinLink')} <span aria-hidden="true">↗</span>
+          </TextLink>
         </SectionBlock>
 
         <SectionBlock id="design" aria-labelledby="design-heading">

@@ -8,6 +8,8 @@ import { usePathname } from 'next/navigation';
 import { stripLocale } from '@/i18n/routing';
 import FloatingLanguageSwitcher from './FloatingLanguageSwitcher';
 import LanguagePreferenceNotice from './LanguagePreferenceNotice';
+import ComingSoon from './ComingSoon';
+import { getComingSoonSection } from '@/config/sectionAvailability';
 
 interface RootLayoutClientProps {
   children: React.ReactNode;
@@ -19,6 +21,7 @@ export default function RootLayoutClient({
   const { t } = useTranslation();
   const pathname = usePathname();
   const path = stripLocale(pathname || '/').replace(/\/$/, '') || '/';
+  const comingSoon = getComingSoonSection(path);
   const hasHeaderLanguageControl = path === '/'
     || path === '/photography'
     || /^\/creative-services(?:\/(?:brand-identity|brand-content|ux-ui-design)(?:\/.*)?)?$/.test(path)
@@ -37,9 +40,9 @@ export default function RootLayoutClient({
       <GlobalStyles />
       <a className="skip-link" href="#main-content">{t('accessibility.skipToContent')}</a>
       <main id="main-content" tabIndex={-1} aria-label={t('accessibility.mainContent')}>
-        {children}
+        {comingSoon ? <ComingSoon section={comingSoon} /> : children}
       </main>
-      {!hasHeaderLanguageControl && <FloatingLanguageSwitcher />}
+      {!comingSoon && !hasHeaderLanguageControl && <FloatingLanguageSwitcher />}
       <LanguagePreferenceNotice />
     </ThemeProvider>
   );

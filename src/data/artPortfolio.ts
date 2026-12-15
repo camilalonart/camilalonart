@@ -1,3 +1,5 @@
+import type { ArtworkInquiryConfig } from './artworkInquiry';
+
 export interface DetailVideo {
   type: 'video';
   src: string;
@@ -15,6 +17,7 @@ export interface Painting {
   thoughts?: string;
   thoughtsEs?: string;
   details?: Array<string | DetailVideo>;
+  inquiry?: ArtworkInquiryConfig;
 }
 
 export interface Collection {

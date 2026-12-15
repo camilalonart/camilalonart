@@ -4,6 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Agent skills (load selectively)
 
+The active local checkout is `Q:\camilalonart`. The older Documents checkout
+is a preserved recovery copy, not a second editing target. Do not synchronize
+back to it automatically. All preparation is local until publication is approved.
+
 For website tasks, read `.ai/core.txt`, then use `.ai/catalog.json` to select
 only the relevant playbook(s) in `.ai/modules/`. These are the authoritative
 shared procedures for design, galleries, content, media, ES/EN, quality, scripts,
@@ -11,6 +15,15 @@ CI, deploy diagnosis, visibility and forms. Scout's `camilalonart-*` skills and
 the existing `.claude/commands/` entry points reference these same files.
 Do not load the entire toolkit or copy its policies into another prompt.
 This documentation does not authorize publication or change runtime behavior.
+
+All repository skill/command instructions are maintained in English; website
+content remains bilingual and replies follow the user's language. Every
+implementation skill must apply `.ai/modules/pages-preflight.txt` before editing
+and use the relevant acceptance checks afterward. It covers static export,
+EN/ES routes, Linux paths, media budget and safe CI/artifact boundaries.
+For failing Actions use `camilalonart-actions-troubleshoot`; for Pages artifacts,
+404s, stale content, domains or an approved release use `camilalonart-deploy`.
+`camilalonart-actions` owns workflow edits, not implicit dispatches.
 
 ## Commands
 

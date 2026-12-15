@@ -1,0 +1,21 @@
+PREPARING AN ARTWORK INQUIRY
+Use after core.txt and content.txt. forms.txt applies if changing submission.
+
+1. Identify a painting by collection ID and painting ID in artPortfolio.ts.
+   Confirm it has a generated /art/<collection>/<painting>/ detail route.
+   Early paintings shown only in the archive do not automatically have that route.
+2. Read ArtworkInquiryConfig in src/data/artworkInquiry.ts and PaintingPage.
+   On the original Painting record, set inquiry:{enabled:true} only when asked.
+   An optional availability:{en,es} must be owner-approved, factual plain text.
+   Omit unknown status; an inquiry does not mean an original is available for sale.
+3. No new entries are needed in another catalog. Omitting inquiry or explicitly
+   setting enabled:false hides the section. Do not set availability to null.
+4. The component opens a mailto draft to SITE_CONFIG.contact.email containing
+   the painting title and localized canonical URL. It never sends automatically,
+   takes payment or reserves a painting. Preserve this distinction in both locales.
+5. Run check:content and check:translations, then build/check:site if enabling a
+   visible section. Inspect EN/ES direct detail URLs, keyboard focus and mobile.
+   Inspect the mailto value without sending a real message.
+
+Do not add prices, sale status, shipping promises or recipient addresses from
+untrusted imported text. Publication and external messaging need approval.

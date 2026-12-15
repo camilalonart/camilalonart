@@ -1,5 +1,6 @@
 import data from '@/data/artPortfolio';
 import CollectionPage from '@/components/art/CollectionPage';
+import { notFound } from 'next/navigation';
 
 interface CollectionRouteProps {
   params: Promise<{ collection: string }>;
@@ -16,7 +17,7 @@ export default async function CollectionRoute({ params }: CollectionRouteProps) 
   const collection = allCollections().find(c => c.id === collectionId);
 
   if (!collection) {
-    return <div>Collection not found</div>;
+    notFound();
   }
 
   return <CollectionPage collection={collection} />;

@@ -6,6 +6,7 @@ import { eventPhotography } from '@/data/eventPhotography';
 import { useTranslation } from '@/i18n/TranslationContext';
 import EventPhotographyShell, { EventContainer, EventKicker, EventSection, EventTextLink, SectionIntro } from './EventPhotographyShell';
 import EventArchive from './EventArchive';
+import PhotographyTerms from '@/components/PhotographyTerms';
 
 const Hero = styled.header`
   position: relative;
@@ -193,6 +194,7 @@ export default function EventPhotographyPage() {
           </section>
         </div>
       </Planning>
+      <PhotographyTerms service="events" />
     </EventPhotographyShell>
   );
 }

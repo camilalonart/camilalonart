@@ -657,7 +657,9 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
 
   const priceDisplay = event.price === 'free'
     ? t('artExperiences.upcoming.free')
-    : `$${event.price} ${event.currency}`;
+    : new Intl.NumberFormat(locale, {
+      style: 'currency', currency: event.currency, currencyDisplay: 'code', minimumFractionDigits: 0,
+    }).format(event.price);
 
   return (
     <Page onKeyDown={handleKeyDown} tabIndex={-1}>
@@ -682,7 +684,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
 
               {isUpcoming && (event.spotsTotal !== undefined && event.spotsLeft === 0 ? (
                 <SoldOutChip>
-                  ✕ {t('artExperiences.upcoming.soldOut')} · {event.spotsTotal}/{event.spotsTotal}
+                  ✕ {t('artExperiences.upcoming.soldOut')} · {event.spotsTotal.toLocaleString(locale)}/{event.spotsTotal.toLocaleString(locale)}
                 </SoldOutChip>
               ) : (
                 <>
@@ -693,7 +695,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
                   )}
                   {event.spotsLeft !== undefined && event.spotsLeft > 0 && (
                     <SpotsChip $low={event.spotsLeft <= 5}>
-                      {event.spotsLeft} {t('artExperiences.upcoming.spotsLeft')}
+                      {t(event.spotsLeft === 1 ? 'artContent.experiences.spotRemaining' : 'artContent.experiences.spotsRemaining').replace('{count}', event.spotsLeft.toLocaleString(locale))}
                     </SpotsChip>
                   )}
                 </>
@@ -722,7 +724,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
                     <MetaText>
                       {t('artContent.experiences.smallGroup')}
                       <MetaSub>
-                        {t('artContent.experiences.maxParticipants').replace('{count}', String(event.spotsTotal))}
+                        {t('artContent.experiences.maxParticipants').replace('{count}', event.spotsTotal.toLocaleString(locale))}
                       </MetaSub>
                     </MetaText>
                   </MetaItem>
@@ -840,7 +842,7 @@ export default function EventDetailPage({ event, eventPhotos = [] }: Props) {
             <>
               <LightboxNav $side="left" onClick={goPrev} aria-label={t('artContent.common.previous')}>‹</LightboxNav>
               <LightboxNav $side="right" onClick={goNext} aria-label={t('artContent.common.next')}>›</LightboxNav>
-              <LightboxCounter>{lightboxIndex + 1} / {photos.length}</LightboxCounter>
+              <LightboxCounter>{(lightboxIndex + 1).toLocaleString(locale)} / {photos.length.toLocaleString(locale)}</LightboxCounter>
             </>
           )}
         </LightboxOverlay>

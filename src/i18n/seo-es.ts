@@ -8,7 +8,7 @@ export const spanishSeo: Record<string, PageMetadataText> = {
   '/art': entry('Camila Londoño | Pinturas y colecciones de arte', 'Explora pinturas originales, acuarelas y colecciones de técnica mixta de Camila Londoño, artista colombiana en Vancouver, BC.'),
   '/art/about': entry('Sobre Camila Londoño', 'Conoce a Camila Londoño, artista e ingeniera colombiana en Vancouver, y descubre su pintura, sus historias y su recorrido creativo.'),
   '/art/all-paintings': entry('Todas las pinturas | Camila Londoño', 'Descubre las pinturas de Camila Londoño, desde sus colecciones contemporáneas hasta las obras de sus primeros años.'),
-  '/art/collaborations': entry('Colaboraciones artísticas | Camila Londoño', 'Descubre colaboraciones creativas y proyectos por encargo de la artista Camila Londoño.'),
+  '/art/collaborations': entry('Colaboraciones artísticas | Camila Londoño', 'Portadas de libros y música, publicaciones en revistas y escritos inspirados en las pinturas de Camila Londoño.'),
   '/art/collections': entry('Colecciones de arte | Camila Londoño', 'Explora las colecciones de pintura de Camila Londoño: obras originales sobre la memoria, la pertenencia y los momentos cotidianos.'),
   '/art/contact': entry('Contacta a Camila Londoño', 'Contacta a Camila Londoño para conversar sobre sus pinturas, encargos artísticos y colaboraciones creativas.'),
   '/art/early-first-paintings': entry('Primeras pinturas | Camila Londoño', 'Explora las primeras pinturas y colecciones del archivo que muestran el desarrollo artístico de Camila Londoño.'),

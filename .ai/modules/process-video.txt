@@ -1,0 +1,26 @@
+RESTORING OR ADDING ART PROCESS VIDEOS
+Use after core.txt, media.txt and scripts.txt. Preserve external originals.
+
+1. Run npm run inventory:art (read-only JSON) to identify referencedMissing video
+   paths and their exact spelling. Also inspect the target Painting.details in
+   src/data/artPortfolio.ts. A poster is not proof the corresponding video exists.
+2. Ask for the exact authorized original file/folder and target painting. Do not
+   search all personal drives. Identify whether the task restores an existing
+   stable URL or adds a new detail; retain references until a deliberate decision.
+3. Read scripts/video-convert.js. Preview a bounded directory:
+   node scripts/video-convert.js --dir "public/images/art/traditionalArt/<folder>"
+   Preview needs no ffmpeg and writes nothing. Conversion requires ffmpeg and
+   --convert; --overwrite is separate explicit permission for derivatives only.
+   Do not install ffmpeg, transcode the whole archive or delete originals silently.
+4. Conversion removes audio and creates an H.264 MP4 plus WebP poster. Confirm
+   that silent video is appropriate before applying. Raw originals remain outside
+   the public export once the scoped derivative import is complete and approved.
+5. Verify the actual outputs, playback, orientation and poster. Add a detail with
+   {type:'video',src:'/images/..._opt.mp4',poster:'/images/..._poster.webp'} on the
+   original Painting record if this is a new attachment; preserve existing order.
+6. Repeat inventory:art and compare missing paths. --strict fails for ANY missing
+   reference, including previously deferred files; distinguish scoped completion.
+   Run check:media, build/check:site and inspect EN/ES detail/mobile playback.
+
+Do not report all missing videos fixed after restoring just one. Do not replace
+video URLs with still images, invent footage, delete originals or publish.

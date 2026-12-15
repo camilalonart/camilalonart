@@ -6,6 +6,7 @@ import { theme } from "@/styles/theme";
 import PhotographyNav from "@/components/PhotographyNav";
 import ProtectedImage from "@/components/ProtectedImage";
 import WeddingInquiryForm from "@/components/WeddingInquiryForm";
+import PhotographyTerms from '@/components/PhotographyTerms';
 import ImageModal from "@/components/ImageModal";
 import { useTranslation } from "@/i18n/TranslationContext";
 import Link from '@/i18n/LocalizedLink';
@@ -1269,6 +1270,7 @@ export default function WeddingCouplesPage() {
       </TestimonialSection>
 
       <InquirySection id="wedding-inquiry" aria-label={t(`${w}.form.heading`)}>
+        <PhotographyTerms service="wedding" />
         <InquiryFormContainer>
           <WeddingInquiryForm
             isOpen={true}

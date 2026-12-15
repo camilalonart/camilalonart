@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import styled from 'styled-components';
 import { theme } from "@/styles/theme";
 import PetInquiryForm from "@/components/PetInquiryForm";
+import PhotographyTerms from '@/components/PhotographyTerms';
 import PhotographyNav from "@/components/PhotographyNav";
 import ProtectedImage from "@/components/ProtectedImage";
 import ImageModal from "@/components/ImageModal";
@@ -805,6 +806,7 @@ export default function PetsPage() {
             </ServiceCard>
           ))}
         </ServicesSection>
+        <PhotographyTerms service="pets" />
       </Section>
 
       <Section>
