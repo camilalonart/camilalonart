@@ -356,7 +356,9 @@ export default function EventCard({ event, locale, featured = false, t }: EventC
 
   const priceDisplay = event.price === 'free'
     ? t('artExperiences.upcoming.free')
-    : `$${event.price} ${event.currency}`;
+    : new Intl.NumberFormat(locale, {
+      style: 'currency', currency: event.currency, currencyDisplay: 'code', minimumFractionDigits: 0,
+    }).format(event.price);
 
   return (
     <CardWrap $featured={featured}>
@@ -376,10 +378,10 @@ export default function EventCard({ event, locale, featured = false, t }: EventC
         )}
         <PriceBadge>{priceDisplay}</PriceBadge>
         {isUpcoming && event.spotsTotal !== undefined && event.spotsLeft === 0 && (
-          <SpotsTag $soldOut>{t('artExperiences.upcoming.soldOut')} · {event.spotsTotal}/{event.spotsTotal}</SpotsTag>
+          <SpotsTag $soldOut>{t('artExperiences.upcoming.soldOut')} · {event.spotsTotal.toLocaleString(locale)}/{event.spotsTotal.toLocaleString(locale)}</SpotsTag>
         )}
         {isUpcoming && event.spotsLeft !== undefined && event.spotsLeft > 0 && (
-          <SpotsTag>{event.spotsLeft} {t('artExperiences.myExperiences.spotsLeft')}</SpotsTag>
+          <SpotsTag>{t(event.spotsLeft === 1 ? 'artContent.experiences.spotRemaining' : 'artContent.experiences.spotsRemaining').replace('{count}', event.spotsLeft.toLocaleString(locale))}</SpotsTag>
         )}
       </ImageWrap>
 

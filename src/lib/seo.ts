@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { localeFromPath, localizedPath, stripLocale, type Locale } from '@/i18n/routing';
+import { comingSoonMetadata } from '@/config/sectionAvailability';
 
 export const SITE_CONFIG = {
   name: 'Camilalonart',
@@ -92,6 +93,14 @@ export function generateMetadata({
   noIndex?: boolean;
   locale?: Locale;
 }): Metadata {
+  const paused = comingSoonMetadata(path, locale);
+  if (paused) {
+    title = paused.title;
+    description = paused.description;
+    noIndex = true;
+    images = [];
+    keywords = [];
+  }
   const url = canonicalUrl(localizedPath(path, locale));
   const fullTitle = /camilalonart|camila londoño/i.test(title) ? title : `${title} | ${SITE_CONFIG.name}`;
   const ogImages = images?.map(image => ({

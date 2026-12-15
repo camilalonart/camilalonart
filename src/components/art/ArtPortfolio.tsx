@@ -1321,7 +1321,7 @@ export default function ArtPortfolio() {
                 ←
               </NavBtn>
               <NavCounter>
-                {modal.siblingIndex + 1} / {modal.siblings.length}
+                {(modal.siblingIndex + 1).toLocaleString(locale)} / {modal.siblings.length.toLocaleString(locale)}
               </NavCounter>
               <NavBtn
                 onClick={() => navigate(1)}

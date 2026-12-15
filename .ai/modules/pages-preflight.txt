@@ -1,0 +1,72 @@
+GITHUB PAGES COMPATIBILITY PREFLIGHT
+Use after core.txt BEFORE creating/changing pages, content, media, dependencies,
+generators or workflows, then apply the relevant acceptance checks after editing.
+This is the shared preventive contract, not another build or deployment command.
+Instructions-only changes require reference/contract review, not a site build.
+
+Read only the relevant live contracts
+- package.json, package-lock.json and next.config.js.
+- .github/workflows/validate.yml, build.yml and deploy.yml when CI/publication is
+  relevant; quality.txt owns command selection. Read invoked scripts before use.
+- Relevant data/route owner, generate-locale-routes.cjs and generated registry;
+  generate-responsive-images.cjs and optimize-export-images.cjs for media changes.
+Use current files, not a frozen version/route count or an old successful build.
+
+Before editing
+1. Keep production output:'export' and trailingSlash behavior compatible with
+   GitHub Pages. Development output differs deliberately. Do not introduce a
+   server dependency: API handlers, server actions, request-time cookies/auth,
+   ISR or an image optimizer needing a running Next server cannot serve Pages.
+   Browser integrations must use approved external endpoints and explicit errors.
+2. For dynamic content enumerate every supported static parameter and preserve
+   empty-state/sentinel behavior. Reuse English implementations and regenerate
+   Spanish adapters; verify EN/ES detail URLs, direct refresh and localized links.
+   Do not copy route logic per language, remove noindex, or leak unlisted records
+   into navigation/sitemap to make a route test pass.
+3. Keep authored data separate from generated output. A new field must reach the
+   validator, generator (if used), type, renderer, metadata and checks. Confirm
+   zero/one/many entries and absent optional values. No fake content to fill gaps.
+4. Verify asset spelling/case on Linux, file existence, real dimensions, supported
+   media types and stable filenames. Local filesystem paths use platform rules;
+   public URLs use forward slashes and correct encoding. Do not use absolute Q:
+   paths or localhost URLs in browser bundles. Do not add a repository basePath
+   merely because this is Pages: the custom-domain site currently serves at root.
+5. Account for the ENTIRE optimized out artifact, including responsive variants,
+   videos, PDFs, unused public files and hidden files. The current postbuild gate
+   is 950,000,000 bytes. Read the actual gate each time; report headroom rather
+   than assuming a previous export leaves room. Optimization changes export
+   copies only. Never delete originals, remove budget checks or silently reduce
+   quality to fit. Propose scoped media choices when the budget is at risk.
+6. Only approved public content belongs in public or compiled data, even when
+   published:false or noindex. Exclude credentials, private drafts, original
+   camera media and unrelated artifacts. Browser NEXT_PUBLIC values are public.
+   Keep existing custom image loader and reproducible derivative generation.
+7. Respect reproducibility: CI currently uses Ubuntu, Node 24 and npm ci. Track
+   intended source/dependency changes, preserve lockfile consistency, and ensure
+   ignored generated assets are rebuilt from available committed inputs. Avoid
+   tooling that works only through an incidental Windows install or a warm cache.
+8. For workflow changes preserve ownership, PR isolation, job-scoped permissions,
+   needs:build, concurrency and github-pages environment approval. The deploy
+   job must publish the artifact checked by its build job, not rebuild another SHA.
+   Follow actions.txt; never add a second automatic publisher for a content task.
+
+After editing
+- Run the smallest relevant existing checks from quality.txt. For changed
+  static pages/data/schema/media/build configuration use npm run build followed
+  by npm run check:site, plus check:translations when text changes. npm run build
+  includes prebuild generators AND postbuild optimization: direct next build
+  is not an equivalent release-preparation command.
+- Inspect generated diffs, source/public inclusion, final byte total and export
+  content. Confirm out/index.html, affected EN/ES route index.html files, required
+  assets and CNAME. deploy.yml currently creates out/.nojekyll AFTER checks and
+  BEFORE uploading ./out; its absence in a local export alone is not a CI failure.
+- Inspect relevant links, metadata, runtime/console errors and mobile layout in
+  a static preview, not only the dev server. Do not send live form submissions.
+- If CI cannot be run or observed, report "local readiness only"; a local build
+  cannot prove GitHub permissions, environment approval, DNS or deployed content.
+  Never bypass checks or manufacture a pass for an unavailable environment.
+
+There is NO publication authorization here. Keep changes local. Before any
+commit/push/dispatch/rerun/deployment, follow core.txt's exact preview/confirmation
+boundary. Pushing main can deploy automatically. deploy.sh is interactive and
+dispatches REMOTE committed main; it does not upload the local out or dirty tree.

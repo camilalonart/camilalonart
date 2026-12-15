@@ -11,6 +11,40 @@ const CATEGORIES = ['branding', 'content', 'ux'];
 
 function fail(file, message) { throw new Error(`${file}: ${message}`); }
 
+function validateCaseStudy(value, file) {
+  if (value === undefined || value === null) return null;
+  const object = (item, field) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(file, `[${field}]: expected an object`);
+  };
+  object(value, 'caseStudy');
+  for (const key of Object.keys(value)) {
+    if (!['problem', 'role', 'approach', 'outcome'].includes(key)) fail(file, `[caseStudy.${key}]: unknown field`);
+  }
+  const result = {};
+  for (const key of ['problem', 'role', 'approach', 'outcome']) {
+    const text = value[key];
+    if (text === undefined || text === null) continue;
+    object(text, `caseStudy.${key}`);
+    for (const locale of Object.keys(text)) {
+      if (!['en', 'es'].includes(locale)) fail(file, `[caseStudy.${key}.${locale}]: unknown field`);
+    }
+    for (const locale of ['en', 'es']) {
+      if (typeof text[locale] !== 'string' || !text[locale].trim()) {
+        fail(file, `[caseStudy.${key}.${locale}]: expected non-empty text in both languages`);
+      }
+    }
+    result[key] = { en: text.en.trim(), es: text.es.trim() };
+  }
+  return Object.keys(result).length ? result : null;
+}
+
+function validateProjectMetadata(meta, file) {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return validateMetadata(meta, file);
+  // Keep the shared photo/metadata rules without widening the everyday collection schema.
+  const { caseStudy, ...base } = meta;
+  return { ...validateMetadata(base, file), caseStudy: validateCaseStudy(caseStudy, file) };
+}
+
 async function stat(file) {
   const result = await fs.lstat(file);
   if (result.isSymbolicLink()) fail(file, 'symbolic links/junctions are not allowed');
@@ -100,7 +134,7 @@ async function generateProjects({ root = ROOT, legacyRoot = LEGACY } = {}) {
       let meta;
       try { meta = JSON.parse(await fs.readFile(file, 'utf8')); }
       catch (error) { fail(file, `invalid JSON: ${error.message}`); }
-      const { title, description, location, date, photoMetadata } = validateMetadata(meta, file);
+      const { title, description, location, date, photoMetadata, caseStudy } = validateProjectMetadata(meta, file);
       const filenames = await photos(directory);
       if (meta.published && !filenames.length) fail(file, 'published projects need at least one WebP photo; keep published:false while drafting');
       if (meta.cover !== undefined && !filenames.includes(meta.cover)) fail(file, `cover does not exist (case-sensitive): ${meta.cover}`);
@@ -117,6 +151,7 @@ async function generateProjects({ root = ROOT, legacyRoot = LEGACY } = {}) {
       if (meta.published) projects.push({
         category, slug, title, description, location, date, order: meta.order,
         cover: images[meta.cover === undefined ? 0 : filenames.indexOf(meta.cover)], photos: images,
+        ...(caseStudy ? { caseStudy } : {}),
       });
     }
   }
@@ -124,11 +159,26 @@ async function generateProjects({ root = ROOT, legacyRoot = LEGACY } = {}) {
   return { projects, legacy };
 }
 
-if (require.main === module) {
-  generateProjects().then(async data => {
-    await fs.writeFile(OUTPUT, `${JSON.stringify(data, null, 2)}\n`);
-    console.log(`Design: ${data.projects.length} published project(s), ${data.legacy.length} existing UX/UI project(s).`);
-  }).catch(error => { console.error(`Design projects: ${error.message}`); process.exitCode = 1; });
+async function main(args = process.argv.slice(2)) {
+  if (args.some(arg => !['--dry-run', '--help'].includes(arg))) throw new Error('Supported options: --dry-run, --help');
+  if (args.includes('--help')) {
+    console.log('Usage: node scripts/generate-design-projects.cjs [--dry-run]\n--dry-run validates and previews without writing. Without --dry-run, updates the generated catalog.');
+    return;
+  }
+  const data = await generateProjects();
+  const output = `${JSON.stringify(data, null, 2)}\n`;
+  const current = await fs.readFile(OUTPUT, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  const changed = current !== output;
+  const preview = args.includes('--dry-run');
+  if (!preview && changed) await fs.writeFile(OUTPUT, output);
+  console.log(`Design${preview ? ' preview (no writes)' : ''}: ${data.projects.length} published project(s), ${data.legacy.length} existing UX/UI project(s). Catalog ${changed ? (preview ? 'would change' : 'updated') : 'unchanged'}.`);
 }
 
-module.exports = { generateProjects };
+if (require.main === module) {
+  main().catch(error => { console.error(`Design projects: ${error.message}`); process.exitCode = 1; });
+}
+
+module.exports = { generateProjects, validateCaseStudy, main };

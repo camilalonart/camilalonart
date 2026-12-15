@@ -44,7 +44,7 @@ export default function IllustrationCatalog() {
           {kind === 'all' ? labels.all : labels[kind as typeof illustrationCategories[number]]}
         </button>)}
     </div>
-    <p className={styles.resultCount} role="status">{sorting.items.length} {labels.results}</p>
+    <p className={styles.resultCount} role="status">{sorting.items.length.toLocaleString(locale)} {labels.results}</p>
     <div className={styles.bookShelf}>
       {sorting.items.map(book => <article key={book.id} data-illustration-book={book.id}>
         <Link href={illustrationProjectPath(book.id)} className={styles.bookCard}>

@@ -67,7 +67,7 @@ export default function EventStoryPage({ event }: { event: EventStory }) {
         <p className="story">{event.description[locale]}</p>
       </Heading>
       <GalleryHeading>
-        <p>{event.photos.length} {event.photos.length === 1 ? copy.photograph : copy.photographs}</p>
+        <p>{event.photos.length.toLocaleString(locale)} {event.photos.length === 1 ? copy.photograph : copy.photographs}</p>
         <span>{copy.enlarge} <span aria-hidden="true">+</span></span>
       </GalleryHeading>
       <EventPhotos photos={event.photos} />

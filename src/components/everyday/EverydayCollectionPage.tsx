@@ -135,7 +135,7 @@ export default function EverydayCollectionPage({ collection }: { collection: Eve
             <Details>
               {collection.location && <span>{collection.location[locale]}</span>}
               {collection.date && <time dateTime={collection.date}>{displayDate(collection.date, locale)}</time>}
-              <span>{collection.photos.length} {single ? copy.photograph : copy.photographs}</span>
+              <span>{collection.photos.length.toLocaleString(locale)} {single ? copy.photograph : copy.photographs}</span>
             </Details>
           </Introduction>
           <section aria-label={copy.gallery}>
@@ -144,7 +144,7 @@ export default function EverydayCollectionPage({ collection }: { collection: Eve
               {sorting.items.map((photo, index) => (
                 <Photograph key={photo.src} $portrait={photo.height > photo.width} $single={single}>
                   <PhotoButton type="button" $ratio={photo.width / photo.height} onClick={() => setActiveSrc(photo.src)}
-                    aria-haspopup="dialog" aria-label={`${copy.openPhoto} ${index + 1}: ${photo.alt[locale]}`}>
+                    aria-haspopup="dialog" aria-label={`${copy.openPhoto} ${(index + 1).toLocaleString(locale)}: ${photo.alt[locale]}`}>
                     <SecureImage src={photo.src} alt={photo.alt[locale]} fill objectFit="contain" priority={index === 0}
                       sizes={single
                         ? photo.height > photo.width ? '(max-width: 844px) 90vw, 760px' : '(max-width: 1600px) 90vw, 1440px'

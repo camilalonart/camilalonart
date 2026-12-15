@@ -472,6 +472,7 @@ interface MultiSelectProps {
 }
 
 function MultiSelect({ label, options, selected, onChange }: MultiSelectProps) {
+  const { locale } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -498,7 +499,7 @@ function MultiSelect({ label, options, selected, onChange }: MultiSelectProps) {
     <DropdownWrapper ref={wrapperRef}>
       <DropdownTrigger $active={activeCount > 0} onClick={() => setOpen(o => !o)} type="button">
         {label}
-        {activeCount > 0 && <DropdownBadge>{activeCount}</DropdownBadge>}
+        {activeCount > 0 && <DropdownBadge>{activeCount.toLocaleString(locale)}</DropdownBadge>}
         <DropdownChevron $open={open}>▾</DropdownChevron>
       </DropdownTrigger>
       <DropdownMenu $open={open}>
@@ -626,7 +627,7 @@ export default function AllPaintingsPage() {
           </SortButton>
         </SortGroup>
 
-        <Count>{filtered.length} {filtered.length === 1 ? t('art.work') : t('art.works')}</Count>
+        <Count>{filtered.length.toLocaleString(locale)} {filtered.length === 1 ? t('art.work') : t('art.works')}</Count>
       </Toolbar>
 
       <GalleryContainer>
@@ -639,7 +640,7 @@ export default function AllPaintingsPage() {
             <CollectionGroup key={group.id}>
               <CollectionGroupTitle>
                 {group.id === 'early-first-paintings' ? t('art.earlyPaintings') : group.name}
-                <span style={{ color: C.muted }}>{group.items.length}</span>
+                <span style={{ color: C.muted }}>{group.items.length.toLocaleString(locale)}</span>
               </CollectionGroupTitle>
               <MasonryGrid>
                 {group.items.map(p => <PaintingCard key={p.id} painting={p} />)}

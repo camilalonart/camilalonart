@@ -11,6 +11,8 @@ import { useTranslation } from '@/i18n/TranslationContext';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import ServiceGuide from '@/components/ServiceGuide';
+import PhotographyTerms from '@/components/PhotographyTerms';
+import { formatInquiryDate } from '@/lib/inquiryEmail';
 
 // Soft animations
 const fadeIn = keyframes`
@@ -1282,7 +1284,7 @@ export default function FamilyMaternityPage() {
   const emailBody = Object.entries(formData).map(([field, value]) => {
     let displayValue = field === 'sessionType' ? sessionLabels[value] || value : value;
     if (field === 'date' && value) {
-      displayValue = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
+      displayValue = formatInquiryDate(value, locale);
     }
     return `${emailLabels[field as keyof typeof formData]}: ${displayValue}`;
   }).join('\n');
@@ -1397,6 +1399,7 @@ export default function FamilyMaternityPage() {
             </AddOnsSection>
             <BookButton onClick={scrollToBooking}>{c('book')}</BookButton>
           </PricingCard>
+          <PhotographyTerms service="family" />
         </ServicesContentSide>
       </ServicesSection>
 

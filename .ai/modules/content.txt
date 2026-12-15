@@ -7,7 +7,13 @@ Current source map (verify on each relevant task):
   collections, earlyFirstPaintings, collaborations and selectedWorks exist.
   Do not assume an otherProjects field from an old instruction.
 - UX/UI: src/data/uxuiProjects.ts. IDs currently match case-sensitive asset folder
-  names, with imageCount and optional descriptionEn/descriptionEs.
+  names, with imageCount and optional descriptionEn/descriptionEs and caseStudy.
+- Branding/content/new UX projects: public/images/design/projects/<category>/<slug>/
+  project.json, validated by scripts/generate-design-projects.cjs. Do not edit
+  designProjects.generated.json. Optional caseStudy uses EN/ES problem/role/approach/outcome.
+- Optional painting inquiries: Painting.inquiry in artPortfolio.ts; art-inquiry.txt.
+- Optional photography terms: src/data/photographyTerms.ts; photo-terms.txt.
+- Photography event stories: src/data/eventPhotography.ts; photo-event.txt.
 - Wildlife: trace the page and src/utils/wildlifeUtils.ts before using
   src/data/wildlifePhotos.ts; filename extensions and actual usage matter.
 - Experiences/events: src/components/artExperiences/data.ts.

@@ -2,6 +2,8 @@ BUILD AND DEPLOY DIAGNOSIS
 Use after .ai/core.txt. Begin read-only. Relevant sources: package.json,
 next.config.js, .github/workflows/deploy.yml, scripts/check-export.cjs and the
 exact failing run/log. DEPLOYMENT.md is context; executable configuration wins.
+Use actions-troubleshoot.txt for run selection, logs and first-step diagnosis;
+this module owns Pages artifact/deployment/live-site tracing and release approval.
 
 1. Capture the symptom, URL/locale, expected change, branch/commit and run ID.
    Confirm git state and remote. Do not assume today's checkout is the commit
@@ -14,6 +16,8 @@ exact failing run/log. DEPLOYMENT.md is context; executable configuration wins.
    artifact/permissions/environment -> Pages deploy;
    live 404/stale view -> route artifact/custom domain/cache mapping.
    Fix the root cause, not the last generic "exit code 1".
+   Failed/waiting/cancelled Actions jobs follow actions-troubleshoot.txt. Do not
+   rerun a deploy to investigate an earlier compiler or assertion failure.
 3. Reproduce the smallest relevant command from quality.txt. Restore packages
    only after a missing-dependency failure or an intended manifest change.
    Do not clear caches, delete outputs, reinstall everything or rerun a failed
@@ -26,15 +30,51 @@ exact failing run/log. DEPLOYMENT.md is context; executable configuration wins.
    Poll a known run with bounded waits; no endless rebuild/retry loop. If access
    is missing, report exactly what could not be established.
 
+Pages-specific evidence
+- Confirm the repository's Pages source is GitHub Actions, the expected deployed
+  environment is github-pages, and the domain/ref belongs to this project.
+  Read settings only; source/domain/environment changes require approval.
+- Confirm deploy needs the successful build, receives its Pages artifact, and
+  has pages:write plus id-token:write at job scope. The build job uses pages:read.
+  Inspect current platform errors for OIDC/environment restrictions rather than
+  broadening permissions or bypassing required approvals.
+- Trace upload-pages-artifact -> artifact ID/name/run -> deploy-pages -> page_url.
+  Inspect expired/missing artifacts, root directory and action-version contract.
+  If archive validation fails, inspect the archive layout, prohibited links,
+  permissions and size against the current action/Pages requirements. Do not
+  upload the repository, .next, credentials or a random local out as a shortcut.
+- Distinguish the repository's 950,000,000-byte postbuild budget from GitHub's
+  current service/artifact limits. Recheck upstream requirements when relevant:
+  https://github.com/actions/upload-pages-artifact
+  https://github.com/actions/deploy-pages
+  https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+  Do not raise the local budget or assume compressed size is the deployed size.
+- For a 404, compare the affected EN/ES URL to the exact artifact entry, URL
+  casing/trailing slash and direct-navigation behavior. For missing JS/images,
+  inspect failed request URLs and exported assets, loader/base settings and
+  .nojekyll. Do not infer a basePath from the repository name on a custom domain.
+- For stale content, compare public HTML/asset URLs to the successful deployment
+  SHA and artifact; check whether the intended edit was ever committed/pushed.
+  Use bounded cache-aware observations; no cache purge or repeated deploy loop.
+- For custom-domain/HTTPS problems, compare public/CNAME, deployed CNAME, Pages
+  configured domain, DNS records/redirect chain and certificate status read-only.
+  Preserve the intended apex/www relationship. Never change DNS to test a guess.
+- For form-only differences, inspect presence of configured public build settings
+  and actual endpoint behavior. Static Pages cannot execute src/app/api handlers.
+  Do not expose values in logs or submit a production inquiry as a test.
+
 Publication/rollback
 Show exact change scope, target remote/branch/site and audience before asking for
 approval. Git push to main can deploy automatically; it is not merely backup.
+Run pages-preflight.txt for the intended release changes before this approval.
 Inspect staged diff and generated output; never blindly git add everything.
 After an authorized release track that commit's workflow and verify affected
 live routes/locales. Do not describe a pending deployment as published.
 For rollback identify the last known-good commit/artifact and preview a
 non-destructive revert/redeployment. Obtain approval; do not force-push or reset
 other people's work. Preserve diagnostic evidence without private log payloads.
+deploy.sh builds locally but dispatches committed remote main; it neither pushes
+local edits nor uploads the locally inspected export. Do not run it for diagnosis.
 
 Return the actual stage reached and any unresolved blocker. No speculative
 success claims or statement that a local fix is already live.

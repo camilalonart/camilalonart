@@ -30,7 +30,7 @@
       "art": { "title": "Pinturas y colecciones", "description": "Explora mis pinturas y las historias que las acompañan." },
       "wildlife": { "title": "Fotografía de vida salvaje", "description": "Conoce a los animales a través de mi lente." },
       "design": { "title": "Diseño", "description": "Explora branding, contenido para marcas y diseño UX/UI." },
-      "experiences": { "title": "Experiencias de arte", "description": "Descubre paint & sip y encuentros creativos." },
+      "experiences": { "title": "Experiencias de arte", "description": "Descubre sesiones de pintura con bebidas y encuentros creativos." },
       "wedding": { "title": "Bodas y parejas", "description": "Explora la fotografía para sus momentos compartidos." },
       "pets": { "title": "Fotografía de mascotas", "description": "Explora retratos de mascotas y detalles de las sesiones." },
       "family": { "title": "Familia y maternidad", "description": "Explora la fotografía de familias, bebés y maternidad." },
@@ -109,7 +109,7 @@
     "servicesNav": "Fotografía",
     "workNav": "Experiencias de arte",
     "designNav": "Diseño",
-    "engineeringNav": "Ingeniería y tech",
+    "engineeringNav": "Ingeniería y tecnología",
     "heroTitle": "Hola, soy",
     "heroEmphasis": "Camila.",
     "facets": "Artista · Fotógrafa · Diseñadora · Ingeniera",
@@ -134,7 +134,7 @@
       "art-experiences": {
         "title": "Creemos juntos",
         "action": "Ver las experiencias",
-        "description": "Descubre paint & sip y experiencias creativas."
+        "description": "Descubre sesiones de pintura con bebidas y experiencias creativas."
       },
       "ux-ui": {
         "title": "Diseño e ideas",
@@ -166,7 +166,7 @@
       "family": "Maternidad, bebés y tu familia que crece.",
       "headshots": "Retratos individuales y de equipos.",
       "art": "Pinturas originales, colecciones y sus historias.",
-      "art-experiences": "Clases de arte, paint & sip y encuentros creativos.",
+      "art-experiences": "Clases de arte, sesiones de pintura con bebidas y encuentros creativos.",
       "wildlife": "Animales y los lugares que habitan.",
       "everyday": "Pequeños detalles, luz pasajera y momentos para mirar de cerca."
     },
@@ -230,7 +230,7 @@
       },
       "events": {
         "question": "¿Dónde encuentro eventos de arte?",
-        "answer": "Visita Experiencias de Arte para explorar paint & sip, encuentros creativos y la lista actual de eventos. Revisa los detalles de cada evento para conocer las fechas y cómo participar.",
+        "answer": "Visita Experiencias de Arte para explorar encuentros de pintura y bebidas, reuniones creativas y la lista actual de eventos. Revisa los detalles de cada evento para conocer las fechas y cómo participar.",
         "link": "Explorar Experiencias de Arte"
       }
     },
@@ -389,11 +389,11 @@
     "details": "Detalles",
     "footer": {
       "mediums": "Óleo · Acrílico · Técnica Mixta · Acuarela",
-      "tagline": "Pinturas originales, encargos y prints",
+      "tagline": "Pinturas originales, encargos e impresiones",
       "follow": "Seguir",
       "fullName": "María Camila Londoño Arteaga",
       "locations": "Vancouver, BC · Bogotá, Colombia",
-      "keywords": "Pintura al óleo · Acrílico sobre lienzo · Técnica mixta · Arte plástico · Pinturas originales · Encargos · Pintora colombiana · Artista en Vancouver · Arte contemporáneo · Pintura figurativa · Prints de arte · Retrato · Paisaje"
+      "keywords": "Pintura al óleo · Acrílico sobre lienzo · Técnica mixta · Arte plástico · Pinturas originales · Encargos · Pintora colombiana · Artista en Vancouver · Arte contemporáneo · Pintura figurativa · Impresiones de arte · Retrato · Paisaje"
     }
   },
   "photography": {
@@ -401,19 +401,19 @@
       "title": "Bodas y Parejas",
       "description": "Momentos atemporales de amor y conexión",
       "hero": {
-        "title": "Elopements y parejas",
-        "subtitle": "Fotógrafa en Vancouver para elopements, compromisos e historias de amor.",
+        "title": "Bodas y Parejas",
+        "subtitle": "Fotógrafa en Vancouver para bodas íntimas, compromisos e historias de amor.",
         "cta": "Consultar"
       },
       "intro1": "Soy fotógrafa en Vancouver, capturo historias de amor con profundidad y emoción para preservar tus momentos más significativos.",
-      "intro2": "Ya sea la emoción íntima de un elopement, la alegría de un compromiso, o un momento compartido en un día ordinario... estos son recuerdos únicos en la vida. Merecen ser capturados con cuidado y creatividad, para que puedas revivirlos, compartirlos y transmitirlos por años.",
+      "intro2": "Ya sea la emoción de una boda íntima, la alegría de un compromiso, o un momento compartido en un día ordinario... estos son recuerdos únicos en la vida. Merecen ser capturados con cuidado y creatividad, para que puedas revivirlos, compartirlos y transmitirlos por años.",
       "services": {
         "heading": "Servicios",
         "startingAt": "Desde",
         "inquireNow": "Consultar",
         "elopements": {
-          "title": "Elopements",
-          "description": "Cada elopement merece cuidado y atención. Te ayudaré a documentar tu día de una manera real, relajada y auténtica.",
+          "title": "Bodas íntimas",
+          "description": "Cada boda íntima merece cuidado y atención. Te ayudaré a documentar tu día de una manera real, relajada y auténtica.",
           "f1": "Hasta 3 horas de cobertura",
           "f2": "30 fotos editadas en alta resolución",
           "f3": "Consulta previa a la sesión",
@@ -423,7 +423,7 @@
         "engagement": {
           "title": "Sesión de Compromiso",
           "description": "Ya sea justo después de la propuesta o en las semanas siguientes, te ayudaré a capturar el momento en que dijiste 'sí'.",
-          "f1": "Sesión de 1.5 horas",
+          "f1": "Sesión de 1,5 horas",
           "f2": "30 imágenes editadas en alta resolución",
           "f3": "Consulta previa a la sesión",
           "f4": "Adicional: Todas las imágenes sin editar +$100",
@@ -467,7 +467,7 @@
       },
       "testimonial": {
         "quote": "Camila fotografió nuestra boda y no podríamos estar más felices con los resultados. Capturó cada momento especial de manera tan hermosa y natural. Su trabajo es emotivo, profesional y absolutamente impresionante. Le tenemos plena confianza y la recomendamos a cualquiera que busque fotos atemporales y significativas.",
-        "author": "Ana & Jorge (Elopement en Vancouver)"
+        "author": "Ana & Jorge (boda íntima en Vancouver)"
       },
       "footer": {
         "contact": "Contacto",
@@ -648,14 +648,14 @@
     "youAndIPaint": {
       "eyebrow": "También Enseñando Con",
       "title": "You & I Paint",
-      "subtitle": "También soy instructora de pintura para You & I Paint... una empresa de lujo de paint & sip que ofrece experiencias elegantes y curadas para eventos públicos, celebraciones privadas y reuniones corporativas en Vancouver.",
+      "subtitle": "También soy instructora de pintura para You & I Paint... una empresa de experiencias de lujo de pintura y bebidas que ofrece encuentros elegantes y cuidadosamente preparados para eventos públicos, celebraciones privadas y reuniones corporativas en Vancouver.",
       "visitSite": "Visitar You & I Paint",
       "publicTitle": "Eventos Públicos",
       "publicDesc": "Noches de pintura abiertas en hermosos locales de la ciudad... una velada de creatividad para todos.",
       "privateTitle": "Fiestas Privadas",
       "privateDesc": "Sesiones de pintura personalizadas para cumpleaños, despedidas de soltera y cualquier celebración que merece un toque creativo.",
       "corporateTitle": "Experiencias Corporativas",
-      "corporateDesc": "Experiencias de team-building que despiertan la creatividad, la conexión y la alegría en tu equipo.",
+      "corporateDesc": "Experiencias de integración de equipos que despiertan la creatividad, la conexión y la alegría en tu equipo.",
       "weddingTitle": "Eventos de Bodas",
       "weddingDesc": "Una actividad única y memorable para recepciones de bodas, despedidas de novia y celebraciones de compromiso.",
       "galleryTitle": "Algunos de los Eventos de You & I Paint que He Enseñado",
@@ -694,7 +694,7 @@
       "privateTitle": "Fiestas Privadas",
       "privateDesc": "Sesiones de pintura personalizadas para cumpleaños, despedidas de soltera y cualquier celebración que merece un toque creativo.",
       "corporateTitle": "Eventos Corporativos",
-      "corporateDesc": "Experiencias de team-building que despiertan la creatividad, la conexión y la alegría en tu equipo.",
+      "corporateDesc": "Experiencias de integración de equipos que despiertan la creatividad, la conexión y la alegría en tu equipo.",
       "weddingTitle": "Bodas",
       "weddingDesc": "Una actividad de arte única y memorable para recepciones de bodas, despedidas de novia y fiestas de compromiso."
     },
@@ -706,19 +706,19 @@
       "card2Desc": "Próximos eventos de arte para todos los niveles para explorar la creatividad en un ambiente acogedor y solidario.",
       "card2Cta": "Ver próximos eventos →",
       "card3Title": "Instructora en You & I Paint",
-      "card3Desc": "Estoy orgullosa de ser instructora de You & I Paint, una empresa de lujo paint & sip conocida por experiencias de arte elegantes y elevadas.",
+      "card3Desc": "Estoy orgullosa de ser instructora de You & I Paint, una empresa de pintura y bebidas conocida por sus experiencias artísticas elegantes y de lujo.",
       "card3Cta": "Saber más →",
       "modalEyebrow": "También Enseñando Con",
       "modalTitle": "you & i paint",
       "modalBadge1": "✦ 15+ eventos enseñados",
       "modalBadge2": "✦ 6-50 asistentes por evento",
-      "modalDesc": "Soy instructora de pintura para You & I Paint... una empresa de lujo paint & sip que ofrece experiencias de arte bellamente curadas en Vancouver. He enseñado y decorado el espacio para más de 15 eventos, que van desde bodas íntimas y noches comunitarias públicas hasta reuniones corporativas a gran escala. Cada evento está guiado paso a paso, apto para principiantes, y diseñado para que la gente tenga algo de lo que esté genuinamente orgullosa.",
+      "modalDesc": "Soy instructora de pintura para You & I Paint... una empresa de pintura y bebidas que ofrece experiencias artísticas de lujo cuidadosamente preparadas en Vancouver. He enseñado y decorado el espacio para más de 15 eventos, que van desde bodas íntimas y noches comunitarias públicas hasta reuniones corporativas a gran escala. Cada evento está guiado paso a paso, apto para principiantes, y diseñado para que la gente tenga algo de lo que esté genuinamente orgullosa.",
       "publicEventsTitle": "Eventos Públicos",
       "publicEventsDesc": "Noches de pintura abiertas en hermosos locales de la ciudad.",
       "privatePartiesTitle": "Fiestas Privadas",
       "privatePartiesDesc": "Sesiones de pintura personalizadas para cumpleaños, despedidas de soltera y celebraciones.",
       "corporateTitle": "Corporativo",
-      "corporateDesc": "Experiencias de team-building que despiertan la creatividad y la conexión.",
+      "corporateDesc": "Experiencias de integración de equipos que despiertan la creatividad y la conexión.",
       "weddingsTitle": "Bodas",
       "weddingsDesc": "Una actividad de arte única para recepciones de bodas y despedidas de novia.",
       "galleryTitle": "Galería de eventos de You & I Paint"
@@ -726,7 +726,7 @@
     "youAndIPaint": {
       "eyebrow": "También Enseñando Con",
       "title": "you & i paint",
-      "body": "Estoy orgullosa de ser instructora de You & I Paint, una empresa de lujo paint & sip conocida por experiencias de arte elegantes y elevadas. He liderado eventos públicos y privados para una amplia gama de audiencias y ocasiones, desde celebraciones íntimas hasta eventos corporativos. Desde locales elegantes hasta casas privadas acogedoras, cada evento está diseñado para inspirar creatividad y conexión.",
+      "body": "Estoy orgullosa de ser instructora de You & I Paint, una empresa de pintura y bebidas conocida por sus experiencias artísticas elegantes y de lujo. He liderado eventos públicos y privados para una amplia gama de audiencias y ocasiones, desde celebraciones íntimas hasta eventos corporativos. Desde locales elegantes hasta casas privadas acogedoras, cada evento está diseñado para inspirar creatividad y conexión.",
       "learnMore": "Saber más sobre You & I Paint ↗",
       "viewPhotos": "Ver fotos de eventos →",
       "galleryTitle": "de los eventos",

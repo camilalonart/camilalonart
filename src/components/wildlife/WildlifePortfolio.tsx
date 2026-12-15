@@ -12,6 +12,7 @@ import { localizedPath } from '@/i18n/routing';
 import { filterWildlifePhotos, wildlifeCollections, wildlifeCopy, wildlifePhotos, wildlifePhotoTitle } from '@/data/wildlifePhotography';
 import WildlifeLightbox from './WildlifeLightbox';
 import { GallerySortControl, photoSortMetadata, useGallerySort } from '@/components/GallerySorting';
+import { imageAsset } from '@/lib/responsiveImages';
 
 const Page = styled.div`
   background: #111111;
@@ -53,7 +54,7 @@ const Hero = styled.section<{ $compact: boolean }>`
   h1 { font-size: clamp(3rem, 5.5vw, 5.5rem); line-height: 1.03; max-width: 15ch; }
   .eyebrow { color: #d5bb94; font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 1.25rem; }
   .intro { max-width: 48ch; color: #c5beb4; font-size: 0.9rem; margin-block: 1.5rem; }
-  .hero-image { position: relative; aspect-ratio: 5 / 4; min-width: 0; }
+  .hero-image { position: relative; min-width: 0; }
   @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
 `;
 const TextLink = styled.a`
@@ -95,6 +96,7 @@ const Filters = styled.div`
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 2rem 1.25rem;
   @media (max-width: 1000px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
@@ -110,7 +112,7 @@ const Photo = styled.button`
   cursor: pointer;
   font: inherit;
   letter-spacing: normal;
-  .image { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #25221e; }
+  .image { display: block; position: relative; overflow: hidden; background: #25221e; }
   .label { display: block; margin-top: 0.65rem; font-size: 0.75rem; }
   .location { display: block; color: #c5beb4; font-size: 0.7rem; }
   &:hover .label { text-decoration: underline; text-underline-offset: 4px; }
@@ -135,6 +137,14 @@ const Footer = styled(PhotographyContactFooter)`
 `;
 
 const PAGE_SIZE = 48;
+
+function photoAspectRatio(src: string): string {
+  const asset = imageAsset(src);
+  if (!asset || asset.width <= 0 || asset.height <= 0) {
+    throw new Error(`Wildlife: missing image dimensions for "${src}". Regenerate responsive images.`);
+  }
+  return `${asset.width} / ${asset.height}`;
+}
 
 export default function WildlifePortfolio({ compact = false }: { compact?: boolean }) {
   const { locale } = useTranslation();
@@ -197,9 +207,9 @@ export default function WildlifePortfolio({ compact = false }: { compact?: boole
             <p className="intro">{copy.intro}</p>
             <TextLink href="#wildlife-collection">{copy.browse}<span aria-hidden="true">↓</span></TextLink>
           </div>
-          {!compact && heroPhoto && <div className="hero-image">
+          {!compact && heroPhoto && <div className="hero-image" style={{ aspectRatio: photoAspectRatio(heroPhoto.src) }}>
             <SecureImage src={heroPhoto.src} alt={heroPhoto.alt?.[locale] || wildlifePhotoTitle(heroPhoto, locale)}
-              fill priority sizes="(max-width: 800px) calc(100vw - 40px), 45vw" style={{ objectPosition: 'center 40%' }} />
+              fill objectFit="contain" priority sizes="(max-width: 800px) calc(100vw - 40px), 45vw" />
           </div>}
         </Hero>
         <Gallery id="wildlife-collection" aria-labelledby="wildlife-heading">
@@ -217,7 +227,8 @@ export default function WildlifePortfolio({ compact = false }: { compact?: boole
               const title = wildlifePhotoTitle(photo, locale);
               return <Photo key={photo.id} type="button" aria-haspopup="dialog" aria-label={`${copy.open}: ${title}`}
                 data-wildlife-photo={photo.id} onClick={() => setSelected(photo.id)}>
-                <div className="image"><SecureImage src={photo.src} alt={photo.alt?.[locale] || title} fill
+                <div className="image" style={{ aspectRatio: photoAspectRatio(photo.src) }}>
+                  <SecureImage src={photo.src} alt={photo.alt?.[locale] || title} fill objectFit="contain"
                   priority={compact && photoIndex === 0} sizes="(max-width: 560px) 95vw, (max-width: 1000px) 45vw, 30vw" /></div>
                 <span className="label">{title}</span>
                 {photo.location && <span className="location">{photo.location[locale]}</span>}

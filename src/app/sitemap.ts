@@ -9,6 +9,7 @@ import { illustrationPath, illustrationProjects, illustrationProjectPath } from 
 import { designProjects, designProjectPath, designGalleryPath, projectsForCategory } from '@/data/designProjects';
 import { designServices } from '@/data/designServices';
 import { shopDestinations, shopCountryPath } from '@/data/shopDestinations';
+import { getComingSoonSection } from '@/config/sectionAvailability';
 
 export const dynamic = 'force-static';
 
@@ -21,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/art/collections/',
     '/art/all-paintings/',
     '/art/early-first-paintings/',
-    '/art/collaborations/',
     '/art/contact/',
     '/art-experiences/',
     '/art-experiences/events/',
@@ -45,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/photography/',
   ];
   const allCollections = [...data.collections, ...data.earlyFirstPaintings];
+  if (data.collaborations.length) paths.push('/art/collaborations/');
   const availableShops = shopDestinations.filter(country => country.provider);
   if (availableShops.length) paths.push('/shop/', ...availableShops.map(country => shopCountryPath(country.slug)));
   if (illustrationProjects.length) paths.push(`${illustrationPath}/`);
@@ -76,7 +77,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       if (!event.isSample) paths.push(`/photography/events/${event.slug}/`);
     }
   }
-  return Array.from(new Set(paths)).flatMap(path => {
+  return Array.from(new Set(paths)).filter(path => !getComingSoonSection(path)).flatMap(path => {
     const en = canonicalUrl(path);
     const es = canonicalUrl(localizedPath(path, 'es'));
     const alternates = { languages: { en, es, 'x-default': en } };

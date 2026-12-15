@@ -1,0 +1,23 @@
+ADDING APPROVED PHOTOGRAPHY TERMS
+Use after core.txt; content.txt and forms.txt own related constraints.
+Single source: src/data/photographyTerms.ts.
+
+1. Ask which service: pets, family, headshots, wedding or events. Obtain approved
+   currency, tax treatment, booking process, delivery and cancellation terms.
+   Never assume tax registration, refund rules, prices or a response deadline.
+2. Replace that service's null with only known fields. currency is an uppercase
+   supported ISO code, for example CAD when confirmed. taxes, booking, delivery
+   and cancellation are optional nonempty {en,es} plain text. Unknown fields stay
+   absent; null service or {} renders nothing.
+3. PhotographyTerms is already wired to all five service pages in both languages.
+   Currency describes the displayed prices; it does not convert or change them.
+   Do not add a competing price catalog. Trace any requested price change to the
+   existing packages and structured offers before editing values everywhere used.
+4. Reconcile approved terms with current package labels, FAQs, inquiry forms,
+   confirmation messages and service metadata. An inquiry is not an accepted
+   booking. Do not silently leave a contradictory 24-hour or delivery promise.
+5. Run check:content and check:translations; inspect each changed page EN/ES,
+   narrow layouts and long text. Build/check:site before any publication preview.
+
+This workflow records the owner's terms; it does not provide legal approval.
+No live form submissions, payment configuration or publishing is authorized.

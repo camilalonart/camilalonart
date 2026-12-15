@@ -7,6 +7,10 @@ const { runInNewContext } = require('node:vm');
 // Exercise the editable event model without generating routes or building the site.
 function checkEventSource() {
   const project = path.resolve(__dirname, '..');
+  const nextConfig = require('../next.config');
+  const { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } = require('next/constants');
+  assert.equal(nextConfig(PHASE_DEVELOPMENT_SERVER).output, undefined);
+  assert.equal(nextConfig(PHASE_PRODUCTION_BUILD).output, 'export');
   const modules = new Map();
   const react = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
@@ -42,9 +46,12 @@ function checkEventSource() {
     '@/components/everyday/EverydayCollectionPage': { default: () => null },
     '@/i18n/TranslationContext': { useTranslation: () => ({ locale }) },
     '@/i18n/LocalizedLink': { default: ({ href, children, ...props }) => react.createElement('a', {
-      ...props, href: `${locale === 'es' ? '/es' : ''}${href}`,
+      ...props, href: `${locale === 'es' && href.startsWith('/') && !href.startsWith('//') ? '/es' : ''}${href}`,
     }, children) },
-    '@/data/artPortfolio': { default: { collections: [], earlyFirstPaintings: [] } },
+    '@/data/artPortfolio': {
+      default: { collections: [], earlyFirstPaintings: [], collaborations: [] },
+      COLLABORATION_TYPES: ['book-cover', 'album-art', 'editorial'],
+    },
     '@/components/artExperiences/data': { artEvents: [] },
     '@/i18n/route-sources.generated': { routeSources: [] },
   };
@@ -71,6 +78,12 @@ function checkEventSource() {
     return exports;
   }
   const source = relative => load(path.join(project, 'src', relative));
+  // Keep the original-content regression suite active even while public sections
+  // are paused. The separate availability suite exercises the public branch.
+  const availability = source('config/sectionAvailability.ts').sectionAvailability;
+  const savedAvailability = Object.fromEntries(Object.entries(availability).map(([id, entry]) => [id, entry.comingSoon]));
+  for (const entry of Object.values(availability)) entry.comingSoon = false;
+  try {
   const data = source('data/eventPhotography.ts');
   const content = data.eventPhotography;
   const library = source('lib/eventPhotography.ts');
@@ -272,6 +285,62 @@ function checkEventSource() {
   }
   locale = 'en';
   console.log('Wildlife checked: preserved photos, multi-collection membership, optional metadata, validation and bilingual lightbox details.');
+  const { imageAsset } = source('lib/responsiveImages.ts');
+  for (const photo of wildlifeManifest) {
+    const asset = imageAsset(photo.src);
+    assert(asset?.width > 0 && asset?.height > 0, `Missing wildlife dimensions: ${photo.src}`);
+  }
+  const secureImageStub = stubs['@/components/SecureImage'];
+  const renderedWildlifeImages = [];
+  stubs['@/components/SecureImage'] = { default: props => { renderedWildlifeImages.push(props); return null; } };
+  stubs['@/components/photography/PhotographyContactFooter'] = { default: () => null };
+  const WildlifePortfolio = source('components/wildlife/WildlifePortfolio.tsx').default;
+  for (locale of ['en', 'es']) {
+    for (const compact of [false, true]) {
+      renderedWildlifeImages.length = 0;
+      const markup = renderToStaticMarkup(react.createElement(WildlifePortfolio, { compact }));
+      assert.equal(renderedWildlifeImages.length, Math.min(48, wildlifeManifest.length) + (compact ? 0 : 1));
+      for (const image of renderedWildlifeImages) {
+        const asset = imageAsset(image.src);
+        assert.equal(image.objectFit, 'contain', `Wildlife must not crop ${image.src}`);
+        assert(markup.includes(`aspect-ratio:${asset.width} / ${asset.height}`), `Wildlife must preserve the ratio of ${image.src}`);
+      }
+    }
+  }
+  const EverydayPhotographyPage = source('components/everyday/EverydayPhotographyPage.tsx').default;
+  const EverydayCollectionPage = source('components/everyday/EverydayCollectionPage.tsx').default;
+  const { ServerStyleSheet } = require('styled-components');
+  const mixedPhotos = [[6, 4], [4, 6], [5, 5]].map(([width, height], index) => ({
+    ...specimen.cover, src: `/images/everyday/test-${index}.webp`, width, height,
+  }));
+  for (locale of ['en', 'es']) {
+    for (const count of [1, 3]) {
+      const collections = mixedPhotos.slice(0, count).map((photo, index) => ({
+        ...specimen, slug: `test-${index}`, cover: photo, photos: mixedPhotos.slice(0, count),
+      }));
+      renderedWildlifeImages.length = 0;
+      const indexMarkup = renderToStaticMarkup(react.createElement(EverydayPhotographyPage, { collections }));
+      for (const collection of collections) {
+        assert(indexMarkup.includes(`aspect-ratio:${collection.cover.width} / ${collection.cover.height}`));
+        assert(indexMarkup.includes(`${locale === 'es' ? '/es' : ''}/my-art/everyday-photography/${collection.slug}/`));
+      }
+      const sheet = new ServerStyleSheet();
+      try {
+        renderToStaticMarkup(sheet.collectStyles(react.createElement(EverydayCollectionPage, { collection: collections[0] })));
+        const css = sheet.getStyleTags();
+        for (const photo of collections[0].photos) {
+          assert(css.includes(`aspect-ratio:${photo.width / photo.height};`), 'Everyday photos must retain their own proportions');
+        }
+      } finally {
+        sheet.seal();
+      }
+      assert.equal(renderedWildlifeImages.length, 1 + collections.length + count);
+      assert(renderedWildlifeImages.every(image => image.objectFit === 'contain'), 'Everyday photos must not be cropped');
+    }
+  }
+  stubs['@/components/SecureImage'] = secureImageStub;
+  delete stubs['@/components/photography/PhotographyContactFooter'];
+  locale = 'en';
   const sorting = source('utils/gallerySorting.ts');
   const { availableGallerySorts: options, sortGalleryItems: sort, galleryDate } = sorting;
   const records = [
@@ -483,6 +552,130 @@ function checkEventSource() {
     locale = 'en';
   }
   console.log('Shop checked: country configuration, invalid URLs, pending/active links, bilingual pages, static routes, metadata and sitemap.');
+  const { validateArtCollaborations, collaborationPainting } = source('lib/artCollaborations.ts');
+  const artStub = stubs['@/data/artPortfolio'].default;
+  const texts = { en: 'Test collaboration', es: 'Colaboración de prueba' };
+  const painting = { id: 'original', title: 'Original painting', images: ['/images/original.webp'] };
+  const originalCollection = { id: 'test-series', paintings: [painting] };
+  const collabImage = { src: '/images/cover.webp', width: 600, height: 900, alt: texts };
+  const book = {
+    id: 'test-book', type: 'book-cover', title: texts, description: texts,
+    images: [collabImage, { ...collabImage, src: '/images/spread.webp', width: 1200, height: 600 }],
+    painting: { collectionId: 'test-series', paintingId: 'original' },
+    credits: [{ name: 'Test author', role: { en: 'Author', es: 'Autoría' } }],
+    publication: 'Test publisher', year: 2026, externalUrl: 'https://example.com/book',
+  };
+  validateArtCollaborations([], []);
+  validateArtCollaborations([book], [originalCollection]);
+  assert.equal(collaborationPainting(book, [originalCollection]).href, '/art/test-series/original/');
+  for (const [change, error] of [
+    [{ type: 'unknown' }, /unknown type/],
+    [{ title: { en: 'Only English' } }, /title.es/],
+    [{ images: [{ ...collabImage, width: 0 }] }, /dimensions/],
+    [{ images: [collabImage, collabImage] }, /duplicate image/],
+    [{ images: [{ ...collabImage, src: '/images/../private.webp' }] }, /invalid.*image/],
+    [{ images: [{ ...collabImage, alt: { en: 'Only English' } }] }, /image.alt.es/],
+    [{ externalUrl: 'javascript:alert(1)' }, /HTTPS/],
+    [{ painting: { collectionId: 'test-series', paintingId: 'missing' } }, /unknown painting/],
+    [{ year: 0 }, /invalid year/],
+  ]) assert.throws(() => validateArtCollaborations([{ ...book, ...change }], [originalCollection]), error);
+  assert.throws(() => validateArtCollaborations([book, book], [originalCollection]), /duplicate ID/);
+  const savedTranslation = stubs['@/i18n/TranslationContext'];
+  const savedImage = stubs['@/components/SecureImage'];
+  const savedModal = stubs['@/components/ImageModal'];
+  const dictionaries = Object.fromEntries(['en', 'es'].map(language => [language, {
+    artContent: JSON.parse(fs.readFileSync(path.join(project, `src/i18n/locales/art-content.${language}.json`), 'utf8')),
+  }]));
+  stubs['@/i18n/TranslationContext'] = { useTranslation: () => ({
+    locale, t: key => {
+      const value = key.split('.').reduce((value, part) => value?.[part], dictionaries[locale]);
+      assert.equal(typeof value, 'string', `Missing collaboration translation ${key}`);
+      return value;
+    },
+  }) };
+  stubs['@/components/art/ArtNav'] = { default: () => null };
+  const collaborationImages = [];
+  let modalProps;
+  stubs['@/components/SecureImage'] = { default: props => { collaborationImages.push(props); return null; } };
+  stubs['@/components/ImageModal'] = { default: props => { modalProps = props; return null; } };
+  const CollaborationsPage = source('components/art/CollaborationsPage.tsx').default;
+  const renderCollaborations = () => {
+    stateIndex = 0;
+    modalProps = undefined;
+    collaborationImages.length = 0;
+    return renderToStaticMarkup(react.createElement(CollaborationsPage));
+  };
+  try {
+    artStub.collections = [originalCollection];
+    for (const entries of [[], [book], [
+      book,
+      { ...book, id: 'test-music', type: 'album-art', images: [{ ...collabImage, width: 900 }] },
+      { id: 'test-writing', type: 'editorial', title: texts, description: texts, images: [], excerpt: texts },
+    ]]) {
+      artStub.collaborations = entries;
+      const metadataFile = path.join(project, 'src/app/(english)/art/collaborations/layout.tsx');
+      modules.delete(metadataFile);
+      const metadata = load(metadataFile).metadata;
+      assert.equal(metadata.robots.index, entries.length > 0);
+      assert.equal(sitemap().some(item => item.url.endsWith('/art/collaborations/')), entries.length > 0);
+      for (locale of ['en', 'es']) {
+        controlledState = [null];
+        const markup = renderCollaborations();
+        assert(markup.includes('id="collaborations-list"') && markup.includes('aria-labelledby="collaborations-list-heading"'));
+        assert(markup.includes(dictionaries[locale].artContent.collaborations.browse));
+        if (!entries.length) {
+          assert(markup.includes(dictionaries[locale].artContent.collaborations.emptyNote));
+        }
+        for (const type of new Set(entries.map(entry => entry.type))) {
+          assert(markup.includes(dictionaries[locale].artContent.collaborations[type].title.replace('&', '&amp;')));
+        }
+        assert.equal((markup.match(/data-collaboration="/g) || []).length, entries.length);
+        assert(markup.includes(`href="${locale === 'es' ? '/es' : ''}/art/contact/"`));
+        if (entries.length) {
+          assert(markup.includes(`href="${locale === 'es' ? '/es' : ''}/art/test-series/original/"`));
+          assert(markup.includes('href="https://example.com/book"') && markup.includes('rel="noopener noreferrer"'));
+          assert(markup.includes('Test author') && markup.includes('Test publisher'));
+          assert(collaborationImages.every(image => image.objectFit === 'contain'));
+          for (const image of entries.flatMap(entry => entry.images)) assert(markup.includes(`aspect-ratio:${image.width} / ${image.height}`));
+        }
+      }
+    }
+    artStub.collaborations = [book];
+    controlledState = [{ projectId: book.id, index: 0 }];
+    renderCollaborations();
+    modalProps.onPrevious();
+    renderCollaborations();
+    assert.equal(modalProps.src, book.images[1].src, 'Previous must wrap within this collaboration');
+    modalProps.onNext();
+    renderCollaborations();
+    assert.equal(modalProps.src, book.images[0].src);
+    locale = 'en';
+    renderCollaborations();
+    assert.equal(modalProps.alt, texts.en);
+    assert.equal(controlledState[0].index, 0, 'Locale change must preserve the selected image');
+    modalProps.onClose();
+    renderCollaborations();
+    assert.equal(modalProps, undefined);
+    artStub.collaborations = [{ ...book, images: [collabImage] }];
+    controlledState = [{ projectId: book.id, index: 0 }];
+    renderCollaborations();
+    assert.equal(modalProps.onNext, undefined);
+    assert.equal(modalProps.onPrevious, undefined);
+  } finally {
+    artStub.collections = [];
+    artStub.collaborations = [];
+    controlledState = undefined;
+    stateIndex = 0;
+    locale = 'en';
+    stubs['@/i18n/TranslationContext'] = savedTranslation;
+    stubs['@/components/SecureImage'] = savedImage;
+    stubs['@/components/ImageModal'] = savedModal;
+    delete stubs['@/components/art/ArtNav'];
+  }
+  console.log('Art collaborations checked: empty/mixed formats, EN/ES content, full image ratios, credits, painting links, modal navigation, metadata and sitemap.');
+  } finally {
+    for (const [id, value] of Object.entries(savedAvailability)) availability[id].comingSoon = value;
+  }
 }
 
 checkEventSource();
@@ -496,6 +689,8 @@ const decode = text => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"')
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => decode(match[1]));
 const failures = [];
+const { source: availabilitySource } = require('./check-section-availability.cjs').createHarness();
+const { getComingSoonSection, sectionAvailability, comingSoonCopy } = availabilitySource('config/sectionAvailability.ts');
 function readStaticData(name) {
   const file = path.resolve(__dirname, '..', 'src', 'data', name);
   const exports = {};
@@ -512,6 +707,34 @@ const everydayCollections = JSON.parse(fs.readFileSync(path.resolve(__dirname, '
 
 function check(condition, message) {
   if (!condition) failures.push(message);
+}
+
+function checkPausedRoute(route, html) {
+  const pathname = `/${route.replace(/\\/g, '/').replace(/index\.html$/, '').replace(/^\/+/, '')}`;
+  const section = getComingSoonSection(pathname);
+  if (!section) return false;
+  const locale = pathname.startsWith('/es/') ? 'es' : 'en';
+  const main = html.match(/<main\b[^>]*id="main-content"[^>]*>[\s\S]*?<\/main>/)?.[0] || '';
+  check(main.includes(`data-coming-soon="${section}"`), `Missing prerendered placeholder in main: ${route}`);
+  check((html.match(/<main\b/g) || []).length === 1 && (html.match(/<h1\b/g) || []).length === 1, `Placeholder needs one main and heading: ${route}`);
+  check(decode(main).includes(sectionAvailability[section].title[locale]) && main.includes(comingSoonCopy[locale].heading), `Wrong placeholder language/section: ${route}`);
+  check(!/<form\b|<img\b|application\/ld\+json/.test(main), `Original content rendered inside placeholder: ${route}`);
+  check(html.includes(`<html lang="${locale}"`), `Wrong placeholder document language: ${route}`);
+  check(/<meta name="robots" content="[^"]*noindex/.test(html), `Paused page must be noindex: ${route}`);
+  check(!urls.includes(`${origin}${pathname}`), `Paused page in sitemap: ${route}`);
+  // Empty static-export sentinels retain their existing gallery canonical.
+  const canonicalPath = pathname.endsWith('/__empty/')
+    ? pathname.replace(/\/__empty\/$/, pathname.includes('/photography/events/') ? '/gallery/' : '/')
+    : pathname;
+  check(html.includes(`<link rel="canonical" href="${origin}${canonicalPath}"`), `Wrong paused canonical: ${route}`);
+  for (const language of ['en', 'es', 'x-default']) {
+    check(new RegExp(`href[Ll]ang="${language}"`).test(html), `Missing paused ${language} alternate: ${route}`);
+  }
+  const title = decode(html.match(/<title>(.*?)<\/title>/)?.[1] || '');
+  check(title.includes(sectionAvailability[section].title[locale]) && title.includes(comingSoonCopy[locale].heading), `Wrong paused title: ${route}`);
+  check(main.includes(`href="${locale === 'es' ? '/es/' : '/'}"`), `Missing localized placeholder home link: ${route}`);
+  check(main.includes(locale === 'es' ? 'Cambiar idioma' : 'Change language'), `Missing placeholder language switcher: ${route}`);
+  return true;
 }
 
 function contrastRatio(first, second) {
@@ -561,6 +784,7 @@ function* pages(directory) {
 assert(urls.length > 0, 'The sitemap must contain published pages.');
 for (const url of urls) {
   const pathname = new URL(url).pathname;
+  check(!getComingSoonSection(pathname), `Paused route must be excluded from sitemap: ${url}`);
   const file = path.join(root, decodeURIComponent(pathname), 'index.html');
   if (!fs.existsSync(file)) {
     failures.push(`Missing sitemap destination: ${url}`);
@@ -581,6 +805,7 @@ let pageCount = 0;
 for (const file of pages(root)) {
   const html = fs.readFileSync(file, 'utf8');
   const route = path.relative(root, file);
+  checkPausedRoute(route, html);
   pageCount++;
   check(!html.includes('&amp;nearr;'), `Email action must render its arrow, not a literal entity: ${route}`);
   for (const match of html.matchAll(/<(?:a|img|form|button)\b[^>]*?\s(?:href|src|action|formaction)="([^"]+)"/g)) {
@@ -590,7 +815,10 @@ for (const file of pages(root)) {
       `Localhost destination must not be published: ${target} in ${route}`);
     check(destinationExists(target), `Missing link/image ${target} in ${route}`);
     const isTechPage = /^(?:es[\\/])?tech[\\/]/.test(route);
-    if (!isTechPage) {
+    const isPausedTechEntry = sectionAvailability.tech.comingSoon
+      && /^(?:es[\\/])?index\.html$/.test(route)
+      && /^\/(?:es\/)?tech\/engineering\/$/.test(target);
+    if (!isTechPage && !isPausedTechEntry) {
       check(!/^\/(?:es\/)?tech(?:\/|$)/.test(target), `Unlisted tech link exposed in ${route}: ${target}`);
     }
   }
@@ -657,6 +885,7 @@ for (const prefix of ['', 'es/']) {
     for (const locale of ['en', 'es', 'x-default']) {
       check(new RegExp(`href[Ll]ang="${locale}"`).test(html), `Missing tech ${locale} alternate: ${route}`);
     }
+    if (checkPausedRoute(route, html)) continue;
     for (const destination of techRoutes) {
       check(html.includes(`href="/${prefix}tech/${destination}/"`), `Missing tech navigation ${destination}: ${route}`);
     }
@@ -724,27 +953,31 @@ for (const prefix of ['', 'es/']) {
   check(!engineeringSection.includes(prefix ? 'Mi trabajo en software' : 'My work in software'),
     `Engineering section must not restore the removed biography: ${prefix}`);
   const designDirectory = fs.readFileSync(path.join(root, prefix, 'creative-services/index.html'), 'utf8');
+  const designPaused = checkPausedRoute(`${prefix}creative-services/`, designDirectory);
   const designFooter = designDirectory.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || '';
-  check(designFooter.includes('mailto:bycamilalonart@gmail.com') && designFooter.includes('Instagram') && designFooter.includes('LinkedIn'),
-    `Design directory must retain its contact and social footer: ${prefix}`);
-  check((designDirectory.match(/data-design-service="/g) || []).length === 3, `Design directory must have exactly three services: ${prefix}`);
+  if (!designPaused) {
+    check(designFooter.includes('mailto:bycamilalonart@gmail.com') && designFooter.includes('Instagram') && designFooter.includes('LinkedIn'),
+      `Design directory must retain its contact and social footer: ${prefix}`);
+    check((designDirectory.match(/data-design-service="/g) || []).length === 3, `Design directory must have exactly three services: ${prefix}`);
+  }
   for (const visual of ['branding', 'content', 'ux']) {
     const illustration = designDirectory.match(new RegExp(`<div\\b[^>]*data-design-visual="${visual}"[^>]*>([\\s\\S]*?)<\\/div>`))?.[1] || '';
     const expected = visual === 'branding' ? 'Aa.' : visual === 'content'
       ? (prefix ? 'Tu historia, en foco.' : 'Your story, in focus.') : 'data-design-motif="alfred-inspired"';
-    check(illustration.includes(expected) && !illustration.includes('<img'),
+    if (!designPaused) check(illustration.includes(expected) && !illustration.includes('<img'),
       `Design directory must retain its editorial ${visual} card, not a project photograph: ${prefix}`);
     const homeIllustration = designSection.match(new RegExp(`<div\\b[^>]*data-design-visual="${visual}"[^>]*>([\\s\\S]*?)<\\/div>`))?.[1] || '';
-    check(homeIllustration.includes(expected) && homeIllustration === illustration,
+    check(homeIllustration.includes(expected) && !homeIllustration.includes('<img') && (designPaused || homeIllustration === illustration),
       `Homepage design must reuse the directory's ${visual} illustration: ${prefix}`);
   }
   for (const service of ['', 'brand-identity/', 'brand-content/', 'ux-ui-design/']) {
     const route = `${prefix}creative-services/${service}`;
     const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+    if (checkPausedRoute(route, html)) continue;
     check(html.includes('id="design-navigation-links"') && html.includes('aria-controls="design-navigation-links"'),
       `Missing responsive design navigation: ${route}`);
     check(!/<meta name="robots" content="[^"]*noindex/.test(html), `Design service must be indexable: ${route}`);
-    check(designDirectory.includes(`href="/${route}"`), `Missing design directory destination: ${route}`);
+    if (!designPaused) check(designDirectory.includes(`href="/${route}"`), `Missing design directory destination: ${route}`);
     for (const sibling of ['', 'brand-identity/', 'brand-content/', 'ux-ui-design/']) {
       check(html.includes(`href="/${prefix}creative-services/${sibling}"`), `Missing design sibling link ${sibling}: ${route}`);
     }
@@ -767,8 +1000,14 @@ for (const prefix of ['', 'es/']) {
     check(homeNav.includes(`href="/${prefix}${destination}/"`), `Missing homepage header destination ${destination}: ${prefix}`);
   }
   check(homeNav.includes(prefix ? '>Fotografía<' : '>Photography<'), `Homepage header must use the Photography label: ${prefix}`);
-  check(homeNav.includes('href="mailto:bycamilalonart@gmail.com"') && homeNav.includes('href="https://linkedin.com/in/camilalonart"'),
+  const techDestination = sectionAvailability.tech.comingSoon ? `/${prefix}tech/engineering/` : 'https://linkedin.com/in/camilalonart';
+  check(homeNav.includes('href="mailto:bycamilalonart@gmail.com"') && homeNav.includes(`href="${techDestination}"`),
     `Homepage header must retain direct contact and engineering destinations: ${prefix}`);
+  check(engineeringSection.includes(`href="${techDestination}"`), `Wrong homepage Tech destination: ${prefix}`);
+  if (sectionAvailability.tech.comingSoon) {
+    check(engineeringSection.includes(comingSoonCopy[prefix ? 'es' : 'en'].heading)
+      && !engineeringSection.includes(prefix ? 'Ver LinkedIn' : 'View LinkedIn'), `Paused Tech CTA must describe its local destination: ${prefix}`);
+  }
   check(!home.includes('id="about"') && !home.includes('href="#about"'), `Homepage should not render the former biography section: ${prefix}`);
   const personalWork = home.match(/<section\b[^>]*id="personal-work"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
   check(personalWork.includes(`href="/${prefix}shop/"`) && personalWork.includes('data-discipline="shop"'),
@@ -801,25 +1040,28 @@ for (const prefix of ['', 'es/']) {
   check(personalWork.includes(`href="/${prefix}my-art/childrens-book-illustrations/"`),
     `Missing children's illustration entry in personal work: ${prefix}`);
   const illustration = fs.readFileSync(path.join(root, prefix, 'my-art/childrens-book-illustrations/index.html'), 'utf8');
-  check(illustration.includes(`<html lang="${prefix ? 'es' : 'en'}"`),
-    `Wrong children's illustration language: ${prefix}`);
-  check((illustration.match(/<h1[\s>]/g) || []).length === 1,
-    `Children's illustration page needs one heading: ${prefix}`);
-  check(illustration.includes('aria-controls="illustration-navigation"'),
-    `Children's illustration page needs mobile navigation: ${prefix}`);
-  check(illustration.includes('id="illustration-process"') && illustration.includes('id="illustration-contact"'),
-    `Illustration section must include process and contact: ${prefix}`);
-  check((illustration.match(/data-illustration-book=/g) || []).length === illustrationInput.length,
-    `Illustration catalog must match the real books: ${prefix}`);
-  check(illustration.includes('"@type":"CollectionPage"'), `Missing illustration catalog schema: ${prefix}`);
-  check(illustration.includes('data-illustration-empty') === !illustrationInput.length,
-    `Illustration empty state must match its catalog: ${prefix}`);
-  check(/<meta name="robots" content="[^"]*noindex/.test(illustration) === !illustrationInput.length,
-    `Incorrect illustration indexing policy: ${prefix}`);
+  if (!checkPausedRoute(`${prefix}my-art/childrens-book-illustrations/`, illustration)) {
+    check(illustration.includes(`<html lang="${prefix ? 'es' : 'en'}"`),
+      `Wrong children's illustration language: ${prefix}`);
+    check((illustration.match(/<h1[\s>]/g) || []).length === 1,
+      `Children's illustration page needs one heading: ${prefix}`);
+    check(illustration.includes('aria-controls="illustration-navigation"'),
+      `Children's illustration page needs mobile navigation: ${prefix}`);
+    check(illustration.includes('id="illustration-process"') && illustration.includes('id="illustration-contact"'),
+      `Illustration section must include process and contact: ${prefix}`);
+    check((illustration.match(/data-illustration-book=/g) || []).length === illustrationInput.length,
+      `Illustration catalog must match the real books: ${prefix}`);
+    check(illustration.includes('"@type":"CollectionPage"'), `Missing illustration catalog schema: ${prefix}`);
+    check(illustration.includes('data-illustration-empty') === !illustrationInput.length,
+      `Illustration empty state must match its catalog: ${prefix}`);
+    check(/<meta name="robots" content="[^"]*noindex/.test(illustration) === !illustrationInput.length,
+      `Incorrect illustration indexing policy: ${prefix}`);
+  }
   check(!urls.some(url => url.includes('/childrens-book-illustrations/__empty/')), 'Empty book sentinel must stay out of sitemap');
   for (const book of illustrationInput) {
     const route = `${prefix}my-art/childrens-book-illustrations/${book.id}/`;
     const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+    if (checkPausedRoute(route, html)) continue;
     check((html.match(/<h1[\s>]/g) || []).length === 1 && html.includes('"@type":"CreativeWork"'),
       `Book page must have one heading and real structured data: ${route}`);
     check((html.match(/aria-haspopup="dialog"/g) || []).length === book.images.length,
@@ -892,6 +1134,9 @@ for (const prefix of ['', 'es/']) {
   const eventBase = `${prefix}photography/events/`;
   const eventLanding = fs.readFileSync(path.join(root, eventBase, 'index.html'), 'utf8');
   const eventGallery = fs.readFileSync(path.join(root, eventBase, 'gallery', 'index.html'), 'utf8');
+  const eventsPaused = checkPausedRoute(eventBase, eventLanding);
+  checkPausedRoute(`${eventBase}gallery/`, eventGallery);
+  if (!eventsPaused) {
   check(eventLanding.includes('"@type":"Service"'), `Missing event photography service schema: ${prefix}`);
   check(eventGallery.includes('"@type":"CollectionPage"'), `Missing event gallery schema: ${prefix}`);
   check(eventLanding.includes('id="event-contact"'), `Missing event inquiry section: ${prefix}`);
@@ -918,10 +1163,12 @@ for (const prefix of ['', 'es/']) {
     check(html.includes(`<link rel="canonical" href="${url}"`), `Wrong event portfolio canonical: ${url}`);
     check((html.match(/<h1[\s>]/g) || []).length === 1, `Expected one event portfolio h1: ${url}`);
   }
+  }
   for (const event of eventContent.events) {
     const route = `${eventBase}${event.slug}/`;
     const url = `${origin}/${route}`;
     const html = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+    if (checkPausedRoute(route, html)) continue;
     check(html.includes('"@type":"ImageGallery"'), `Missing event story schema: ${route}`);
     check((html.match(/<h1[\s>]/g) || []).length === 1, `Expected one event story h1: ${route}`);
     check((html.match(/<button[^>]*aria-haspopup="dialog"/g) || []).length === event.photos.length + 1, `Event photo/chooser count does not match data: ${route}`);
@@ -941,7 +1188,9 @@ for (const prefix of ['', 'es/']) {
     const emptyHtml = fs.readFileSync(emptyRoute, 'utf8');
     check(/<meta name="robots" content="[^"]*noindex/.test(emptyHtml), `Empty-collection placeholder must be noindex: ${prefix}`);
     check(!emptyHtml.includes('"@type":"ImageGallery"'), `Empty-collection placeholder must not be a story: ${prefix}`);
-    check(emptyHtml.includes('data-dgst="NEXT_NOT_FOUND"'), `Empty-collection placeholder must render not-found content: ${prefix}`);
+    if (!checkPausedRoute(`${eventBase}__empty/`, emptyHtml)) {
+      check(emptyHtml.includes('data-dgst="NEXT_NOT_FOUND"'), `Empty-collection placeholder must render not-found content: ${prefix}`);
+    }
   } else {
     check(!fs.existsSync(emptyRoute), `Unexpected empty-collection placeholder: ${prefix}`);
   }
@@ -953,6 +1202,7 @@ for (const prefix of ['', 'es/']) {
     ['creative-services/ux-ui-design', 'ux'],
   ]) {
     const html = fs.readFileSync(path.join(root, prefix, route, 'index.html'), 'utf8');
+    if (checkPausedRoute(`${prefix}${route}/`, html)) continue;
     if (guide !== 'wedding') {
       check(html.includes(`id="service-guide-${guide}"`), `Missing service guide: ${prefix}${route}`);
     }

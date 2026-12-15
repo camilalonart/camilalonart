@@ -1,4 +1,6 @@
 import { eventPhotography } from '@/data/eventPhotography';
+import { sectionAvailability } from '@/config/sectionAvailability';
+import { SITE_CONFIG } from '@/lib/seo';
 
 export interface Section {
   id: string;
@@ -105,7 +107,7 @@ export const hiddenSections: Section[] = [
     id: 'tech',
     title: 'Tech & Engineering',
     description: 'Software development and courses',
-    href: 'https://linkedin.com/in/camilalonart',
+    href: sectionAvailability.tech.comingSoon ? sectionAvailability.tech.entryPath : SITE_CONFIG.social.linkedin,
     icon: '⚙️',
     category: 'other',
   },

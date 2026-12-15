@@ -1,0 +1,24 @@
+CURATING EXISTING ART INTO THE CATALOG
+Use after core.txt and content.txt. media.txt applies to imports, never deletion.
+
+1. Run npm run inventory:art and npm run inventory:early-art (read-only JSON).
+   unreferenced means a file is not linked in artPortfolio.ts, not that it must
+   be published. Separate a new work, another view, detail, poster and duplicate.
+2. Present a bounded shortlist and ask which files belong to which existing work
+   or collection. Do not infer authorship, title, size, medium, year or statements
+   from filenames. Ask for required missing facts; optional unknown data stays out.
+3. Edit only the original owner in src/data/artPortfolio.ts:
+   collections for current work, earlyFirstPaintings for archive work, images for
+   alternate whole-work views, details for process/detail images and video objects.
+   Never duplicate a painting merely to attach another photo.
+4. Preserve stable IDs, URLs, order and existing translations. Required Painting
+   fields follow its current type; optional thoughts/thoughtsEs translate the same
+   approved statement. Proper artwork titles stay as authored. Do not auto-select
+   everything for selectedWorks or fabricate captions from unseen images.
+5. Repeat inventories: missing references must not increase; reviewed unreferenced
+   items should decrease by the exact attached set. Run check:media and
+   check:translations, build/check:site for routes/media and inspect both locales.
+
+The two inventory scripts report true videos as videos and do not write or delete
+files. Existing exports remain compatible with the legacy grouping script. Do
+not treat old docs/IMAGE-SYNC-STATUS.md counts as current evidence.

@@ -111,6 +111,16 @@ async function main() {
       await collection(root, 'first', { ...baseMetadata(), order: -1 });
       assert.deepEqual((await generateCollections({ root })).collections.map(item => item.slug), ['first', 'collection2', 'collection10']);
     });
+    await test('mixed landscape, portrait and square photos keep their individual dimensions', async root => {
+      const directory = await collection(root, 'mixed', baseMetadata(), []);
+      const dimensions = [[6, 4], [4, 6], [5, 5]];
+      for (const [index, [width, height]] of dimensions.entries()) {
+        await sharp({ create: { width, height, channels: 3, background: '#8f42ab' } })
+          .webp().toFile(path.join(directory, `${index + 1}.webp`));
+      }
+      const [item] = (await generateCollections({ root })).collections;
+      assert.deepEqual(item.photos.map(photo => [photo.width, photo.height]), dimensions);
+    });
     await test('published empty collection rejected; empty drafts need no fake cover', async root => {
       await collection(root, 'details', baseMetadata(), []);
       await assert.rejects(generateCollections({ root }), /collection.json \[published\].*at least one/);

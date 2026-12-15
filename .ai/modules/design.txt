@@ -7,6 +7,12 @@ metadata, its navigation, src/styles/theme.ts and relevant shared components.
 Read current homepage consumers before deciding src/config/sections.ts controls
 visibility. Do not assume a registry is the only navigation source.
 
+The owner-requested temporary Coming soon screens are controlled only by
+src/config/sectionAvailability.ts. Future content additions must not silently
+change its comingSoon booleans. Design covers the directory and content-for-brands;
+UX/UI and Branding reopen independently. Preserve original pages and EN/ES
+metadata restoration. This presentation switch is not privacy or access control.
+
 1. Establish route, purpose, audience, public/unlisted status, content source and
    primary action. Reuse existing /tech routes before proposing duplicate
    /engineering URLs. Do not invent resume details or courses.

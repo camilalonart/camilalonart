@@ -10,9 +10,18 @@
     { "name": "camilalonart-i18n", "module": "i18n.txt", "trigger": "English/Spanish components, translations, locale routes, language switching." },
     { "name": "camilalonart-quality", "module": "quality.txt", "trigger": "Responsive behavior, accessibility, performance, regression or release readiness." },
     { "name": "camilalonart-scripts", "module": "scripts.txt", "trigger": "Create or repair local scripts, generators, repeatable bulk operations." },
-    { "name": "camilalonart-actions", "module": "actions.txt", "trigger": "GitHub Actions, CI, workflow changes, permissions and artifact handling." },
-    { "name": "camilalonart-deploy", "module": "deploy.txt", "trigger": "Build or deploy failure, GitHub Pages, live-site mismatch, release or rollback." },
+    { "name": "camilalonart-actions", "module": "actions.txt", "trigger": "Create or repair GitHub Actions/CI workflows, permissions and artifact handling." },
+    { "name": "camilalonart-actions-troubleshoot", "module": "actions-troubleshoot.txt", "trigger": "Diagnose failed, missing, cancelled or waiting GitHub Actions runs from exact logs/SHA/attempt; read-only first." },
+    { "name": "camilalonart-pages-preflight", "module": "pages-preflight.txt", "trigger": "Prevent Pages regressions before adding content, media, routes, dependencies, generators or workflows; local readiness, not publication." },
+    { "name": "camilalonart-deploy", "module": "deploy.txt", "trigger": "GitHub Pages artifact/deploy/live-site mismatch, custom domain, release or rollback; failed CI delegates to Actions triage." },
     { "name": "camilalonart-privacy", "module": "privacy.txt", "trigger": "Hidden/unlisted page, SEO, sitemap, public-data exposure, resume privacy." },
-    { "name": "camilalonart-forms", "module": "forms.txt", "trigger": "Contact or booking form, external integration, submission validation." }
+    { "name": "camilalonart-forms", "module": "forms.txt", "trigger": "Contact or booking form, external integration, submission validation." },
+    { "name": "camilalonart-design-project", "module": "design-project.txt", "trigger": "Add a real branding or brand-content project and its approved images." },
+    { "name": "camilalonart-case-study", "module": "case-study.txt", "trigger": "Add problem, role, approach and outcome to an existing design project." },
+    { "name": "camilalonart-art-inquiry", "module": "art-inquiry.txt", "trigger": "Enable a contextual inquiry or approved availability text for a painting." },
+    { "name": "camilalonart-photo-terms", "module": "photo-terms.txt", "trigger": "Set approved photography currency, taxes, booking, delivery or cancellation terms." },
+    { "name": "camilalonart-photo-event", "module": "photo-event.txt", "trigger": "Add a real photographed event to its gallery, not an upcoming workshop booking." },
+    { "name": "camilalonart-process-video", "module": "process-video.txt", "trigger": "Restore or add artwork process videos and poster frames with protected originals." },
+    { "name": "camilalonart-art-catalog", "module": "art-catalog.txt", "trigger": "Curate unreferenced paintings, early works or detail images into the existing art catalog." }
   ]
 }

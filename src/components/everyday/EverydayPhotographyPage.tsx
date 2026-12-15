@@ -96,23 +96,20 @@ const SectionHeading = styled.div`
 const CollectionGrid = styled.div<{ $single: boolean }>`
   display: grid;
   grid-template-columns: ${({ $single }) => $single ? '1fr' : 'repeat(2, minmax(0, 1fr))'};
+  align-items: start;
   gap: 3.5rem 2rem;
   @media (max-width: 700px) { grid-template-columns: 1fr; }
 `;
 
-const CardImage = styled.div<{ $single: boolean }>`
+const CardImage = styled.div`
   position: relative;
-  aspect-ratio: ${({ $single }) => $single ? '16 / 9' : '4 / 3'};
   overflow: hidden;
-  img { transition: transform 650ms ease; }
-  @media (max-width: 600px) { aspect-ratio: 4 / 3; }
 `;
 
 const Card = styled(Link)`
   min-width: 0;
   display: block;
   text-decoration: none;
-  &:hover ${CardImage} img { transform: scale(1.025); }
   h3 {
     margin: 0.6rem 0;
     font-family: var(--font-cormorant), serif;
@@ -171,6 +168,7 @@ export default function EverydayPhotographyPage({ collections = everydayCollecti
               src={cover?.src ?? '/images/everyday/A7T04551.webp'}
               alt={cover?.alt[locale] ?? copy.fallbackAlt}
               fill
+              objectFit="contain"
               priority
               sizes="100vw"
               showWatermark={false}
@@ -196,13 +194,13 @@ export default function EverydayPhotographyPage({ collections = everydayCollecti
                 {sorted.map(collection => (
                   <Card key={collection.slug} href={`/my-art/everyday-photography/${collection.slug}/`}
                     aria-label={`${copy.viewCollection}: ${collection.title[locale]}`}>
-                    <CardImage $single={single}>
-                      <SecureImage src={collection.cover.src} alt={collection.cover.alt[locale]} fill
+                    <CardImage style={{ aspectRatio: `${collection.cover.width} / ${collection.cover.height}` }}>
+                      <SecureImage src={collection.cover.src} alt={collection.cover.alt[locale]} fill objectFit="contain"
                         sizes={single ? '(max-width: 1600px) 90vw, 1440px' : '(max-width: 700px) 90vw, (max-width: 1600px) 45vw, 704px'} />
                     </CardImage>
                     <CardDetails>
                       <div>
-                        <Eyebrow>{collection.photos.length} {collection.photos.length === 1 ? copy.photograph : copy.photographs}</Eyebrow>
+                        <Eyebrow>{collection.photos.length.toLocaleString(locale)} {collection.photos.length === 1 ? copy.photograph : copy.photographs}</Eyebrow>
                         <h3>{collection.title[locale]}</h3>
                         <p>{collection.description[locale]}</p>
                       </div>

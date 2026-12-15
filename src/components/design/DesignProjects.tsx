@@ -7,6 +7,7 @@ import { useTranslation } from '@/i18n/TranslationContext';
 import { designCopy, designServices, type DesignServiceId } from '@/data/designServices';
 import { designCategoryPath, designGalleryPath, designProjectPath, projectsForCategory, type DesignProject } from '@/data/designProjects';
 import DesignNav from './DesignNav';
+import DesignCaseStudy from './DesignCaseStudy';
 import { SortableGallery } from '@/components/GallerySorting';
 import { galleryFilename } from '@/utils/gallerySorting';
 
@@ -120,6 +121,7 @@ export function DesignProjectDetail({ project }: { project: DesignProject }) {
           {project.location && <p>{project.location[locale]}</p>}
           {project.date && <time dateTime={project.date}>{new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${project.date}T12:00:00Z`))}</time>}
         </header>
+        <DesignCaseStudy caseStudy={project.caseStudy} locale={locale} />
         <SortableGallery items={project.photos} dark={project.category === 'ux'} getMetadata={photo => ({
           filename: galleryFilename(photo.src), caption: photo.caption?.[locale], width: photo.width, height: photo.height,
         })}>{photos => <Gallery>

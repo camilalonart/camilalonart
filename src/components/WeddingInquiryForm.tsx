@@ -5,7 +5,7 @@ import { useTranslation } from '../i18n/TranslationContext';
 import { useDialog } from '@/hooks/useDialog';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
-import { createInquiryMailto } from '@/lib/inquiryEmail';
+import { createInquiryMailto, formatInquiryDate } from '@/lib/inquiryEmail';
 import LanguageSwitcher from './LanguageSwitcher';
 import { weddingEditorial } from '@/data/weddingEditorial';
 
@@ -461,6 +461,9 @@ export default function WeddingInquiryForm({ isOpen, onClose, selectedPackage, e
   const [errorKey, setErrorKey] = useState('');
   const emailOnly = !FORMSPREE_ID && !WEDDING_SCRIPT_URL;
   const emailHref = createInquiryMailto(t, 'sharedContent.email.weddingSubject', formData, {
+    date: formData.date ? {
+      [formData.date]: formatInquiryDate(formData.date, locale),
+    } : {},
     package: Object.fromEntries(packages.map(pkg => [pkg.id, pkg.name])),
     referral: { Friend: t(`${wf}.friendReferral`), Other: t(`${wf}.other`) },
   });

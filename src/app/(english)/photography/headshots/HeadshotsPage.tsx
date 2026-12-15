@@ -13,6 +13,8 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLocalizedForm } from '@/hooks/useLocalizedForm';
 import FormValidationSummary from '@/components/FormValidationSummary';
 import ServiceGuide from '@/components/ServiceGuide';
+import PhotographyTerms from '@/components/PhotographyTerms';
+import { formatInquiryDate } from '@/lib/inquiryEmail';
 
 const PageContainer = styled.div`
   position: relative;
@@ -670,7 +672,7 @@ export default function HeadshotsPage() {
       displayValue = value === 'other' ? c('other') : h(value);
     }
     if (field === 'preferredDate' && value) {
-      displayValue = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
+      displayValue = formatInquiryDate(value, locale);
     }
     return `${emailLabels[field as keyof typeof formData]}: ${displayValue}`;
   }).join('\n');
@@ -789,6 +791,7 @@ export default function HeadshotsPage() {
             </ServiceBody>
           </ServiceCard>
         </ServicesSection>
+        <PhotographyTerms service="headshots" />
         </Inner>
       </Section>
 

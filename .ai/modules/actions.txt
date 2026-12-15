@@ -1,6 +1,8 @@
 GITHUB ACTIONS AND CI
 Use after .ai/core.txt. Read .github/workflows/validate.yml, build.yml and
 deploy.yml plus package.json before adding/changing a workflow.
+Apply pages-preflight.txt before editing. For an existing failed/missing/waiting
+run, use actions-troubleshoot.txt first; do not patch YAML from a generic error.
 
 Current responsibilities (verify, do not freeze versions):
 - validate.yml: pull requests to main and manual validation.
@@ -30,7 +32,19 @@ Current responsibilities (verify, do not freeze versions):
 7. Use existing checks and available YAML validation; inspect job dependencies,
    event contexts, paths and fork behavior. Local YAML parsing cannot prove the
    workflow ran. Dispatching or pushing requires the separate publication gate.
+8. Preserve the npm lifecycle: prebuild generates everyday/design/locale/
+   responsive assets and postbuild optimizes export copies and enforces the
+   total size budget. Do not replace npm run build with next build. Keep
+   check:site after build and before upload; it includes content/media checks.
+9. Keep upload-pages-artifact input at the verified export root (currently ./out),
+   not .next or the repository. Preserve creation of .nojekyll before upload and
+   expected CNAME. Do not change artifact names without matching the deploy job.
+   Match action input contracts to their actual revisions; never invent inputs.
+10. Manual validation/build jobs do not currently receive deploy form settings.
+    Preserve safe unavailable-provider states in PRs; do not expose secrets to
+    fork code to make validation mimic production. Changes to required public
+    build configuration must account for validation, manual build and deploy.
 
 Deliver local workflow/script edits unless execution was explicitly authorized.
-Use deploy.txt for a real failed run or a release. Do not claim CI success from
-static review and do not install self-hosted runners or schedules speculatively.
+Use actions-troubleshoot.txt for a failed run and deploy.txt for a release. Do not
+claim CI success from static review or install runners/schedules speculatively.

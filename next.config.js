@@ -1,6 +1,7 @@
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',  // Enable static exports
   images: {
     loader: 'custom',
     loaderFile: './src/lib/imageLoader.ts',
@@ -38,4 +39,8 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig; 
+module.exports = phase => ({
+  ...nextConfig,
+  // Next 14 dev misreports dynamicParams:false as missing generateStaticParams in export mode.
+  output: phase === PHASE_DEVELOPMENT_SERVER ? undefined : 'export',
+});

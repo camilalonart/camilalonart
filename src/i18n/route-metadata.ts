@@ -3,7 +3,8 @@ import { cache } from 'react';
 import data, { localizedDescription, localizedMaterials } from '@/data/artPortfolio';
 import { artEvents, localizedEventDate } from '@/components/artExperiences/data';
 import { eventPhotography } from '@/data/eventPhotography';
-import { baseMetadata, canonicalUrl, SITE_CONFIG } from '@/lib/seo';
+import { baseMetadata, canonicalUrl, generateMetadata, SITE_CONFIG } from '@/lib/seo';
+import { comingSoonMetadata } from '@/config/sectionAvailability';
 import { localizedPath, routeKey, type Locale } from './routing';
 import { spanishSeo } from './seo-es';
 import { routeSources } from './route-sources.generated';
@@ -87,10 +88,12 @@ export function localizeMetadata(source: Metadata, path: string, locale: Locale)
   const canonicalPath = typeof sourceCanonical === 'string'
     ? new URL(sourceCanonical, SITE_CONFIG.url).pathname
     : path;
+  const paused = comingSoonMetadata(path, locale);
+  if (paused) return generateMetadata({ ...paused, path: canonicalPath, locale });
   const canonical = canonicalUrl(localizedPath(canonicalPath, locale));
   const text = locale === 'es' ? spanishText(path, source) : { title: titleText(source), description: source.description ?? '' };
   const title = /camilalonart|camila londoño/i.test(text.title) ? text.title : `${text.title} | ${SITE_CONFIG.name}`;
-  const images = source.openGraph?.images;
+  const images = source.openGraph?.images ?? baseMetadata.openGraph?.images;
   const translatedImages = locale === 'es' && Array.isArray(images)
     ? images.map(image => typeof image === 'object' && !(image instanceof URL) ? { ...image, alt: text.title } : image)
     : images;

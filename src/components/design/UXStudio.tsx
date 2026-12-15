@@ -28,6 +28,7 @@ const copy = {
     talk: 'Let’s talk about your product',
     featured: 'Real client case / Alfred',
     featuredText: 'Product screen design · Colombia',
+    featuredTags: ['UX/UI', 'Product screens', 'Interaction patterns', 'Client project'],
     preview: 'Open case',
     approach: ['Understand the journey', 'Shape the experience', 'Connect the details'],
     trajectoryLabel: '01 / Trajectory',
@@ -82,6 +83,7 @@ const copy = {
     talk: 'Hablemos de tu producto',
     featured: 'Caso real / Alfred',
     featuredText: 'Diseño de pantallas de producto · Colombia',
+    featuredTags: ['UX/UI', 'Pantallas de producto', 'Patrones de interacción', 'Proyecto de cliente'],
     preview: 'Abrir caso',
     approach: ['Entender el recorrido', 'Dar forma a la experiencia', 'Conectar los detalles'],
     trajectoryLabel: '01 / Trayectoria',
@@ -275,10 +277,7 @@ export function UXIntro({ onPreview }: { onPreview: (project: UXUIProject) => vo
               <span className="topline"><span>{text.featured}</span><span aria-hidden="true">↗</span></span>
               <span>{text.featuredText}</span>
               <span className="meta">
-                <span>UX/UI</span>
-                <span>Product screens</span>
-                <span>Interaction patterns</span>
-                <span>Client project</span>
+                {text.featuredTags.map(tag => <span key={tag}>{tag}</span>)}
               </span>
               <span className="caption"><span>{text.featuredText}</span><strong>{text.preview}</strong></span>
             </CaseCard>
