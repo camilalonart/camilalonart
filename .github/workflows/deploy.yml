@@ -63,7 +63,7 @@ jobs:
 
       - name: Merge pinned Oddly static release
         env:
-          ODDLY_VERSION: v0.1.0
+          ODDLY_VERSION: v0.2.0
         run: |
           set -euo pipefail
           curl -fsSL -o oddly-dist.tar.gz \
