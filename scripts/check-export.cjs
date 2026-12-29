@@ -4,6 +4,25 @@ const assert = require('node:assert/strict');
 const ts = require('typescript');
 const { runInNewContext } = require('node:vm');
 
+function checkLocalFonts() {
+  const project = path.resolve(__dirname, '..');
+  const document = fs.readFileSync(path.join(project, 'src/components/LocaleDocument.tsx'), 'utf8');
+  assert(!document.includes('next/font/google'), 'Fonts must not require a Google Fonts request at build time');
+  for (const [family, variable] of [
+    ['montserrat', '--font-montserrat'],
+    ['cormorant-garamond', '--font-cormorant'],
+    ['poppins', '--font-poppins'],
+  ]) {
+    assert(document.includes(`variable: '${variable}'`));
+    for (const weight of ['300', '400', '500', '600', '700']) {
+      const name = `${family}-latin-${weight}-normal.woff2`;
+      assert(document.includes(`path: '../fonts/${name}', weight: '${weight}'`));
+      assert.equal(fs.readFileSync(path.join(project, 'src/fonts', name)).subarray(0, 4).toString(), 'wOF2');
+    }
+  }
+  console.log('Local fonts checked: three families and five weights are available without Google Fonts.');
+}
+
 // Exercise the editable event model without generating routes or building the site.
 function checkEventSource() {
   const project = path.resolve(__dirname, '..');
@@ -678,6 +697,8 @@ function checkEventSource() {
   }
 }
 
+checkLocalFonts();
+if (process.argv.includes('--fonts-only')) process.exit(0);
 checkEventSource();
 if (process.argv.includes('--events-only')) process.exit(0);
 
