@@ -61,6 +61,20 @@ jobs:
       - name: Check exported pages
         run: npm run check:site
 
+      - name: Merge pinned Oddly static release
+        env:
+          ODDLY_VERSION: v0.1.0
+        run: |
+          set -euo pipefail
+          curl -fsSL -o oddly-dist.tar.gz \
+            "https://github.com/camilalonart/oddly/releases/download/${ODDLY_VERSION}/oddly-dist.tar.gz"
+          curl -fsSL -o oddly-dist.tar.gz.sha256 \
+            "https://github.com/camilalonart/oddly/releases/download/${ODDLY_VERSION}/oddly-dist.tar.gz.sha256"
+          sha256sum -c oddly-dist.tar.gz.sha256
+          mkdir -p ./out/games/oddly
+          tar -xzf oddly-dist.tar.gz -C ./out/games/oddly
+          rm -f oddly-dist.tar.gz oddly-dist.tar.gz.sha256
+
       - name: Add .nojekyll file
         run: touch ./out/.nojekyll
 
