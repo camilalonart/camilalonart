@@ -1,5 +1,4 @@
 import React from 'react';
-import { Montserrat, Cormorant_Garamond, Poppins } from 'next/font/google';
 import localFont from 'next/font/local';
 import StyledComponentsRegistry from '@/lib/registry';
 import RootLayoutClient from './RootLayoutClient';
@@ -9,9 +8,36 @@ import { getMetadataCatalog } from '@/i18n/route-metadata';
 import type { Locale } from '@/i18n/routing';
 import LocalizedStructuredData from './LocalizedStructuredData';
 
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-montserrat', display: 'swap' });
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-cormorant', display: 'swap' });
-const poppins = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-poppins', display: 'swap', preload: false });
+const montserrat = localFont({
+  src: [
+    { path: '../fonts/montserrat-latin-300-normal.woff2', weight: '300' },
+    { path: '../fonts/montserrat-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/montserrat-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/montserrat-latin-600-normal.woff2', weight: '600' },
+    { path: '../fonts/montserrat-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-montserrat', display: 'swap',
+});
+const cormorant = localFont({
+  src: [
+    { path: '../fonts/cormorant-garamond-latin-300-normal.woff2', weight: '300' },
+    { path: '../fonts/cormorant-garamond-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/cormorant-garamond-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/cormorant-garamond-latin-600-normal.woff2', weight: '600' },
+    { path: '../fonts/cormorant-garamond-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-cormorant', display: 'swap',
+});
+const poppins = localFont({
+  src: [
+    { path: '../fonts/poppins-latin-300-normal.woff2', weight: '300' },
+    { path: '../fonts/poppins-latin-400-normal.woff2', weight: '400' },
+    { path: '../fonts/poppins-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/poppins-latin-600-normal.woff2', weight: '600' },
+    { path: '../fonts/poppins-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-poppins', display: 'swap', preload: false,
+});
 const railey = localFont({ src: '../../public/fonts/Railey.woff2', variable: '--font-railey', display: 'swap', preload: false });
 
 export default async function LocaleDocument({ children, locale }: { children: React.ReactNode; locale: Locale }) {
